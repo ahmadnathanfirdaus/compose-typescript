@@ -1,0 +1,59 @@
+/**
+ * What the pieces of code on the pages take for granted: files of the app around them, and names that an earlier
+ * piece introduced. tests/snippets.test.ts checks every piece together with this file.
+ */
+declare module "*/data/projects.ts" {
+  interface Project { slug: string; name: string; summary: string }
+  export const listProjects: () => Promise<Project[]>;
+  export const findProject: (slug: string, signal: AbortSignal) => Promise<Project | null>;
+}
+declare module "*/data/dashboard.ts" {
+  export const dashboardOf: (session: string, signal: AbortSignal) => Promise<{ name: string }>;
+}
+declare module "*/data/menu.ts" {
+  export const loadMenu: () => Promise<{ href: string; label: string }[]>;
+}
+declare module "*/layout.ts" {
+  export const Header: (menu: { href: string; label: string }[]) => void;
+  export const Footer: () => void;
+}
+declare module "*/video-post.ts" {
+  const VideoPost: (p: { src: string }) => void;
+  export default VideoPost;
+}
+declare module "*/domain/article.ts" {
+  export interface Article { id: number; title: string }
+  export interface ArticleRepository { latest(signal: AbortSignal): Promise<Article[]> }
+}
+declare module "*/data/article-api.ts" {
+  import type { HttpClient } from "compose-typescript/network";
+  import type { ArticleRepository } from "*/domain/article.ts";
+  export const createArticleApi: (http: HttpClient) => ArticleRepository;
+}
+declare module "*/di/container.ts" {
+  import type { ArticleRepository } from "*/domain/article.ts";
+  export const articles: ArticleRepository;
+}
+declare module "*/articles-view-model.ts" {
+  import type { MutableState, UiState } from "compose-typescript";
+  import { ViewModel } from "compose-typescript";
+  import type { Article, ArticleRepository } from "*/domain/article.ts";
+  export class ArticlesViewModel extends ViewModel {
+    constructor(repository: ArticleRepository);
+    readonly articles: MutableState<UiState<Article[]>>;
+  }
+}
+/** The two files with texts on the page about languages. */
+declare module "*/strings.json" {
+  const strings: {
+    projects_title: string;
+    projects_greeting: string;
+    projects_count: { one: string; other: string };
+    projects_steps: string[];
+  };
+  export default strings;
+}
+
+declare const http: import("compose-typescript/network").HttpClient;
+declare const stringResource: (key: string) => string;
+declare const pluralStringResource: (key: string, quantity: number) => string;
