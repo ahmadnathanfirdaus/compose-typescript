@@ -202,7 +202,7 @@ Merging: `InfiniteList` moves onto `LazyColumn` without changing how it is used.
 
 ## Phase 5. Release
 
-- [ ] **5A.** npm: `compose-typescript`, `create-compose-typescript` with two templates, and the Apache 2.0 license are ready. Publishing is for the owner to do
+- [x] **5A.** On npm since 0.1.1: `compose-typescript`, and `create-compose-typescript` with two templates. Apache 2.0
 - [x] **5B.** A documentation website built with compose-typescript itself, with examples to try, at https://ahmadnathanfirdaus.github.io/compose-typescript/
 - [x] **5C.** Automatic tests in GitHub Actions, for the framework and the documentation
 - [x] **5D.** A review of accessibility, upload security, and speed
