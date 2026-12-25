@@ -1,0 +1,63 @@
+{
+  "name": "compose-typescript",
+  "version": "0.1.1",
+  "description": "A web framework written like Jetpack Compose. The result is plain HTML and CSS.",
+  "keywords": ["jetpack-compose", "compose", "declarative-ui", "ui", "framework", "typescript", "vite-plugin", "ssr", "ssg"],
+  "license": "Apache-2.0",
+  "homepage": "https://ahmadnathanfirdaus.github.io/compose-typescript/",
+  "repository": { "type": "git", "url": "git+https://github.com/ahmadnathanfirdaus/compose-typescript.git" },
+  "bugs": "https://github.com/ahmadnathanfirdaus/compose-typescript/issues",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["src", "types", "plugin", "NOTICE"],
+  "exports": {
+    ".": { "types": "./types/index.d.ts", "default": "./src/index.ts" },
+    "./runtime": { "types": "./types/runtime/composer.d.ts", "default": "./src/runtime/composer.ts" },
+    "./hot": { "types": "./types/runtime/hot.d.ts", "default": "./src/runtime/hot.ts" },
+    "./network": { "types": "./types/network/index.d.ts", "default": "./src/network/index.ts" },
+    "./testing": { "types": "./types/testing/index.d.ts", "default": "./src/testing/index.ts" },
+    "./viewmodel": { "types": "./types/viewmodel/index.d.ts", "default": "./src/viewmodel/index.ts" },
+    "./files": { "types": "./types/files/index.d.ts", "default": "./src/files/index.ts" },
+    "./image": { "types": "./types/image/index.d.ts", "default": "./src/image/index.ts" },
+    "./video": { "types": "./types/video/index.d.ts", "default": "./src/video/index.ts" },
+    "./audio": { "types": "./types/audio/index.d.ts", "default": "./src/audio/index.ts" },
+    "./permissions": { "types": "./types/permissions/index.d.ts", "default": "./src/permissions/index.ts" },
+    "./device": { "types": "./types/device/index.d.ts", "default": "./src/device/index.ts" },
+    "./date": { "types": "./types/date/index.d.ts", "default": "./src/date/index.ts" },
+    "./pwa": { "types": "./types/pwa/index.d.ts", "default": "./src/pwa/index.ts" },
+    "./pwa/worker": { "types": "./types/pwa/worker/index.d.ts", "default": "./src/pwa/worker/index.ts" },
+    "./permissions/testing": { "types": "./types/permissions/testing.d.ts", "default": "./src/permissions/testing.ts" },
+    "./device/testing": { "types": "./types/device/testing.d.ts", "default": "./src/device/testing.ts" },
+    "./lazy/testing": { "types": "./types/lazy/testing.d.ts", "default": "./src/lazy/testing.ts" },
+    "./video/testing": { "types": "./types/video/testing.d.ts", "default": "./src/video/testing.ts" },
+    "./audio/testing": { "types": "./types/audio/testing.d.ts", "default": "./src/audio/testing.ts" },
+    "./vite": {
+      "types": "./plugin/index.d.ts",
+      "default": "./plugin/index.js"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "tsc -p tsconfig.types.json",
+    "postpack": "node -e \"fs.rmSync('types', { recursive: true, force: true })\""
+  },
+  "dependencies": {
+    "magic-string": "^0.30.0"
+  },
+  "peerDependencies": {
+    "vite": ">=8",
+    "vitest": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "vitest": { "optional": true }
+  },
+  "engines": { "node": ">=22.12" },
+  "packageManager": "bun@1.3.12",
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "happy-dom": "^21.0.4"
+  }
+}

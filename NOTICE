@@ -1,0 +1,19 @@
+compose-typescript
+Copyright 2026 Ahmad Nathan Firdaus
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+This product includes software translated from the Android Open Source Project (AndroidX, Jetpack Compose animation-core):
+
+  Copyright 2018-2020 The Android Open Source Project
+  Licensed under the Apache License, Version 2.0
+  https://github.com/androidx/androidx/tree/androidx-main/compose/animation/animation-core
+  License text: LICENSE
+
+The files below were translated from Kotlin to TypeScript and changed. Each one says how at its top.
+
+  src/animation/easing.ts              from Easing.kt
+  src/animation/spring-simulation.ts   from SpringSimulation.kt
+  src/animation/spring-estimation.ts   from SpringEstimation.kt
+  src/animation/specs.ts               from FloatAnimationSpec.kt, VectorizedAnimationSpec.kt, AnimationSpec.kt
+  src/animation/decay.ts               from FloatDecayAnimationSpec.kt
