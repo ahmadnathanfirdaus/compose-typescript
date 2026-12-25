@@ -1,0 +1,239 @@
+import type { Attachment } from "../../host/types.ts";
+import { rememberLazyListState } from "../../lazy/lazy-list-state.ts";
+import { pageCountOf } from "../../paging/page-numbers.ts";
+import { Pagination } from "../../paging/pagination.ts";
+import type { SortOrder } from "../../paging/remember-pagination.ts";
+import { rememberLocale } from "../../i18n/locale.ts";
+import { key } from "../../runtime/composer.ts";
+import { DisposableEffect } from "../../runtime/effects.ts";
+import { remember, rememberUpdatedState } from "../../runtime/remember.ts";
+import { Modifier, px } from "../../style/modifier.ts";
+import { Colors, Typography } from "../../style/theme.ts";
+import { Element } from "../element.ts";
+import { Announcement, visuallyHidden } from "../loading/announcement.ts";
+import { rememberDelayedVisible } from "../loading/delayed-visible.ts";
+import { FailedNotice } from "../loading/notices.ts";
+import { RefreshLine } from "../loading/refresh-line.ts";
+import { EmptyRow, PlaceholderRows } from "../table/table-parts.ts";
+import { Text } from "../text/text.ts";
+import { layOutColumns } from "./column-layout.ts";
+import { rememberTableLabels, type DataTableLabels } from "./data-table-labels.ts";
+import { rememberDataTableState, type DataTableState } from "./data-table-state.ts";
+import { gridKeys } from "./grid-keys.ts";
+import { TableBody } from "./table-body.ts";
+import { DETAILS, isHidden, queryOf, SELECT, type TableContext } from "./table-context.ts";
+import { useCardCss, useTableCss } from "./table-css.ts";
+import { alignOf, pinOf, TableHead } from "./table-head.ts";
+import { canSort, filterRows, searchRows, sortRows, textOf } from "./table-query.ts";
+import { SelectionBar } from "./selection-bar.ts";
+import { TableToolbar } from "./table-toolbar.ts";
+import type { DataTableProps, ServerPaging } from "./types.ts";
+
+const DEFAULT_CARDS_BELOW = 600;
+/** Typing goes on for a moment; a server does not have to answer every letter. */
+const SEARCH_DELAY = 250;
+
+const wordsFor = <T>(p: DataTableProps<T>): (keyof DataTableLabels)[] => {
+  const filters = p.columns.flatMap((c) => (c.filter ? [c.filter] : []));
+  return [
+    "loading",
+    ...(p.searchable || filters.length ? ["noMatches", "results"] as const : []),
+    ...(p.searchable ? ["search"] as const : []),
+    ...(filters.length ? ["filters", "clearFilters"] as const : []),
+    ...(filters.some((f) => f.type === "range") ? ["minimum", "maximum"] as const : []),
+    ...(filters.some((f) => f.type === "boolean") ? ["any"] as const : []),
+    ...(filters.some((f) => f.type === "boolean" && !(f.yes && f.no)) ? ["yes", "no"] as const : []),
+    ...(p.hasViewMenu ? ["view", "columns", "density", "comfortable", "compact"] as const : []),
+    ...(p.exportFileName !== undefined || p.onExport ? ["export"] as const : []),
+    ...(p.cardsBelow !== false && p.columns.some(canSort) ? ["sortBy", "ascending", "descending"] as const : []),
+    ...(p.selectable ? ["selectRow", "selectPage", "selectAll", "selected", "clearSelection", "copy", "copied"] as const : []),
+    ...(p.rowDetails ? ["details"] as const : []),
+    ...(p.failed !== undefined && p.onRetry ? ["retry"] as const : []),
+  ];
+};
+
+const isServerPaging = (paging: DataTableProps<never>["pagination"]): paging is ServerPaging => paging !== undefined && "page" in paging;
+
+/** Searches, filters, sorts, and cuts out the page, unless a server does that. */
+const rememberContext = <T>(p: DataTableProps<T>, state: DataTableState): TableContext<T> => {
+  const { columns, rows, pagination, rowKey } = p;
+  const locale = rememberLocale();
+  const labels = rememberTableLabels(p.labels, wordsFor(p));
+  const { layout } = rememberLazyListState();
+  const server = isServerPaging(pagination) ? pagination : null;
+  const { search, filters, pageSize } = state;
+  const sort = server?.onSortChange ? (server.sort ? [server.sort] : []) : state.sort;
+
+  const found = remember(rows, columns, search, filters, server === null, () => (server ? rows : filterRows(searchRows(rows, columns, search), columns, filters)));
+  const matching = remember(found, columns, sort.map((s) => `${s.descending}${s.column}`).join(), locale, () => (server ? found : sortRows(found, columns, sort, locale)));
+  const page = server ? server.page : Math.min(state.page, pageCountOf(matching.length, pageSize));
+  const isCut = !server && pagination !== undefined;
+  const shown = remember(matching, isCut, page, pageSize, () => (isCut ? matching.slice((page - 1) * pageSize, page * pageSize) : matching));
+  const keys = remember(shown, rowKey, () => shown.map(rowKey));
+
+  const title = columns.find((c) => !isHidden(state, c)) ?? columns[0];
+  const tools = [...(p.selectable ? [SELECT] : []), ...(p.rowDetails ? [DETAILS] : [])];
+  return {
+    p, state, labels, locale, layout, matching, rows: shown, keys, sort, tools,
+    before: server ? (server.page - 1) * server.pageSize : isCut ? (page - 1) * pageSize : 0,
+    totalItems: server ? server.totalItems : matching.length, isServer: server !== null,
+    isGrid: (p.navigation ?? (columns.some((c) => c.interactive) ? "grid" : "table")) === "grid",
+    onSort: (next: readonly SortOrder[]) => (server?.onSortChange ? server.onSortChange(next.at(-1) ?? null) : state.setSort(next)),
+    nameOf: p.rowLabel ?? ((row) => textOf(title.value?.(row)) || String(rowKey(row))),
+  };
+};
+
+/**
+ * A table that people can sort, search, filter, select from, and arrange as they like. It stays a real table for screen
+ * readers, also with thousands of rows, of which only those near the screen are on the page. On narrow screens every
+ * row becomes a card.
+ *
+ *   DataTable({
+ *     caption: "Members", rows: members, rowKey: (m) => m.id, searchable: true, selectable: true,
+ *     columns: [
+ *       { id: "name", header: "Name", value: (m) => m.name, pin: "start", width: 200 },
+ *       { id: "joined", header: "Joined", value: (m) => m.joined, descendingFirst: true, cell: (m) => formatDate(m.joined) },
+ *     ],
+ *   });
+ *
+ * Shift with a header sorts by several columns, Shift with a checkbox selects a range. Headers and rows stay for as long
+ * as the props are the same objects, so keep `columns` in remember() when there are many rows.
+ */
+export const DataTable = <T>(p: DataTableProps<T>): void => {
+  useTableCss();
+  const cardsBelow = p.cardsBelow ?? DEFAULT_CARDS_BELOW;
+  if (cardsBelow) useCardCss(cardsBelow);
+  const own = rememberDataTableState();
+  const state = p.state ?? own;
+  const c = rememberContext(p, state);
+  const { labels, matching, isServer } = c;
+  const loading = p.loading ?? false;
+  const showsPlaceholders = rememberDelayedVisible(loading && !p.rows.length).value;
+  const isNarrowed = Boolean(state.search.trim()) || state.activeFilterCount > 0;
+
+  TellQuery(c);
+  Element("div", {
+    modifier: Modifier.fillMaxWidth().css({ display: "flex", "flex-direction": "column", gap: "12px" }).then(p.modifier),
+    attrs: { "data-k-dt": state.density, "data-k-dt-cards": cardsBelow || null },
+  }, () => {
+    TableToolbar(c);
+    if (p.selectable) SelectionBar(c);
+    const total = isServer ? c.totalItems : matching.length;
+    Announcement(showsPlaceholders ? labels.loading : typeof p.failed === "string" ? p.failed : isNarrowed && !loading ? labels.results(total) : "");
+    Element("div", { modifier: Modifier.fillMaxWidth().position("relative"), attrs: { "aria-busy": loading ? "true" : null } }, () => {
+      RefreshLine(loading && p.rows.length > 0, labels.loading);
+      TableFrame(c, showsPlaceholders, isNarrowed, loading);
+    });
+    if (p.pagination) Pages(c);
+  });
+};
+
+const Pages = <T>({ p, state, matching }: TableContext<T>): void => {
+  const { pagination } = p;
+  if (isServerPaging(pagination)) {
+    const { sort: _, onSortChange: __, ...paging } = pagination;
+    return Pagination(paging);
+  }
+  const { labels, pageSizes } = pagination!;
+  Pagination({
+    page: state.page, pageSize: state.pageSize, totalItems: matching.length, labels, pageSizes,
+    onPageChange: (page) => state.setPage(page), onPageSizeChange: (size) => state.setPageSize(size),
+  });
+};
+
+/** On its own, so typing does not wait for it. */
+const TellQuery = <T>(c: TableContext<T>): void => {
+  const query = queryOf(c);
+  const text = JSON.stringify(query);
+  const latest = rememberUpdatedState(c.p.onQueryChange);
+  const last = remember(() => ({ text: JSON.stringify({ search: "", filters: {}, sort: c.sort }), search: "" }));
+  DisposableEffect(text, () => {
+    if (text === last.text) return;
+    const tell = () => {
+      Object.assign(last, { text, search: query.search });
+      latest.value?.(query);
+    };
+    if (query.search === last.search) return tell();
+    const timer = setTimeout(tell, SEARCH_DELAY);
+    return () => clearTimeout(timer);
+  });
+};
+
+/** Lets the header stick to the screen while nothing has to scroll sideways. */
+const fitWatcher: Attachment = {
+  name: "tableFit", value: null,
+  setup: (box) => {
+    if (typeof ResizeObserver === "undefined") return;
+    const table = box.firstElementChild!;
+    const observer = new ResizeObserver(() => box.toggleAttribute("data-k-fits", (table as HTMLElement).offsetWidth <= box.clientWidth + 1));
+    observer.observe(box);
+    observer.observe(table);
+    return () => observer.disconnect();
+  },
+};
+
+const TableFrame = <T>(c: TableContext<T>, showsPlaceholders: boolean, isNarrowed: boolean, loading: boolean): void => {
+  const { p, state, tools, rows, isGrid } = c;
+  const hidden = p.columns.filter((column) => isHidden(state, column)).map((column) => column.id).join("\n");
+  const layOut = (widths: Readonly<Record<string, number>>) => layOutColumns(p.columns, { hidden: (column) => isHidden(state, column), widths, tools });
+  // Without the widths, so dragging one does not run every row again.
+  const { columns } = remember(p.columns, hidden, tools.join(), () => layOut({}));
+  const { columns: placed, minWidth, isFixed } = layOut(state.widths);
+  const insets = Object.fromEntries(placed.flatMap((column, i) => (column.pin ? [[`--k-dt-inset-${i}`, `${column.inset}px`]] : [])));
+  const hasFooter = rows.length > 0 && columns.some((x) => x.column?.footer);
+
+  let box = Modifier.attr("data-k-dt-box", p.maxHeight === undefined ? "wide" : "tall").attach(fitWatcher);
+  if (p.maxHeight !== undefined) box = box.css({ "max-height": px(p.maxHeight) });
+  let table = Modifier.style({ width: isFixed ? `${minWidth}px` : "100%", "min-width": `${minWidth}px`, ...insets });
+  if (isGrid) table = table.attach(gridKeys({ layout: c.layout, rows: rows.length, columns: columns.length }));
+
+  Element("div", { modifier: box, attrs: { role: "region", "aria-label": p.caption, tabindex: isGrid ? -1 : 0 } }, () => {
+    Element("table", {
+      modifier: table,
+      attrs: {
+        role: isGrid ? "grid" : "table", "aria-rowcount": c.totalItems + 1, "aria-multiselectable": isGrid && p.selectable ? "true" : null, tabindex: isGrid ? 0 : null,
+      },
+    }, () => {
+      Text(p.caption, {
+        as: "caption", style: Typography.label, color: Colors.muted, textAlign: "start", modifier: p.hideCaption ? visuallyHidden : Modifier.padding({ bottom: 8 }),
+      });
+      Element("colgroup", {}, () => {
+        for (const { id, width } of placed) key(id, () => Element("col", { modifier: width === null ? undefined : Modifier.style({ width: `${width}px` }) }));
+      });
+      TableHead(c, columns);
+      const isEmpty = !rows.length || Boolean(p.failed);
+      if (isEmpty) Element("tbody", { attrs: { role: "rowgroup" } }, () => InsteadOfRows(c, columns.length, showsPlaceholders, isNarrowed, loading));
+      else TableBody(c, columns);
+      if (hasFooter && !isEmpty) TableFooter(c, columns);
+    });
+  });
+};
+
+const InsteadOfRows = <T>(c: TableContext<T>, columns: number, showsPlaceholders: boolean, isNarrowed: boolean, loading: boolean): void => {
+  const { p, state, labels } = c;
+  const pageSize = isServerPaging(p.pagination) ? p.pagination.pageSize : p.pagination ? state.pageSize : 5;
+  if (showsPlaceholders) return PlaceholderRows(p.loadingRows ?? Math.min(10, pageSize), columns);
+  if (loading) return;
+  const { failed } = p;
+  if (failed) {
+    return EmptyRow(typeof failed === "function" ? failed : () => FailedNotice({ text: failed, retryLabel: labels.retry, onRetry: p.onRetry }), columns);
+  }
+  if (isNarrowed) EmptyRow(labels.noMatches, columns);
+  else if (p.empty !== undefined) EmptyRow(p.empty, columns);
+};
+
+const TableFooter = <T>(c: TableContext<T>, columns: ReturnType<typeof layOutColumns<T>>["columns"]): void => {
+  Element("tfoot", { attrs: { role: "rowgroup" } }, () => Element("tr", { attrs: { role: "row" } }, () => {
+    columns.forEach((placed, i) => key(placed.id, () => {
+      const { column } = placed;
+      Element("td", {
+        modifier: alignOf(placed).then(pinOf(placed, i)),
+        attrs: { role: c.isGrid ? "gridcell" : "cell", "data-k-tool": column ? null : "", "data-label": column?.footer ? column.header : null },
+      }, () => {
+        const text = column?.footer?.(c.matching);
+        if (text !== undefined) Text(text);
+      });
+    }));
+  }));
+};
+
