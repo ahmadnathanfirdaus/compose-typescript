@@ -1,0 +1,14 @@
+{
+  "name": "create-compose-typescript",
+  "version": "0.1.1",
+  "description": "Starts a project with compose-typescript, a web framework written like Jetpack Compose.",
+  "keywords": ["create", "scaffold", "compose-typescript", "jetpack-compose", "vite"],
+  "license": "Apache-2.0",
+  "homepage": "https://ahmadnathanfirdaus.github.io/compose-typescript/",
+  "repository": { "type": "git", "url": "git+https://github.com/ahmadnathanfirdaus/compose-typescript.git", "directory": "create" },
+  "bugs": "https://github.com/ahmadnathanfirdaus/compose-typescript/issues",
+  "type": "module",
+  "bin": { "create-compose-typescript": "index.js" },
+  "files": ["index.js", "create-project.js", "templates"],
+  "engines": { "node": ">=22.12" }
+}
