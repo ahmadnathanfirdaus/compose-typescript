@@ -4,8 +4,9 @@ const CONTROLS = "a[href],button:not([disabled]),input:not([disabled]),select:no
 export const holdFocus = (popup: HTMLElement, before: Element | null): (() => void) => {
   const focused = before as HTMLElement | null;
   const parent = popup.parentElement;
-  // Safari does not focus a button on click, so look for the button that opened this.
-  const opener = parent?.contains(focused) ? focused : parent?.querySelector<HTMLElement>(":scope > [aria-haspopup=dialog]") ?? focused;
+  // Safari does not focus a button on click, so look for the button that opened this. It may be inside something else, such as a badge.
+  const buttons = [...(parent?.querySelectorAll<HTMLElement>("[aria-haspopup=dialog]") ?? [])].filter((x) => !popup.contains(x));
+  const opener = parent?.contains(focused) ? focused : buttons.find((x) => x.parentElement === parent) ?? buttons.find((x) => x.ariaExpanded === "true") ?? buttons[0] ?? focused;
   const first = popup.querySelector<HTMLElement>("[autofocus]") ?? popup.querySelector<HTMLElement>(CONTROLS) ?? popup;
   first.focus({ preventScroll: true });
   return () => {

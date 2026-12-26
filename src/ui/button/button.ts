@@ -150,5 +150,5 @@ export const IconButton = (props: IconButtonProps, content: Content): void => {
   const isQuiet = variant === "standard";
   const colors = isQuiet ? { content: "inherit", ...p.colors } : p.colors;
   const look = ButtonDefaults.modifier(isQuiet ? "text" : variant, p.enabled, named, { ...p, colors, contentPadding: p.contentPadding ?? 0 });
-  pressable(p, look.size(side).heightIn({ min: side }).then(typeof size === "number" && size >= 44 ? undefined : reach(named === size ? named : "small")).semantics(p.contentDescription), content);
+  pressable(p, look.size(side).heightIn({ min: side }).css({ "max-width": "none" }).then(typeof size === "number" && size >= 44 ? undefined : reach(named === size ? named : "small")).semantics(p.contentDescription), content);
 };

@@ -12,8 +12,8 @@ type Loader<Args extends unknown[]> = () => Promise<Composable<Args> | { default
 export interface LazyComposableOptions<Args extends unknown[]> {
   /** Shown while the code is on its way, with the same arguments. Give it the size of the real thing, so nothing jumps. */
   placeholder?: Composable<Args>;
-  /** Shown when the download failed. The default is a short text in English with a button. */
-  error?: (error: unknown, retry: () => void) => void;
+  /** Shown when the download failed, with the arguments of the composable at the end. The default is a short text in English with a button. */
+  error?: (error: unknown, retry: () => void, ...args: Args) => void;
 }
 export interface LazyComposable<Args extends unknown[]> extends Composable<Args> {
   /** Starts the download early, e.g. on hover. Never rejects; showing the composable tries again. */
@@ -113,7 +113,7 @@ export const lazyComposable = <Args extends unknown[]>(
       Loaded(...args);
     } else if (now.kind === "failed") {
       const ErrorView = options.error ?? DefaultError;
-      ErrorView(now.error, () => void retry());
+      ErrorView(now.error, () => void retry(), ...args);
     } else {
       const Placeholder = options.placeholder;
       if (Placeholder) Placeholder(...args);

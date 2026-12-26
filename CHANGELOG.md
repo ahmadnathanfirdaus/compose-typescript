@@ -27,7 +27,8 @@ The framework and its components with a look are two things now. **`npx compose-
 - **`Log`** with levels and tags, and an option that takes it out of builds.
 - **Tools:** a developer panel in the dev server (Alt+Shift+C), an extension for VS Code, and the templates `plain` and `library`.
 - **Languages:** `translations: { en: () => import("./values-en/strings.json") }` downloads a language only for those who read it.
-- Errors on `Checkbox`, `Switch`, `RadioGroup`, and `Slider`.
+- Errors and hints on `Checkbox`, `Switch`, `RadioGroup`, and `Slider`.
+- `rememberMediaQuery` and `rememberIsScreenFrom`. `LinkButton` takes a `locale`, and the `error` of `lazyComposable` gets the arguments.
 - The documentation of [Compose UI](https://ahmadnathanfirdaus.github.io/compose-typescript/ui/), with a page to try a theme.
 
 ### Repaired
@@ -41,6 +42,7 @@ The framework and its components with a look are two things now. **`npx compose-
 - Page Down in long tables sometimes did nothing.
 - `navigate("/projects")` left the folder of an app with a `base`.
 - The dev server did not notice new and deleted pages.
+- `Divider` in a menu could not be seen, and an `IconButton` in a narrow place lost its width.
 
 ## 0.1.1
 

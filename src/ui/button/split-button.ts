@@ -32,7 +32,7 @@ export const SplitButton = (props: SplitButtonProps, content: Content): void => 
     Button({
       ...key, contentPadding, parts, enabled, loading, loadingLabel: p.loadingLabel, leadingIcon: p.leadingIcon, onClick: p.onClick,
       // The arrow keeps its place, so a long label has to give way.
-      modifier: Modifier.css({ "flex-shrink": "1", "min-width": "0" }).attr("data-k-join", "end"),
+      modifier: Modifier.css({ flex: "1 1 auto", "min-width": "0" }).attr("data-k-join", "end"),
     }, content);
     const arrow = Modifier.semantics(p.menuLabel).css({ "align-self": "stretch" })
       .attrs({ "data-k-join": "start", "aria-haspopup": "menu", "aria-expanded": String(expanded) });

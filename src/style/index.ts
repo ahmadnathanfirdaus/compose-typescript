@@ -33,6 +33,7 @@ export { widgetCss } from "./css-registry.ts";
 export { rememberColorMode, setColorMode, type ColorMode } from "./color-mode.ts";
 export { extendModifier, type ExtendedModifier } from "./extend-modifier.ts";
 export { screenFrom, type Breakpoint, type Breakpoints } from "./breakpoints.ts";
+export { rememberIsScreenFrom, rememberMediaQuery } from "./media-query.ts";
 export type { CssProperties, GlobalStyles } from "./global-styles.ts";
 export { copyTheme, defineTheme, type AppTheme, type DefinedTheme } from "./theme/define-theme.ts";
 export { offerThemeChoice } from "./theme/theme-choices.ts";

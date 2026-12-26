@@ -22,7 +22,7 @@ const line = (p: DividerProps, extra: ModifierChain): void => {
 const thick = (p: DividerProps): string => px(p.thickness ?? 1);
 
 /** A line as wide as the Column it is in. */
-export const Divider = (p: DividerProps = {}): void => line(p, Modifier.height(thick(p)));
+export const Divider = (p: DividerProps = {}): void => line(p, Modifier.height(thick(p)).margin({ horizontal: 0 }));
 
 /** A line between rows, without space around it. */
 export const HorizontalDivider = (p: DividerProps = {}): void => line(p, Modifier.height(thick(p)).margin(0));

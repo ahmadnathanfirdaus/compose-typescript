@@ -186,7 +186,7 @@ export class DataTableState {
     }
     this.known = known;
     // As text, because `columns` can be a new array on every run.
-    this.met.value = known.columns.map((c) => `${c.id} ${c.pin} ${c.initiallyHidden}`).join();
+    this.met.value = known.columns.map((c) => `${c.id} ${c.pin} ${c.initiallyHidden}`).join() + JSON.stringify(known.sorting?.sort);
     this.renameColumns();
   }
   /** Not public: called once the table is on the page. */

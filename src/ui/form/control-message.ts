@@ -7,6 +7,8 @@ import { Text } from "../text/text.ts";
 export interface ControlMessage {
   /** Shown below, and marks the control as wrong. Pass null while there is none: a control that never had one has no room for it. */
   error?: string | null;
+  /** A hint below. An error takes its place. */
+  supportingText?: string;
 }
 type MessageLook = Look<"error", "message">;
 
@@ -15,7 +17,8 @@ export const withErrorLine = <P extends ControlMessage & Look<"error" | "border"
   (p.error ? { ...p, colors: { ...p.colors, border: p.colors?.error ?? Colors.error } } : p);
 
 export const ErrorText = (p: ControlMessage & MessageLook, id: string): void => {
-  if (p.error) Text(p.error, { style: Typography.bodySmall, color: p.colors?.error ?? Colors.error, modifier: Modifier.id(id).overrideWith(p.parts?.message) });
+  const text = p.error || p.supportingText;
+  if (text) Text(text, { style: Typography.bodySmall, color: p.error ? p.colors?.error ?? Colors.error : Colors.muted, modifier: Modifier.id(id).overrideWith(p.parts?.message) });
 };
 
 export interface OwnModifiers {
@@ -25,15 +28,15 @@ export interface OwnModifiers {
   input: ModifierChain;
 }
 /**
- * The frame depends on whether there is an `error` property, not on what it says. Otherwise the control would be made again with
+ * The frame depends on whether there is an `error` property or a hint, not on whether something is wrong. Otherwise the control would be made again with
  * the first mistake, and lose the focus.
  */
 export const WithMessage = (p: ControlMessage & MessageLook & WithModifier, control: (own: OwnModifiers) => void): void => {
-  if (p.error === undefined) return control({ modifier: p.modifier, input: Modifier });
+  if (p.error === undefined && !p.supportingText) return control({ modifier: p.modifier, input: Modifier });
   const id = rememberId("message");
   // The row of the control has air of its own.
   Column({ modifier: p.modifier }, () => {
-    control({ input: p.error ? Modifier.attrs({ "aria-invalid": "true", "aria-describedby": id }) : Modifier });
+    control({ input: Modifier.attrs({ "aria-invalid": p.error ? "true" : undefined, "aria-describedby": p.error || p.supportingText ? id : undefined }) });
     ErrorText(p, id);
   });
 };

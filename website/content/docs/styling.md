@@ -43,6 +43,8 @@ const title = Modifier.padding(16).md((m) => m.padding(32)).hover((m) => m.color
 
 This is CSS, so exported HTML is right on every screen without a script. `visibleIn({ from: "md" })` shows something at some widths only.
 
+When a part has to be made in another way on phones, and not only look different, ask in code: `rememberIsScreenFrom("md")`, or `rememberMediaQuery("(orientation: portrait)")` for any other question. The server knows no screen, so exported HTML has the answer `false`, and the browser corrects it when the page is there. A second argument changes the first answer.
+
 ### More states
 `disabled`, `checked`, `indeterminate`, `selected`, `expanded`, `invalid`, `focusWithin`, and `dark` work like `hover`. When two set the same property, the later one in this list wins: widths, dark, hover, focus, active, expanded, checked, indeterminate, selected, invalid, focusWithin, disabled.
 

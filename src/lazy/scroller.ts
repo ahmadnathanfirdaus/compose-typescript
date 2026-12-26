@@ -19,12 +19,22 @@ export class Scroller {
   element: HTMLElement | null = null;
   /** Everything around the list that may scroll. */
   readonly boxes: readonly HTMLElement[];
+  /** A dialog, a sheet, or anything fixed that the list is in. The page behind it is not what moves the list. */
+  private readonly layer: HTMLElement | null;
   private readonly isMirrored: boolean;
 
   /** `box` is the element made for this list, when it has one. */
   constructor(list: HTMLElement, private readonly axis: Axis, private readonly box: HTMLElement | null) {
     const boxes: HTMLElement[] = [];
-    for (let at = list.parentElement; at && at !== document.body; at = at.parentElement) if (scrolls(at, axis)) boxes.push(at);
+    let layer: HTMLElement | null = null;
+    for (let at = list.parentElement; at && at !== document.body; at = at.parentElement) {
+      if (scrolls(at, axis)) boxes.push(at);
+      if (getComputedStyle(at).position === "fixed") {
+        layer = at;
+        break;
+      }
+    }
+    this.layer = layer;
     this.boxes = box ? [box] : boxes;
     this.locate();
     this.isMirrored = axis === "horizontal" && getComputedStyle(list).direction === "rtl";
@@ -37,7 +47,7 @@ export class Scroller {
   locate(): void {
     const isLonger = (el: HTMLElement) =>
       (this.axis === "vertical" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth) > 1;
-    this.element = this.box ?? this.boxes.find(isLonger) ?? null;
+    this.element = this.box ?? this.boxes.find(isLonger) ?? (this.layer && (this.boxes[0] ?? this.layer));
   }
 
   /** Whether a scroll event moved the list. */

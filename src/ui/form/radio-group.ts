@@ -29,9 +29,9 @@ export const RadioGroup = (props: RadioGroupProps): void => {
   const messageId = rememberId("message");
   const { colors = {}, parts = {}, enabled } = p;
   // One radio button cannot be wrong, only the group. A plain fieldset has no way to say so.
-  const invalid = p.error ? Modifier.attrs({ role: "radiogroup", "aria-label": p.label, "aria-invalid": "true", "aria-describedby": messageId }) : undefined;
+  const invalid = Modifier.attrs({ ...(p.error && { role: "radiogroup", "aria-label": p.label, "aria-invalid": "true" }), "aria-describedby": p.error || p.supportingText ? messageId : undefined });
   BasicRadioGroup({
-    value: p.value, onValueChange: p.onValueChange, enabled, name: p.name, required: p.required, modifier: p.error === undefined ? p.modifier : Modifier.then(invalid).then(p.modifier),
+    value: p.value, onValueChange: p.onValueChange, enabled, name: p.name, required: p.required, modifier: invalid.then(p.modifier),
   }, () => {
     Text(p.label, { as: "legend", style: Typography.label, color: colors.label, modifier: Modifier.alpha(enabled === false ? 0.5 : 1).overrideWith(parts.label) });
     Row({ wrap: true, horizontalArrangement: Arrangement.spacedBy(20), modifier: parts.options }, () => {

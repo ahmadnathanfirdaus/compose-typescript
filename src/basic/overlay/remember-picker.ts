@@ -238,7 +238,10 @@ export const rememberPicker = <T, Id extends OptionId>(p: PickerBehavior<T, Id>,
         // While a server still looks for the new words, the first option belongs to the old ones.
         if (p.loading && active.value === null && query) return;
         const at = activeId === null ? -1 : found.ids.indexOf(activeId);
-        if (at >= 0) choose(found.options[at]);
+        if (at < 0) return;
+        choose(found.options[at]);
+        // What is typed next is about another choice, so it takes the place of these words.
+        if (multiple) input.current?.select();
       },
     };
     const run = keys[e.key];
