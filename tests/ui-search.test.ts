@@ -262,6 +262,19 @@ describe("SearchBar", () => {
     expect(expanded.value).toBe(false);
   });
 
+  it("shows the focus around the whole bar, and leaves out an empty panel", () => {
+    const { css } = renderToString(() => SearchBar({
+      label: "Search", clearLabel: "Clear", closeLabel: "Close", value: "x", expanded: true, onValueChange() {}, onExpandedChange() {}, onSearch() {},
+    }, () => SearchSuggestionList({ label: "Found" }, () => {})));
+    expect(css).toContain("[data-k-field]:has(:is(input,textarea):focus-visible){outline:2px solid");
+    expect(css).toContain("[data-k-search-panel]:not(:has(:not([role=listbox]))){display:none}");
+    setup();
+    input().focus();
+    flushSync();
+    expect(input().closest("[data-k-field]")).toBe(input().parentElement);
+    expect(box.querySelector("[data-k-search-panel]")).not.toBeNull();
+  });
+
   it("the button empties it and keeps the focus", () => {
     const { value } = setup();
     type("tea");

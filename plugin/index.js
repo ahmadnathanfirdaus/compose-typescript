@@ -1,5 +1,6 @@
-import { relative } from "node:path";
+import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createPackageCheck, findComponentPackages } from "./component-packages.js";
 import { serveDevPages } from "./dev-pages.js";
 import { analyzeModule, hotFooter } from "./hot-modules.js";
 import { createLazyCode } from "./lazy-code.js";
@@ -29,9 +30,13 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions }
 
   /** Edits to the framework itself always reload the page. */
   const isFramework = (file) => file.startsWith(`${FRAMEWORK}src/`);
+  /** Components of others, installed in node_modules. They may be published as JavaScript. */
+  const isPackage = createPackageCheck();
   /** The runtime must not transform itself. */
-  const isSource = (file) =>
-    /\.tsx?$/.test(file) && (isFramework(file) ? !file.startsWith(`${FRAMEWORK}src/runtime/`) : !file.includes("/node_modules/"));
+  const isSource = (file) => {
+    if (isFramework(file)) return /\.tsx?$/.test(file) && !file.startsWith(`${FRAMEWORK}src/runtime/`);
+    return file.includes("/node_modules/") ? /\.[cm]?[jt]sx?$/.test(file) && isPackage(file) : /\.tsx?$/.test(file);
+  };
 
   /** Dev version of the transform: stable keys, plus registration for hot reload when the module allows it. */
   const transformForDev = (code, ast, file, fileKey) => {
@@ -76,10 +81,11 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions }
 
       async config({ root = process.cwd() }, { command }) {
         const { searchForWorkspaceRoot } = await import("vite");
+        const packages = ["compose-typescript", ...findComponentPackages(resolve(root))];
         return {
-          // The framework ships TypeScript that this plugin has to see, so Vite must not bundle or skip it.
-          optimizeDeps: { exclude: ["compose-typescript"] },
-          ssr: { noExternal: ["compose-typescript"] },
+          // This plugin has to see every composable, so Vite must not bundle or skip the framework and packages made with it.
+          optimizeDeps: { exclude: packages },
+          ssr: { noExternal: packages },
           // Without the option, everything about the service worker is dropped from the browser bundle.
           define: { "import.meta.env.COMPOSE_TS_PWA": JSON.stringify(Boolean(pwaOptions && !pwaOptions.remove && (command === "build" || pwaOptions.dev))) },
           server: { fs: { allow: [searchForWorkspaceRoot(root), FRAMEWORK] } },
@@ -106,7 +112,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions }
         if (!isSource(file)) return null;
         const [ast, fileKey] = [this.parse(code), hash(relative(config.root, file))];
         const isBrowser = this.environment.config.consumer === "client";
-        if (hotReload && isBrowser && !isFramework(file)) return transformForDev(code, ast, file, fileKey);
+        if (hotReload && isBrowser && !isFramework(file) && !file.includes("/node_modules/")) return transformForDev(code, ast, file, fileKey);
         return transformComposables(code, ast, fileKey, { memoize: true });
       },
       /** Pages accept their own updates, so files they import have to ask for a reload explicitly. */

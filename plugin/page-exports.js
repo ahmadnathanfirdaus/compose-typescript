@@ -13,8 +13,14 @@ const valueOf = (node) => {
 
 /** What the browser has to know about a page before its code is there: whether it has data, and where its HTML comes from. */
 export const readPageExports = async (file) => {
-  const ast = parseAst(await readFile(file, "utf8"), { lang: file.endsWith("x") ? "tsx" : "ts" });
   const found = { hasLoad: false };
+  let ast;
+  try {
+    ast = parseAst(await readFile(file, "utf8"), { lang: file.endsWith("x") ? "tsx" : "ts" });
+  } catch {
+    // The bundler reads this page as well, and reports the mistake with the right file.
+    return found;
+  }
   for (const node of ast.body) {
     if (node.type !== "ExportNamedDeclaration") continue;
     if (node.declaration?.type === "FunctionDeclaration" && node.declaration.id.name === "load") found.hasLoad = true;

@@ -2,7 +2,7 @@ name: Test and publish the documentation
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
   pull_request:
 
 permissions:
@@ -41,13 +41,13 @@ jobs:
           # Where GitHub Pages serves it: a folder with the name of the repository.
           REPOSITORY: ${{ github.event.repository.name }}
           VITE_SITE_URL: https://${{ github.repository_owner }}.github.io
-      - if: github.event_name == 'push'
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: website/dist
 
   publish-documentation:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 10

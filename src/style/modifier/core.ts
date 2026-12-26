@@ -35,6 +35,8 @@ const addAttachment = (to: Map<string, Attachment>, attachment: Attachment): Map
   return to.set(name, name === attachment.name ? attachment : { ...attachment, name });
 };
 
+const NESTED = "Modifier conditions (hover, md, ...) cannot be nested.";
+
 /** What every modifier is built from: CSS, attributes, events, and attached behavior. Layers add the named methods. */
 export class ModifierCore {
   constructor(private readonly data: Data = EMPTY) {}
@@ -51,7 +53,7 @@ export class ModifierCore {
   }
 
   private when(condition: Condition, block: (m: this) => this): this {
-    if (this.data.condition !== "base") throw new Error("Modifier conditions (hover, md, ...) cannot be nested.");
+    if (this.data.condition !== "base") throw new Error(NESTED);
     return block(this.copy({ condition })).copy({ condition: "base" });
   }
 
@@ -105,12 +107,22 @@ export class ModifierCore {
     return attachment ? this.attach(attachment) : this;
   }
 
+  /** The CSS of another chain. Inside hover(), md(), and the like it applies in that condition only. */
+  private declsOf(data: Data): ReadonlyMap<string, string> {
+    const { condition } = this.data;
+    if (condition === "base") return data.decls;
+    return new Map([...data.decls].map(([k, value]) => {
+      if (!k.startsWith("base|")) throw new Error(NESTED);
+      return [`${condition}|${k.slice("base|".length)}`, value];
+    }));
+  }
+
   /** Combine; the `other` modifier wins on conflicts. */
   then(other?: ModifierCore): this {
     if (!other) return this;
     const { data } = other;
     return this.copy({
-      decls: new Map([...this.data.decls, ...data.decls]),
+      decls: new Map([...this.data.decls, ...this.declsOf(data)]),
       inline: new Map([...this.data.inline, ...data.inline]),
       live: new Map([...this.data.live, ...data.live]),
       attributes: new Map([...this.data.attributes, ...data.attributes]),

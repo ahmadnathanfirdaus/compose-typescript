@@ -27,6 +27,12 @@ describe("a failed build tells what went wrong first", { timeout: 60_000 }, () =
     expect(await failWith('import { Text } from "./nowhere.ts";\nconst Page = () => Text("a");\nexport default Page;')).toMatch(/Could not resolve '.\/nowhere.ts'[\s\S]*about.ts/);
   });
 
+  it("with a syntax error in the file that has it", async () => {
+    const message = await failWith(page('const Page = () => { Text("a"; };'));
+    expect(message).toContain("src/pages/about.ts:2");
+    expect(message).not.toContain("main.ts");
+  });
+
   it("in another plugin, at every step", async () => {
     const fail = () => { throw new Error("the first error"); };
     for (const hook of ["buildStart", "transform", "renderChunk", "generateBundle", "writeBundle"]) {
@@ -35,8 +41,12 @@ describe("a failed build tells what went wrong first", { timeout: 60_000 }, () =
   });
 
   it("while exporting, with the page it happened on", async () => {
-    expect(await failWith(page('export const load = () => { throw new TypeError("the API is down"); };\nconst Page = () => Text("a");'))).toBe("Could not export /about: the API is down");
-    expect(await failWith(page('const Page = () => { throw new Error("cannot compose"); };'))).toBe("Could not export /about: cannot compose");
+    expect(await failWith(page('export const load = () => { throw new TypeError("the API is down"); };\nconst Page = () => Text("a");'))).toBe(
+      'Could not export /about: the API is down\n  at src/pages/about.ts:2:35\n  2 | export const load = () => { throw new TypeError("the API is down"); };');
+    expect(await failWith(page('const Page = () => { throw new Error("cannot compose"); };'))).toBe(
+      'Could not export /about: cannot compose\n  at src/pages/about.ts:2:28\n  2 | const Page = () => { throw new Error("cannot compose"); };');
+    expect(await failWith(page('const outside = remember(() => 1);\nconst Page = () => Text(String(outside));').replace("{ Text }", "{ Text, remember }")))
+      .toMatch(/^Could not .*: remember can only be called inside a composable function\.\n  at src\/pages\/about\.ts:2:\d+\n/);
     // Nothing of the bundle for the server stays behind.
     expect(await readdir(join(root, "node_modules/.compose-typescript")).catch(() => [])).toEqual([]);
   });

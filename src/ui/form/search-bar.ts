@@ -2,6 +2,7 @@ import { flushSync, type Content } from "../../runtime/composer.ts";
 import { CompositionLocalProvider } from "../../runtime/composition-local.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
 import { remember, rememberElementRef, rememberId, rememberUpdatedState } from "../../runtime/remember.ts";
+import { widgetCss } from "../../style/css-registry.ts";
 import { Modifier, px, type Size } from "../../style/modifier.ts";
 import { Colors, Shapes } from "../../style/theme.ts";
 import { IconButton } from "../button/button.ts";
@@ -9,7 +10,7 @@ import { Element, type WithModifier } from "../element.ts";
 import { Icon } from "../media/media.ts";
 import { useTouchCss } from "../overlay/touch-size.ts";
 import { ComboboxState, LocalCombobox } from "./combobox-state.ts";
-import { FieldIconButton } from "./field-box.ts";
+import { FieldIconButton, useFieldCss } from "./field-box.ts";
 import { OptionRow } from "./option-row.ts";
 import { SearchController, type SearchWidth } from "./search-controller.ts";
 import { TextInput } from "./text-input.ts";
@@ -68,6 +69,8 @@ const floatingPanel = {
   border: `1px solid ${Colors.outline}`, "border-radius": Shapes.medium, "box-shadow": "0 12px 32px rgb(0 0 0 / 0.16)",
 };
 const hidden = { display: "none" };
+/** A list without suggestions, and nothing next to it, is not worth a box. */
+const usePanelCss = widgetCss("search-panel", ["[data-k-search-panel]:not(:has(:not([role=listbox]))){display:none}"]);
 
 /**
  * A search field with room for suggestions and recent searches. Fill `content` with a SearchSuggestionList of
@@ -75,6 +78,8 @@ const hidden = { display: "none" };
  */
 export const SearchBar = (p: SearchBarProps, content: Content): void => {
   useTouchCss();
+  useFieldCss();
+  usePanelCss();
   const { value, expanded, inlineFrom = "sm", collapsedToIcon } = p;
   const listId = rememberId("search");
   const combobox = remember(() => new ComboboxState(listId));
@@ -118,7 +123,7 @@ export const SearchBar = (p: SearchBarProps, content: Content): void => {
       },
     },
   }, () => {
-    Element("div", { modifier: (expanded ? coveringBar : bar)[inlineFrom]((m) => m.css(backToBar)) }, () => {
+    Element("div", { modifier: (expanded ? coveringBar : bar)[inlineFrom]((m) => m.css(backToBar)), attrs: { "data-k-field": "" } }, () => {
       if (expanded) {
         FieldIconButton({
           contentDescription: p.closeLabel, modifier: Modifier[inlineFrom]((m) => m.css(hidden)),
@@ -158,6 +163,7 @@ export const SearchBar = (p: SearchBarProps, content: Content): void => {
     if (!expanded) return;
     Element("div", {
       modifier: panel[inlineFrom]((m) => m.css({ ...floatingPanel, ...(p.panelWidth !== undefined && { right: "auto", width: px(p.panelWidth) }) })),
+      attrs: { "data-k-search-panel": "" },
       // Pressing the mouse here must not take the focus away from the text.
       on: { mousedown: (e) => { if (!(e.target as HTMLElement).closest("input,textarea,select")) e.preventDefault(); } },
     }, () => CompositionLocalProvider([LocalCombobox.provides(combobox)], content));

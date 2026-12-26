@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Box, Canvas, Element, Modifier, Shapes, Text, basicMarquee, drawBehind, flushSync, focusProperties, mutableStateOf, onKeyEvent,
   renderComposable, renderToString, selectable, selectableGroup, toggleable, triStateToggleable, type Composition, type DrawScope,
+  type ModifierChain,
 } from "../src/index.ts";
 
 let app: Composition | undefined;
@@ -242,4 +243,21 @@ it("modifiers with + add up through then(), and keep their names between runs", 
   const names = () => chain().toProps().attachments!.map((a) => a.name);
   expect(names()).toEqual(["onKeyEvent+", "onKeyEvent+1", "onKeyEvent+2", "focusProperties"]);
   expect(names()).toEqual(names());
+});
+
+describe("a chain that is added inside a condition", () => {
+  const classesOf = (m: ModifierChain) => [...m.toProps().classes].sort();
+  const card = Modifier.padding(16).background("red");
+
+  it("applies in that condition only", () => {
+    for (const name of ["hover", "focus", "active", "sm", "md", "lg", "xl"] as const) {
+      expect(classesOf(Modifier[name]((m) => m.then(card))), name).toEqual(classesOf(Modifier[name]((m) => m.padding(16).background("red"))));
+    }
+    expect(classesOf(Modifier.hover((m) => m.then(card)))).not.toEqual(classesOf(card));
+    expect(classesOf(Modifier.color("blue").then(card))).toEqual(classesOf(Modifier.color("blue").padding(16).background("red")));
+  });
+
+  it("cannot bring a condition of its own", () => {
+    expect(() => Modifier.md((m) => m.then(Modifier.hover((h) => h.color("red"))))).toThrow("cannot be nested");
+  });
 });

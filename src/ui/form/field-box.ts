@@ -19,8 +19,8 @@ export interface FieldDecoration {
 
 export const isDecorated = (p: FieldDecoration): boolean => Boolean(p.leadingIcon || p.trailingIcon || p.prefix || p.suffix);
 
-// The border belongs to the box, so the box shows where the focus is.
-const useFieldCss = widgetCss("field", [
+/** For an element with the attribute data-k-field: it shows the focus in place of the text inside it, because it looks like the field. */
+export const useFieldCss = widgetCss("field", [
   "@supports selector(:has(*)){[data-k-field] :is(input,textarea):focus-visible{outline:none}" +
   "[data-k-field]:has(:is(input,textarea):focus-visible){outline:2px solid var(--k-primary);outline-offset:2px}}",
 ]);

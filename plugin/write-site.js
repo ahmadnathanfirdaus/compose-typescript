@@ -1,6 +1,7 @@
 import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { describeError } from "./error-place.js";
 
 const SERVER_FILES = fileURLToPath(new URL("./server/", import.meta.url));
 
@@ -23,6 +24,8 @@ const bundleForServer = async (config, entry, plugins) => {
     publicDir: false,
     build: {
       ssr: join(config.root, entry), outDir, emptyOutDir: true, copyPublicDir: false,
+      // For the places in error messages. It is not kept.
+      sourcemap: true,
       // One file: edge runtimes often cannot load more code later.
       rollupOptions: { output: { entryFileNames: "app.mjs", codeSplitting: false } },
     },
@@ -41,14 +44,15 @@ const loadApp = async (outDir, entry) => {
   return app;
 };
 
-/** The address belongs in the message: load() often fails for one page out of many. */
-const forPage = async (url, work) => {
+const explain = async (config, what, work) => {
   try {
     return await work();
   } catch (cause) {
-    throw new Error(`Could not export ${url}: ${cause?.message ?? cause}`, { cause });
+    throw new Error(`${what}: ${describeError(cause, config.root)}`, { cause });
   }
 };
+/** The address belongs in the message: load() often fails for one page out of many. */
+const forPage = (config, url, work) => explain(config, `Could not export ${url}`, work);
 
 /** A folder with something else in it is left alone. */
 const prepareServerDir = async (dir) => {
@@ -61,7 +65,9 @@ const writeServer = async (config, bundle, files) => {
   const outDir = resolve(config.root, config.build.outDir);
   const dir = serverDirOf(config);
   await mkdir(dir, { recursive: true });
-  for (const name of await readdir(bundle)) if (/\.m?js$/.test(name)) await copyFile(join(bundle, name), join(dir, name));
+  for (const name of (await readdir(bundle)).filter((n) => /\.m?js$/.test(n))) {
+    await writeFile(join(dir, name), (await readFile(join(bundle, name), "utf8")).replace(/\n\/\/# sourceMappingURL=\S+\s*$/, "\n"));
+  }
   for (const name of await readdir(SERVER_FILES)) await copyFile(join(SERVER_FILES, name), join(dir, name));
   const values = { files, base: config.base, publicDir: `${relative(dir, outDir).replaceAll("\\", "/")}/`, assetsDir: config.build.assetsDir };
   await writeFile(join(dir, "files.mjs"), Object.entries(values).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};\n`).join(""));
@@ -84,6 +90,8 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
   const written = await readFile(join(outDir, "index.html"), "utf8");
   await prepareServerDir(serverDirOf(config));
   const bundle = await bundleForServer(config, entry, plugins);
+  const hadSourceMaps = process.sourceMapsEnabled;
+  process.setSourceMapsEnabled(true);
   const write = async (name, content) => {
     if (name.split(/[\\/]/).includes("..")) throw new Error(`Invalid path: ${name}`);
     const file = join(outDir, name);
@@ -95,7 +103,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
   try {
     const app = await loadApp(bundle, entry);
     const template = pwa ? pwa.addTags(written, app.colors) : written;
-    const routes = await app.listRoutes();
+    const routes = await explain(config, "Could not read the pages", () => app.listRoutes());
     const moduleOf = (file) => join(file.startsWith("/") ? config.root : dirname(join(config.root, entry)), file).replaceAll("\\", "/");
     const files = {
       template, lazy: lazyCode.filesOfParts(),
@@ -109,10 +117,10 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
       return await pwa?.write({ app, routes, files, shell: config.base });
     }
 
-    const { urls, skipped } = await app.listPages();
+    const { urls, skipped } = await explain(config, "Could not read the pages", () => app.listPages());
     const exported = [];
     for (const url of urls) {
-      const payload = await forPage(url, () => app.loadPayload(url));
+      const payload = await forPage(config, url, () => app.loadPayload(url));
       if (payload.status === 404) {
         config.logger.warn(`  Skipped: ${url} has no data`);
         continue;
@@ -123,12 +131,12 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
         await write(join(folder, "data.json"), JSON.stringify(payload));
         continue;
       }
-      const page = await forPage(url, () => app.renderPage(url, payload, files));
+      const page = await forPage(config, url, () => app.renderPage(url, payload, files));
       await write(join(folder, "index.html"), app.fillTemplate(template, page));
       if (page.hasData) await write(join(folder, "data.json"), JSON.stringify(payload));
       exported.push(url);
     }
-    const missing = await forPage("/404", async () => app.renderPage("/404", await app.loadPayload("/404"), files));
+    const missing = await forPage(config, "/404", async () => app.renderPage("/404", await app.loadPayload("/404"), files));
     await write("404.html", app.fillTemplate(template, missing));
     // Vite left its own index.html behind; without a page of that address it would hide the one made by the server.
     if (!urls.includes("/")) await rm(join(outDir, "index.html"), { force: true });
@@ -146,6 +154,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
     }
     await pwa?.write({ app, routes, files, exported, ...(needsFallback && { shell: `${config.base}200.html` }) });
   } finally {
+    process.setSourceMapsEnabled(hadSourceMaps);
     await rm(bundle, { recursive: true, force: true });
   }
 };
