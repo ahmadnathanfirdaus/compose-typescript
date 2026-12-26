@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   BasicCombobox, BasicDialog, BasicMenu, BasicMenuCheckboxItem, BasicMenuGroup, BasicMenuItem, BasicMenuRadioItem, BasicPopup, BasicSubMenu, BasicTable, BasicTooltip, Element,
   Modifier, rememberDraggableSheet, renderComposable, renderToString, type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 
 const nothing = () => {};
 const text = (t = "x") => () => Element("span", { text: t });

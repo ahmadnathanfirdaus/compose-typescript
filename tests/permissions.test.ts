@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { renderToString } from "../src/index.ts";
+import { renderToString } from "../src/framework.ts";
 import { Text, PermissionGate } from "../src/ui/index.ts";
 import {
   rememberMultiplePermissionsState, rememberPermissionState, type MultiplePermissionsState, type PermissionName, type PermissionState,

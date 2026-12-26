@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   LaunchedEffect, UiState, ViewModel, flushSync, mutableStateOf, rememberViewModel, renderComposable, renderToString,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import { HttpError, createHttpClient } from "../src/network/index.ts";
 

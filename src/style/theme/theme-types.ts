@@ -77,8 +77,6 @@ export interface ThemeDefinition<C extends string, F extends string, S, Sp exten
   ownsPage?: boolean;
   /** Rules that come along with the values, for what a Modifier cannot reach, such as "dialog::backdrop{...}". */
   css?: readonly string[];
-  /** @deprecated Until 0.3.0. Turns what createApp() took as `theme` in 0.1 into other values for this theme. */
-  readOldOptions?: (options: any, now: (color: string) => { light: string; dark: string }) => { [group: string]: unknown };
   /** What changes for people who asked their device for more contrast. A function gets the values from before. */
   moreContrast?: ThemeChanges<NoInfer<C>, NoInfer<F>, NoInfer<S>, NoInfer<Sp>, NoInfer<Co>, NoInfer<Sh>, NoInfer<M>, NoInfer<G>, T>;
 }

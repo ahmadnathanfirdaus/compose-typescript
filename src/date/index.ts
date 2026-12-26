@@ -37,28 +37,3 @@ export {
 export { readTypedDate } from "./parse-date.ts";
 export { readTypedTime } from "./parse-time.ts";
 export { plainNumber, toAsciiDigits, twoDigits } from "./native-digits.ts";
-
-/** Until 0.3.0, what people see is also here. It moved to the design system. */
-export {
-  /** @deprecated Import it from "compose-typescript/ui/date". */ LocalDateLabels,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type DateLabels,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type CalendarOptions,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ DatePicker,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ MultipleDatePicker,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type DatePickerProps,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type MultipleDatePickerProps,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ DatePickerDialog,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type DatePickerDialogProps,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ DateRangePicker,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type DateRangePickerProps,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type DateRangePreset,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ TimePicker,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type TimeOptions,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type TimePickerProps,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ DatePickerField,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type DatePickerFieldProps,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ TimePickerField,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type TimePickerFieldProps,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ DateTimePickerField,
-  /** @deprecated Import it from "compose-typescript/ui/date". */ type DateTimePickerFieldProps,
-} from "../ui/date/index.ts";

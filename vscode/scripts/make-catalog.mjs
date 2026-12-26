@@ -157,10 +157,9 @@ const makeCatalog = async () => {
       const file = target.default?.slice(2);
       if (INTERNAL.test(entry) || !file?.endsWith(".ts")) continue;
       const from = `compose-typescript${entry.slice(1)}`;
-      const moved = new Set([...read(file).matchAll(/\/\*\* @deprecated .* \*\/ (?:type )?(\w+),/g)].map(([, name]) => name));
       for (const exported of checker.getExportsOfModule(checker.getSymbolOfSourceFile(FRAMEWORK + file))) {
         const { name } = exported;
-        if (seen.has(name) || moved.has(name)) continue;
+        if (seen.has(name)) continue;
         seen.add(name);
         const symbol = has(exported.flags, SymbolFlags.Alias) ? checker.getAliasedSymbol(exported) : exported;
         const type = has(symbol.flags, SymbolFlags.Value) && checker.getTypeOfSymbol(symbol);
@@ -183,7 +182,7 @@ const makeCatalog = async () => {
     return {
       composables: Object.fromEntries(Object.entries(composables).sort(([a], [b]) => (a < b ? -1 : 1))),
       others: withNames(others), types: withNames(types),
-      modifiers: readModifiers(checker, checker.getSymbolOfSourceFile(`${FRAMEWORK}src/index.ts`)),
+      modifiers: readModifiers(checker, checker.getSymbolOfSourceFile(`${FRAMEWORK}src/framework.ts`)),
       colors: await readColors(),
       templates: TEMPLATES,
     };

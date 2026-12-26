@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Column, CompositionLocalProvider, DisposableEffect, Element, LaunchedEffect, Modifier, Row, compositionLocalOf,
   derivedStateOf, flushSync, key, mutableStateOf, remember, renderComposable, renderToString, type Composition, type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Button, Checkbox, Text, TextField } from "../src/ui/index.ts";
 
 let box: HTMLElement;

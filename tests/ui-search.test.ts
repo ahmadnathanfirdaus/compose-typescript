@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { flushSync, mutableStateOf, rememberSuggestions, renderComposable, renderToString, type Composition, type Content } from "../src/index.ts";
+import { flushSync, mutableStateOf, rememberSuggestions, renderComposable, renderToString, type Composition, type Content } from "../src/framework.ts";
 import {
   Autocomplete, Button, Dialog, HighlightedText, SearchBar, SearchSuggestion, SearchSuggestionList, Text, type AutocompleteProps, type SearchBarProps,
 } from "../src/ui/index.ts";

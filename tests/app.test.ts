@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Column, Element, Link, LocalRouter, createApp, createStringResources, notFound, rememberLocale, type Content, type PageProps,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import { formatString } from "../src/i18n/string-resources.ts";
 

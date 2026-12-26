@@ -4,7 +4,7 @@ import {
   BasicAccordion, BasicButton, BasicCheckbox, BasicDisclosure, BasicRadio, BasicRadioGroup, BasicRangeSlider, BasicSelect, BasicSlider, BasicSwitch,
   BasicTab, BasicTabList, BasicTabPanel, BasicTabs, BasicToggleButton, BasicTriStateCheckbox, Element as Tag, Modifier, flushSync, key, mutableStateOf,
   renderToString, touchTarget, type Content, type SliderMark,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import {
   Accordion, Button, Checkbox, IconButton, IconToggleButton, RadioGroup, RangeSlider, Select, Slider, Switch, Tabs, Text, ToggleButton,
   TriStateCheckbox, VerticalSlider,

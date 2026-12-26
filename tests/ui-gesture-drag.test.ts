@@ -3,7 +3,7 @@ import {
   Box, Column, DroppedFiles, DropTargetState, DroppedText, Element as Html, Modifier, ReorderableColumn, ReorderableGrid, Row, dragAndDropSource,
   dragAndDropTarget, dragKind, flushSync, moveItem, mutableStateOf, rememberReorderGroup, renderComposable, renderToString, type Composition,
   type DropEvent, type ReorderTransfer, type ReorderableItemScope,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import { nearestInDirection } from "../src/foundation/gesture/drag/direction.ts";
 import { edgeSpeed } from "../src/foundation/gesture/drag/scroll-speed.ts";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderToString } from "../src/index.ts";
+import { renderToString } from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import * as device from "../src/device/index.ts";
 import { createFakePermissions } from "../src/permissions/testing.ts";

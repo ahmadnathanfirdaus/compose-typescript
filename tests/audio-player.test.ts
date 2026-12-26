@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mutableStateOf, renderToString } from "../src/index.ts";
+import { mutableStateOf, renderToString } from "../src/framework.ts";
 import {
   computeWaveform, rememberAudioPlayerState, rememberPlaylistState, rememberSoundEffects, type AudioPlayerState, type AudioTrack,
   type PlaylistOptions, type PlaylistState, type SoundEffectsState,

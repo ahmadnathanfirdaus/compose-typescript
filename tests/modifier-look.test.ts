@@ -3,7 +3,7 @@ import {
   Box, Canvas, Element, Modifier, basicMarquee, drawBehind, flushSync, focusProperties, mutableStateOf, onKeyEvent,
   renderComposable, renderToString, selectable, selectableGroup, toggleable, triStateToggleable, type Composition, type DrawScope,
   type ModifierChain,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Shapes, Text } from "../src/ui/index.ts";
 
 let app: Composition | undefined;

@@ -6,41 +6,25 @@ import { knownThemes } from "./theme/known-themes.ts";
 import { registerThemes, themesCss } from "./theme/theme-css.ts";
 import { themeDataOf, type ThemeData } from "./theme/theme-data.ts";
 
-/** What 0.1 took as `theme`. The first theme on the page that can read it does. */
-export interface OldThemeOptions {
-  /** @deprecated Use `theme: composeUiTheme({ colors: { primary: { light, dark } } })` with composeUiTheme from "compose-typescript/ui". Goes away in 0.3.0. */
-  light?: { [role: string]: string | undefined };
-  /** @deprecated Use `theme: composeUiTheme({ colors: { primary: { light, dark } } })` with composeUiTheme from "compose-typescript/ui". Goes away in 0.3.0. */
-  dark?: { [role: string]: string | undefined };
-  /** @deprecated Use `theme: composeUiTheme({ fonts: { body } })` with composeUiTheme from "compose-typescript/ui". Goes away in 0.3.0. */
-  fontFamily?: string;
-  /** @deprecated Use `theme: composeUiTheme({ fonts: { heading } })` with composeUiTheme from "compose-typescript/ui". Goes away in 0.3.0. */
-  headingFontFamily?: string;
-  /** @deprecated Use `theme: composeUiTheme({ corners })` with composeUiTheme from "compose-typescript/ui". Goes away in 0.3.0. */
-  shapes?: { [size: string]: string | undefined };
-  /** @deprecated Use `theme: composeUiTheme({ motion })` with composeUiTheme from "compose-typescript/ui". Goes away in 0.3.0. */
-  motion?: { [name: string]: string | undefined };
-}
-
 /** Everything that decides how a page looks before one of its composables says something. */
 export interface PageStyle {
   /** From defineTheme(), or a design system with other values, such as composeUiTheme({ ... }). */
-  theme?: AppTheme<any> | OldThemeOptions;
+  theme?: AppTheme<any>;
   /** More themes from defineTheme(), such as the one of a design system. `theme` has the last word about the page itself. */
   themes?: AppTheme<any>[];
   /** Styles for plain tags, selections, and scrollbars. Every Modifier wins from them. */
   globalStyles?: GlobalStyles;
 }
 /** For functions that take only a theme as well. */
-export type ThemeOrStyle = AppTheme<any> | OldThemeOptions | PageStyle;
+export type ThemeOrStyle = AppTheme<any> | PageStyle;
 
 export const pageStyleOf = (given: ThemeOrStyle = {}): PageStyle =>
-  !themeDataOf(given) && ("theme" in given || "themes" in given || "globalStyles" in given) ? (given as PageStyle) : { theme: given as PageStyle["theme"] };
+  themeDataOf(given) ? { theme: given as AppTheme<any> } : (given as PageStyle);
 
 const themesOf = ({ theme, themes = [] }: PageStyle): ThemeData[] =>
   [...themes, theme].flatMap((each) => {
     const data = each && themeDataOf(each);
-    if (!data && each !== theme) throw new Error("themes takes what defineTheme() returns as `theme`.");
+    if (each && !data) throw new Error("A theme is what composeUiTheme({ ... }) gives, or what defineTheme() returns as `theme`.");
     return data ?? [];
   });
 
@@ -52,7 +36,6 @@ export const buildPageCss = (style: PageStyle): string => {
 
 const prepare = (registry: StyleRegistry, style: PageStyle): StyleRegistry => {
   registerThemes(registry, themesOf(style));
-  if (style.theme && !themeDataOf(style.theme)) registry.oldOptions = style.theme;
   return registry;
 };
 

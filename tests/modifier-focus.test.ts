@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Box, Element, FocusRequester, LaunchedEffect, Modifier, MutableInteractionSource, combinedClickable, flushSync, focusGroup, focusProperties,
   mutableStateOf, onFocusChanged, onKeyEvent, onPreviewKeyEvent, renderComposable, type Composition,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Text, TextField } from "../src/ui/index.ts";
 
 let app: Composition | undefined;

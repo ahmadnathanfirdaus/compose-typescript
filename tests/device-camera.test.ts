@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { Column, flushSync, mutableStateOf, renderToString } from "../src/index.ts";
+import { Column, flushSync, mutableStateOf, renderToString } from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import { CameraPreview, rememberCamera, type CameraOptions, type CameraState } from "../src/device/index.ts";
 import { createFakeMediaDevices, type FakeMediaOptions } from "../src/device/testing.ts";

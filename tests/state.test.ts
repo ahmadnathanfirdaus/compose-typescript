@@ -4,7 +4,7 @@ import {
   mutableStateMapOf, mutableStateOf, mutableStateSetOf, neverEqualPolicy, produceState, remember, rememberCoroutineScope,
   renderComposable, renderToString, snapshotFlow, structuralEqualityPolicy, toMutableStateList, toMutableStateMap,
   type Composition, type Content, type CoroutineScope, type SnapshotStateList, type State,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Button, Text } from "../src/ui/index.ts";
 
 let box: HTMLElement;

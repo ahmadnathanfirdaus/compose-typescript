@@ -4,7 +4,7 @@ import { knownThemes } from "./known-themes.ts";
 import { contrastValuesOf } from "./more-contrast.ts";
 import { AnyThemeScope, type ScopeOptions } from "./theme-scope.ts";
 import { pageLook } from "./theme-css.ts";
-import { readTokens, readValues, rememberTheme, themeDataOf, themeOf, variable, type AnyDefinition, type AnyTokens, type ThemeData, type ThemeSource } from "./theme-data.ts";
+import { readTokens, readValues, rememberTheme, themeDataOf, themeOf, type AnyDefinition, type AnyTokens, type ThemeData, type ThemeSource } from "./theme-data.ts";
 import { themeRules } from "./theme-rules.ts";
 import type { FontFamily } from "./fonts.ts";
 import type { ThemeChanges, ThemeDefinition, ThemeTokens } from "./theme-types.ts";
@@ -35,26 +35,20 @@ export interface DefinedTheme<T, X, Copy> {
 }
 
 const dataFrom = (name: string, tokens: AnyTokens, from: AnyDefinition): ThemeSource => ({
-  name, tokens, page: from.page ?? {}, ownsPage: from.ownsPage ?? false, css: from.css ?? [], readOldOptions: from.readOldOptions,
+  name, tokens, page: from.page ?? {}, ownsPage: from.ownsPage ?? false, css: from.css ?? [],
   moreContrast: from.moreContrast ? [from.moreContrast] : [],
   values: readValues(name, from, tokens),
   families: new Map(Object.entries(from.fonts ?? {}).filter((entry): entry is [string, FontFamily] => typeof entry[1] === "object" && Boolean(entry[1]))),
 });
 
-const valueNow = ({ name, values }: ThemeSource) => (color: string): { light: string; dark: string } => {
-  const css = values.get(variable(name, "colors", color))?.css ?? "";
-  return typeof css === "string" ? { light: css, dark: css } : { light: css[0], dark: css[1] };
-};
-
 const finish = (source: ThemeSource): ThemeData => {
   const data = { ...source, contrastValues: contrastValuesOf(source), look: pageLook(source) };
-  const { readOldOptions, tokens } = source;
+  const { tokens } = source;
   let rules: string[] | undefined;
   return {
     ...data,
     rules: () => (rules ??= themeRules(data)),
     isSame: (other) => tokens === other.tokens || JSON.stringify(tokens) === JSON.stringify(other.tokens),
-    ...(readOldOptions && { fromOldOptions: (options) => finish(changed(source, readOldOptions(options, valueNow(source)))) }),
   };
 };
 

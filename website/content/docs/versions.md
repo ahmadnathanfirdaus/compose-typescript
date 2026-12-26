@@ -1,6 +1,6 @@
 ---
 title: Versions
-description: What may change in which version, and how long old names stay.
+description: What may change in which version, and what happens to old names.
 ---
 Both packages, `compose-typescript` and `create-compose-typescript`, always have the same version. What changed is in the [list of changes](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md).
 
@@ -13,7 +13,7 @@ Both packages, `compose-typescript` and `create-compose-typescript`, always have
 
 `"compose-typescript": "^0.2.0"` in `package.json` only takes the first kind.
 
-An old name stays for one more version like `0.3`. Editors strike it through and say what to use instead. In the dev server, a wrong use says so in the console.
+Until 1.0 an old name goes away at once, so there is only one way to write something. TypeScript shows every place that has to change.
 
 ## What counts as public
 

@@ -3,12 +3,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, normalize } from "node:path";
 import type { Plugin } from "vite";
-import { parseAst } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // @ts-expect-error plain JS module
 import { readNewPlaces } from "../cli/new-places.js";
-// @ts-expect-error plain JS module
-import { checkComposables } from "../plugin/checks/index.js";
 import { buildFixture, fixture, type BuiltSite } from "./build-support.ts";
 
 /**
@@ -30,31 +27,17 @@ const importsOf = (file: string): string[] =>
 const { exports } = JSON.parse(readFileSync(join(SRC, "../package.json"), "utf8")) as { exports: Record<string, { default: string }> };
 /** The files behind the public entries, such as "date/index.ts". */
 const entries = Object.values(exports).map((entry) => entry.default).filter((file) => file.startsWith("./src/")).map((file) => file.slice("./src/".length));
-/** They still give the names that moved, until 0.3.0. */
-const OLD_ENTRIES = ["index.ts", "date/index.ts", "files/index.ts", "image/index.ts", "video/index.ts", "audio/index.ts", "permissions/index.ts"];
 
 describe("the border between the framework and Compose UI", () => {
   it("is not crossed by the framework", () => {
-    const crossing = files.filter((file) => !isUi(file) && !OLD_ENTRIES.includes(file)).flatMap((file) => importsOf(file).filter(isUi).map((to) => `${file} -> ${to}`));
+    const crossing = files.filter((file) => !isUi(file)).flatMap((file) => importsOf(file).filter(isUi).map((to) => `${file} -> ${to}`));
     expect(crossing).toEqual([]);
   });
 
   it("is only crossed by Compose UI through public names", () => {
-    const open = ["framework.ts", ...entries.filter((file) => !isUi(file) && file !== "index.ts" && file.endsWith("/index.ts"))];
+    const open = ["framework.ts", ...entries.filter((file) => !isUi(file) && file.endsWith("/index.ts"))];
     const crossing = files.filter(isUi).flatMap((file) => importsOf(file).filter((to) => !isUi(to) && !open.includes(to)).map((to) => `${file} -> ${to}`));
     expect(crossing).toEqual([]);
-  });
-
-  it("is crossed by the old entries only with names that are marked as deprecated", () => {
-    for (const file of OLD_ENTRIES) {
-      const code = read(file);
-      const crossing = [...code.matchAll(/export (?:type )?(\{[^}]*\}|\*) from "([^"]+)"/g)].filter(([, , path]) => /(^|\/)ui\//.test(path));
-      expect(crossing.length, file).toBeGreaterThan(0);
-      for (const [, names] of crossing) {
-        const lines = names.slice(1, -1).trim().split("\n");
-        expect(lines.filter((line) => !/^\s*\/\*\* @deprecated .+\. \*\/ (type )?\w+,$/.test(line)), file).toEqual([]);
-      }
-    }
   });
 
   it("the framework has no color, corner, or name of Compose UI in its styles", () => {
@@ -63,30 +46,26 @@ describe("the border between the framework and Compose UI", () => {
   });
 });
 
-describe("the old imports", () => {
-  it("give the very same functions as the new ones", async () => {
-    const places = readNewPlaces() as Map<string, Map<string, string>>;
-    expect([...places.keys()].sort()).toEqual(OLD_ENTRIES.map((file) => `compose-typescript${file === "index.ts" ? "" : `/${dirname(file)}`}`).sort());
-    const load = (entry: string) => import(/* @vite-ignore */ `../src/${entry.replace(/^compose-typescript\/?/, "").replace(/$/, entry === "compose-typescript" ? "index.ts" : "/index.ts")}`) as Promise<Record<string, unknown>>;
-    let functions = 0;
-    for (const [from, moved] of places) {
-      const old = await load(from);
-      for (const [name, to] of moved) {
-        if (!(name in old)) continue; // a type
-        expect((await load(to))[name], `${name} from ${to}`).toBe(old[name]);
-        functions++;
+describe("the public entries", () => {
+  it("have nothing that is on its way out", () => {
+    expect(files.filter((file) => read(file).includes("@deprecated"))).toEqual([]);
+  });
+
+  it("have every name that `migrate` sends people to", async () => {
+    let names = 0;
+    for (const moved of (readNewPlaces() as Map<string, Map<string, string>>).values()) {
+      for (const to of new Set(moved.values())) {
+        const file = `${to.replace("compose-typescript/", "")}/index.ts`;
+        const [given, code] = [await import(/* @vite-ignore */ `../src/${file}`), files.filter((other) => other.startsWith(dirname(file))).map(read).join("\n")];
+        for (const [name] of [...moved].filter(([, place]) => place === to)) {
+          expect(name in given || new RegExp(`(interface|type) ${name}\\b`).test(code), `${name} in ${to}`).toBe(true);
+          names++;
+        }
       }
     }
-    expect(functions).toBeGreaterThan(120);
-    // It reads the whole library, which takes a while on a busy computer.
+    expect(names).toBeGreaterThan(200);
+    // It reads all of Compose UI, which takes a while on a busy computer.
   }, 120_000);
-
-  it("are known to the hints about composables under both names", () => {
-    const code = (from: string) => `import { Column, mutableStateOf } from "compose-typescript";\nimport { Button, Text } from "${from}";\nconst A = () => { Button({ onClick: () => { Text("no"); } }, () => Text("yes")); };`;
-    for (const from of ["compose-typescript", "compose-typescript/ui"]) {
-      expect(checkComposables(parseAst(code(from), { lang: "ts" }), code(from)).map((hint: { rule: string }) => hint.rule), from).toEqual(["composable-in-callback"]);
-    }
-  });
 });
 
 describe("a page made with the framework only", () => {

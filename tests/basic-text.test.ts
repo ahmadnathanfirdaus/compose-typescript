@@ -4,7 +4,7 @@ import {
   BasicFieldLabel, BasicFieldMessage, BasicRichText, BasicSecureTextField, BasicText, BasicTextArea, BasicTextCounter, BasicTextField, CompositionLocalProvider,
   Element, Form, LocalContentColor, Modifier, NumberVisualTransformation, ProvideTextStyle, digitsOnly, flushSync, mutableStateOf, rememberField,
   renderComposable, renderToString, type BasicTextFieldProps, type Composition, type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { FloatingLabelField, SearchField, UnderlinedField } from "./basic-text-fields-drawn.ts";
 
 let box: HTMLElement;

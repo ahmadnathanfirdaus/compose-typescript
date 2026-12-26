@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CompositionLocalProvider, Form, LocalRouter, Modifier, flushSync, key, mutableStateOf, renderComposable, renderToString, type Composition,
   type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import {
   Button, ButtonDefaults, ButtonGroup, DropdownMenuItem, ExtendedFloatingActionButton, FloatingActionButton, IconButton, IconToggleButton, LinkButton,
   MultiChoiceSegmentedButtonRow, SegmentedButton, SingleChoiceSegmentedButtonRow, SplitButton, Text, ToggleButton,

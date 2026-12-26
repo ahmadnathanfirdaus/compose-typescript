@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   BasicCheckbox, BasicTextField, Element, flushSync, Form, FormState, key, LocalRouter, mutableStateOf, rememberSaveableStateHolder, rememberFormState, rememberUnsavedChangesBlocker, renderComposable, renderToString, Rules, CompositionLocalProvider,
   type Composition, type FormListItem,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Button, Checkbox, RadioGroup, Select, Slider, Switch, Text, TextField } from "../src/ui/index.ts";
 import { DatePickerField } from "../src/ui/date/index.ts";
 import type { LocalDate } from "../src/date/index.ts";

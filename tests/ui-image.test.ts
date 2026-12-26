@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createManualFrameClock, flushSync, mutableStateOf, renderComposable, renderToString, setFrameClock,
   type Composition, type Content, type ManualFrameClock,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 
 const estimateSize = vi.hoisted(() => vi.fn());

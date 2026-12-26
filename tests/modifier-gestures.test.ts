@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AnchoredDraggableState, Box, Element, Modifier, MutableInteractionSource, anchoredDraggable, combinedClickable, detectTapGestures, draggable, draggable2D,
   flushSync, mutableStateOf, pointerInput, renderComposable, renderToString, transformable, type Composition, type TransformChange,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 
 let app: Composition | undefined;
 beforeEach(() => {

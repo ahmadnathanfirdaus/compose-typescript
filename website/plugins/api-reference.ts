@@ -56,10 +56,6 @@ export const publicEntries = (): { from: string; file: string }[] => {
     INTERNAL_ENTRIES.test(name) || !file.startsWith("./src/") ? [] : [{ from: `compose-typescript${name.slice(1)}`, file: file.slice(2) }]);
 };
 
-/** Names that an old entry still gives. They are described where they are now. */
-const movedNames = (file: string): Set<string> =>
-  new Set([...readFileSync(FRAMEWORK + file, "utf8").matchAll(/\/\*\* @deprecated .* \*\/ (?:type )?(\w+),/g)].map(([, name]) => name));
-
 /** Comments end up in one line of a table, so line breaks inside them are only noise. */
 const oneLine = (text: string): string => text.replace(/\s+/g, " ").trim();
 
@@ -170,11 +166,10 @@ export const readApi = (): Api => {
     for (const { from, file } of publicEntries()) {
       const module = checker.getSymbolOfSourceFile(FRAMEWORK + file);
       if (!module) throw new Error(`${file} exports nothing`);
-      const moved = movedNames(file);
       for (const exported of checker.getExportsOfModule(module)) {
         const symbol = hasFlag(exported.flags, SymbolFlags.Alias) ? checker.getAliasedSymbol(exported) : exported;
         // The main entry comes first and is the one people import from.
-        if (!hasFlag(symbol.flags, SymbolFlags.Value) || found.has(exported.name) || moved.has(exported.name)) continue;
+        if (!hasFlag(symbol.flags, SymbolFlags.Value) || found.has(exported.name)) continue;
         const type = checker.getTypeOfSymbol(symbol);
         found.set(exported.name, {
           name: exported.name,

@@ -20,7 +20,7 @@ const failWith = async (about: string, plugins: Plugin[] = []): Promise<string> 
   const error = await build({ root, configFile: false, logLevel: "silent", plugins: [...plugins, composeTs()], build: { outDir } }).then(() => null, (e) => e);
   return String(error?.message);
 };
-const page = (body: string) => `import { Text } from "compose-typescript";\n${body}\nexport default Page;`;
+const page = (body: string) => `import { Text } from "compose-typescript/ui";\n${body}\nexport default Page;`;
 
 describe("a failed build tells what went wrong first", { timeout: 60_000 }, () => {
   it("in the code of the app", async () => {
@@ -45,7 +45,7 @@ describe("a failed build tells what went wrong first", { timeout: 60_000 }, () =
       'Could not export /about: the API is down\n  at src/pages/about.ts:2:35\n  2 | export const load = () => { throw new TypeError("the API is down"); };');
     expect(await failWith(page('const Page = () => { throw new Error("cannot compose"); };'))).toBe(
       'Could not export /about: cannot compose\n  at src/pages/about.ts:2:28\n  2 | const Page = () => { throw new Error("cannot compose"); };');
-    expect(await failWith(page('const outside = remember(() => 1);\nconst Page = () => Text(String(outside));').replace("{ Text }", "{ Text, remember }")))
+    expect(await failWith(page('const outside = remember(() => 1);\nconst Page = () => Text(String(outside));').replace("import", 'import { remember } from "compose-typescript"; import')))
       .toMatch(/^Could not .*: remember can only be called inside a composable function\.\n  at src\/pages\/about\.ts:2:\d+\n/);
     // Nothing of the bundle for the server stays behind.
     expect(await readdir(join(root, "node_modules/.compose-typescript")).catch(() => [])).toEqual([]);
@@ -55,7 +55,7 @@ describe("a failed build tells what went wrong first", { timeout: 60_000 }, () =
     const warnings: string[] = [];
     const customLogger = { ...createLogger("silent"), warn: (text: string) => void warnings.push(text) };
     const body = 'const Broken = () => { throw new Error("no stock"); };\nconst Page = () => ErrorBoundary({ fallback: () => Text("Sold out") }, () => Broken());';
-    await writeFile(join(root, "src/pages/about.ts"), page(body).replace("{ Text }", "{ ErrorBoundary, Text }"));
+    await writeFile(join(root, "src/pages/about.ts"), page(body).replace("import", 'import { ErrorBoundary } from "compose-typescript"; import'));
     await build({ root, configFile: false, customLogger, plugins: [composeTs()], build: { outDir: join(root, "out") } });
     expect(warnings.filter((w) => w.includes("ErrorBoundary"))).toEqual(["/about", "/id/about"].map((url) =>
       expect.stringMatching(new RegExp(`^  ${url} shows the fallback of an ErrorBoundary: no stock\\n  at src/pages/about\\.ts:2:`))));

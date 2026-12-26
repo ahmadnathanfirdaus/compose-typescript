@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  Box, Image, MaterialTheme, Modifier, flushSync, mutableStateOf, renderComposable, renderToString, widgetCss, type Composition,
-} from "../src/index.ts";
-import { Colors, Text } from "../src/ui/index.ts";
+  Box, Image, Modifier, flushSync, mutableStateOf, renderComposable, renderToString, widgetCss, type Composition,
+} from "../src/framework.ts";
+import { Colors, Text, ComposeUiTheme } from "../src/ui/index.ts";
 import { StyleRegistry, setRegistry } from "../src/style/css-registry.ts";
 
 let app: Composition | undefined;
@@ -84,9 +84,9 @@ describe("widgetCss", () => {
   });
 });
 
-describe("MaterialTheme", () => {
+describe("ComposeUiTheme", () => {
   it("changes only what is given, and recomputes the colors that follow from it", () => {
-    const { html } = renderToString(() => MaterialTheme({ light: { primary: "#a00" }, dark: { primary: "#f88" }, shapes: { medium: "2px" } }, () =>
+    const { html } = renderToString(() => ComposeUiTheme({ colors: { primary: { light: "#a00", dark: "#f88" } }, corners: { medium: 2 } }, () =>
       Text("x", { color: Colors.primary })));
     expect(html).toMatch(/^<div class="[^"]+"[^>]*><span/);
     expect(html).toContain("--ui-colors-primary:light-dark(#a00,#f88)");
@@ -100,7 +100,7 @@ describe("MaterialTheme", () => {
 it("Box also stacks what sits in a wrapper without a box of its own", () => {
   const { html, css } = renderToString(() => Box(() => {
     Text("below");
-    MaterialTheme({ shapes: { medium: "4px" } }, () => Text("above"));
+    ComposeUiTheme({ corners: { medium: 4 } }, () => Text("above"));
     Image({ src: "/a.jpg", contentDescription: "", sources: [{ srcSet: "/a.avif", type: "image/avif" }] });
   }));
   // A menu can be written inside a button that lets the pointer through while nobody points at its row.

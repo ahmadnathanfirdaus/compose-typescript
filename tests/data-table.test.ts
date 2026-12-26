@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Element, CompositionLocalProvider, flushSync, mutableStateOf, renderComposable, renderToString, type Composition } from "../src/index.ts";
+import { Element, CompositionLocalProvider, flushSync, mutableStateOf, renderComposable, renderToString, type Composition } from "../src/framework.ts";
 import {
   Button, DataTable, DataTableState, LocalDataTableLabels, Table, Text, rememberDataTableState, type DataColumn, type DataTableLabels, type DataTableProps,
 } from "../src/ui/index.ts";

@@ -1,6 +1,7 @@
 import { parseAst } from "vite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as framework from "../src/index.ts";
+import * as framework from "../src/framework.ts";
+import * as ui from "../src/ui/index.ts";
 import { $c, $r } from "../src/runtime/composer.ts";
 import { applyUpdate, registerModule, setReloadPage } from "../src/runtime/hot.ts";
 // @ts-expect-error plain JS module
@@ -32,8 +33,8 @@ const createDevFile = () => {
     const transformed = transformComposables(code, ast, file, { keyOf: (n: object) => ids.get(n) }) ?? { code };
     const js: string = transformed.code.replace(/^import .*$/gm, "");
     const body = `${js}\nreturn { ${composables.join(", ")} };`;
-    const names = Object.keys(framework).filter((n) => !composables.includes(n));
-    const module = new Function("$c", "$r", ...names, body)($c, $r, ...names.map((n) => (framework as any)[n]));
+    const names = Object.keys({ ...framework, ...ui }).filter((n) => !composables.includes(n));
+    const module = new Function("$c", "$r", ...names, body)($c, $r, ...names.map((n) => ({ ...framework, ...ui } as any)[n]));
     if (hot) registerModule(file, signature, module);
     return module as Record<string, () => void>;
   };
@@ -163,7 +164,7 @@ describe("full reload when hot reload is not safe", () => {
   });
 
   it("allows pages, constants, and modifier chains", () => {
-    const code = `import { Text } from "compose-typescript"; export const load = true /* a1 */; export const meta = () => ({});
+    const code = `import { Text } from "compose-typescript/ui"; export const load = true /* a1 */; export const meta = () => ({});
       const look = Modifier.padding(8).hover((m) => m); const MENU = [{ a: 1 }]; const Page = () => {}; export default Page;`;
     expect(analyzeModule(parseAst(code), code)).toMatchObject({ hot: true, composables: ["Page"] });
   });

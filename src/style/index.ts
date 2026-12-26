@@ -42,5 +42,5 @@ export type { ScopeOptions } from "./theme/theme-scope.ts";
 // Packages that export a theme need these names for their own types.
 export type { ThemeChanges, ThemeTokens } from "./theme/theme-types.ts";
 export type { FontFamily, FontFile, FontMetrics } from "./theme/fonts.ts";
-export type { OldThemeOptions, PageStyle } from "./page-css.ts";
+export type { PageStyle } from "./page-css.ts";
 export { LocalContentColor, LocalTextStyle, ProvideTextStyle, type TextStyle } from "./text-style.ts";

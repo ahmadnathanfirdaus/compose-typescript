@@ -21,7 +21,7 @@ const filled = (body: string): string => {
 const OPTIONS = {
   target: "ES2022", module: "ESNext", moduleResolution: "Bundler", lib: ["ES2023", "DOM", "DOM.Iterable"], types: [], strict: true, noEmit: true, skipLibCheck: true,
   allowImportingTsExtensions: true,
-  paths: Object.fromEntries([["", "index"], ["/ui", "ui/index"], ["/testing", "testing/index"], ["/network", "network/index"]].map(([entry, file]) => [`compose-typescript${entry}`, [`${FRAMEWORK}/src/${file}.ts`]])),
+  paths: Object.fromEntries([["", "framework"], ["/ui", "ui/index"], ["/testing", "testing/index"], ["/network", "network/index"]].map(([entry, file]) => [`compose-typescript${entry}`, [`${FRAMEWORK}/src/${file}.ts`]])),
 };
 
 it("every snippet is right for TypeScript, and has no hint", { timeout: 60_000 }, () => {

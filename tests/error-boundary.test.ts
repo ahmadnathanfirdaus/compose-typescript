@@ -3,7 +3,7 @@ import {
   Column, CompositionLocalProvider, DisposableEffect, ErrorBoundary, LaunchedEffect, LazyColumn, Modifier, ReusableContent, ReusableContentHost,
   SideEffect, SubcomposeLayout, compositionLocalOf, flushSync, key, movableContentOf, mutableStateOf, onErrorReport, remember, rememberCoroutineScope,
   rememberId, renderComposable, renderToString, retain, type Composition, type Content, type ErrorReport,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Button, Text } from "../src/ui/index.ts";
 import { activeCompositions } from "../src/runtime/composer.ts";
 import { mount } from "../src/app/render.ts";

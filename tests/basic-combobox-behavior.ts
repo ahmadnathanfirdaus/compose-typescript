@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Element, flushSync, mutableStateOf } from "../src/index.ts";
+import { Element, flushSync, mutableStateOf } from "../src/framework.ts";
 import type { ComboboxBehavior } from "../src/basic/overlay/remember-combobox.ts";
 import { $, all, press, show, useScreen } from "./basic-overlay-behavior.ts";
 

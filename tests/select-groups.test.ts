@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { Element, flushSync, mutableStateOf, renderComposable } from "../src/index.ts";
+import { Element, flushSync, mutableStateOf, renderComposable } from "../src/framework.ts";
 
 it("a select with groups shows its value, also when the options come later", () => {
   const box = document.createElement("div");

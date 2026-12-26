@@ -1,7 +1,7 @@
 import {
   BasicFieldLabel, BasicFieldMessage, BasicTextField, Box, Column, Element, Icon, Modifier, Row, rememberField,
   type BasicTextFieldProps, type FieldOptions,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 
 type FieldProps = Pick<BasicTextFieldProps, "value" | "onValueChange"> & FieldOptions;
 

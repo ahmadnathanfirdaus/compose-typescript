@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { flushSync, renderComposable, renderToString, type Composition } from "../src/index.ts";
+import { flushSync, renderComposable, renderToString, type Composition } from "../src/framework.ts";
 import { Carousel, Text, rememberCarouselState, type CarouselProps, type CarouselState } from "../src/ui/index.ts";
 import { itemStyleAt, keyframesOf, nearestStop, planCarousel, stopsOf, type CarouselMeasure } from "../src/ui/display/carousel-layout.ts";
 

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { ViewModel, onErrorReport, type ErrorReport } from "../src/index.ts";
+import { ViewModel, onErrorReport, type ErrorReport } from "../src/framework.ts";
 
 class Orders extends ViewModel {}
 

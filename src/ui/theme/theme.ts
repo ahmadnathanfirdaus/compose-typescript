@@ -1,7 +1,6 @@
 import { defineTheme, mix, type TextStyle } from "../../framework.ts";
 import { asInverseText, asText, edgeOf, readableOn, strongTintOf, tintOf } from "./color-from-accent.ts";
 import { forOldBrowsers } from "./old-browsers.ts";
-import { changesFromOldOptions } from "./read-old-options.ts";
 
 const heading = { font: "heading", weight: 750 } as const;
 
@@ -151,7 +150,6 @@ const defined = defineTheme({
     "[data-k-held=keyboard]{box-shadow:var(--ui-shadows-level4)}[data-k-handle],[data-k-drag-preview=copy]{border-radius:var(--ui-corners-small)}",
     "[data-k-drag-preview]{filter:drop-shadow(0 8px 16px rgb(0 0 0/.22))}",
   ],
-  readOldOptions: changesFromOldOptions,
 });
 const { theme } = defined;
 

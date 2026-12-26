@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Modifier, flushSync, mutableStateOf, renderComposable, renderToString, visibleIn, CompositionLocalProvider, LocalRouter, type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import {
   Badge, BottomAppBar, Button, DismissibleNavigationDrawer, FloatingActionButton, ModalNavigationDrawer, NavigationBar, NavigationBarItem,
   NavigationDrawerItem, NavigationRail, NavigationRailItem, NavigationSuiteScaffold, NavigationTabs, PermanentNavigationDrawer, Scaffold, ScaffoldDefaults,

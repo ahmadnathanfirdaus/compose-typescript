@@ -4,7 +4,7 @@ import {
   combinedClickable, drawBehind, draggable, draggable2D, flushSync, focusGroup, focusProperties, mutableStateOf, nestedScroll, onFocusChanged,
   onGloballyPositioned, onKeyEvent, onPreviewKeyEvent, onSizeChanged, renderComposable, selectable, selectableGroup, toggleable, transformable,
   triStateToggleable, type Composition,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 
 let app: Composition | undefined;
 afterEach(() => app?.dispose());

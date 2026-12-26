@@ -1,27 +1,12 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SOURCES = join(dirname(fileURLToPath(import.meta.url)), "../src/");
-const MOVED = /\/\*\* @deprecated Import it from "([^"]+)"\. \*\/ (?:type )?(\w+)/g;
+const LIST = join(dirname(fileURLToPath(import.meta.url)), "moved-names.json");
 
-/** The entries themselves say what moved, so there is no second list. The result is `{ entry: Map(name -> new entry) }`. */
-export const readNewPlaces = () => {
-  const places = new Map();
-  const read = (entry, file) => {
-    let code;
-    try {
-      code = readFileSync(SOURCES + file, "utf8");
-    } catch {
-      return; // a folder that is no entry
-    }
-    const moved = new Map([...code.matchAll(MOVED)].map(([, to, name]) => [name, to]));
-    if (moved.size) places.set(entry, moved);
-  };
-  read("compose-typescript", "index.ts");
-  for (const { name } of readdirSync(SOURCES, { withFileTypes: true }).filter((f) => f.isDirectory())) read(`compose-typescript/${name}`, `${name}/index.ts`);
-  return places;
-};
+/** What was in an entry of 0.1 and is in another one now: `{ entry: Map(name -> new entry) }`. */
+export const readNewPlaces = () => new Map(Object.entries(JSON.parse(readFileSync(LIST, "utf8")))
+  .map(([from, places]) => [from, new Map(Object.entries(places).flatMap(([to, names]) => names.map((name) => [name, to])))]));
 
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 const COLORS = [

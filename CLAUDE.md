@@ -26,7 +26,8 @@ Use bun, not npm. Before calling a change done: `bun run typecheck && bun run te
 - Hot reload code must not end up in builds; `tests/build.test.ts` checks that.
 - The framework and Compose UI (`src/ui/`) are two things. The framework has no look and never imports from `src/ui/`. Compose UI imports only `src/framework.ts`, `src/building-blocks/index.ts`, and the `index.ts` of other public entries. What it needs beyond that becomes public there, with a comment. `tests/border.test.ts` checks both directions.
 - Whatever draws a color, border, corner, shadow, icon, spacing, or a text for people belongs to Compose UI.
-- Each folder decides what is public in its own `index.ts`. `src/framework.ts` only forwards. `src/index.ts` adds the names that moved to Compose UI, as deprecated, until 0.3.0. The same goes for the entries of `date`, `files`, `image`, `video`, `audio`, and `permissions`.
+- Each folder decides what is public in its own `index.ts`. `src/framework.ts`, which is `compose-typescript`, only forwards.
+- Before 1.0 nothing is marked as deprecated: a name that changes is gone in the next `0.x`. It goes into the list of changes, and into `cli/` when a computer can change it.
 - `Modifier` methods live in `src/style/modifier/`, one file per topic. Modifiers from other folders are functions that return a chain: `Modifier.padding(8).then(animateContentSize())`.
 - Modifiers that need the real element (size observers, gestures, focus) use `Modifier.attach()`, not the caller's `ref`.
 - CSS that cannot be an atomic class (`@keyframes`, `::before`) is registered with `widgetCss()` and called while composing. Do not add to `base-css.ts`.

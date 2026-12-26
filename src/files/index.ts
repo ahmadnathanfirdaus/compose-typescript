@@ -13,21 +13,3 @@ export { rememberObjectUrl } from "./object-url.ts";
 /** For a drop zone and a list of uploads of your own. */
 export { hasFiles, isSurelyRefused, readDrop } from "./dropped-files.ts";
 export { rememberTransferRate, secondsLeft } from "./transfer-rate.ts";
-
-/** Until 0.3.0, what people see is also here. It moved to the design system. */
-export {
-  /** @deprecated Import it from "compose-typescript/ui/files". */ FileDropZone,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ type DropState,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ type FileDropZoneProps,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ type FileDropZoneScope,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ FileThumbnail,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ type FileThumbnailProps,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ UploadItem,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ type UploadItemProps,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ UploadList,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ UploadSummary,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ type UploadListProps,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ type UploadSummaryProps,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ type UploadLabels,
-  /** @deprecated Import it from "compose-typescript/ui/files". */ type UploadTotals,
-} from "../ui/files/index.ts";

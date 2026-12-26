@@ -11,7 +11,7 @@ import { jpeg } from "./image-fixtures/pictures";
 
 const FRAMEWORK = join(import.meta.dirname, "..");
 const PAGE = `
-import { Button, Text } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 import { canEncode, estimateSize, processImage, readImageInfo, removeMetadata } from "compose-typescript/image";
 const UploadPage = () => {
   Text("Upload", { as: "h1" });

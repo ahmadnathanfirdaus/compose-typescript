@@ -1,6 +1,6 @@
 /** What people who use the keyboard or a screen reader rely on. Every function takes a component, so a styled one and its Basic sibling pass the same tests. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Element as Tag, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content, type ToggleableState } from "../src/index.ts";
+import { Element as Tag, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content, type ToggleableState } from "../src/framework.ts";
 
 export const screen = () => {
   let box!: HTMLElement;

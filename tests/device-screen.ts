@@ -1,4 +1,4 @@
-import { flushSync, renderComposable, renderToString, type Composition } from "../src/index.ts";
+import { flushSync, renderComposable, renderToString, type Composition } from "../src/framework.ts";
 import { restoreBrowser } from "../src/device/testing.ts";
 
 let app: Composition | undefined;

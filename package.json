@@ -18,8 +18,8 @@
   },
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
-      "default": "./src/index.ts"
+      "types": "./types/framework.d.ts",
+      "default": "./src/framework.ts"
     },
     "./ui": {
       "types": "./types/ui/index.d.ts",

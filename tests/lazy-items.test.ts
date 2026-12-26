@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Element, LazyColumn, Modifier, animateItem, flushSync, key, mutableStateOf, rememberSaveable, rememberSaveableStateHolder, renderComposable, ReusableContent,
   type Composition,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { collectItems } from "../src/lazy/lazy-items.ts";
 import { LanesModel, LinesModel, lineStarts } from "../src/lazy/lazy-model.ts";
 import { LazySlots } from "../src/lazy/lazy-slots.ts";

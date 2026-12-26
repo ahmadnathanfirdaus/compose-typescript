@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CompositionLocalProvider, LocalRouter, Modifier, flushSync, key, mutableStateListOf, mutableStateOf, renderComposable, renderToString, type Composition,
   type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import {
   AssistChip, Badge, BadgedBox, BulletList, Button, Card, ChipGroup, Colors, FilterChip, HorizontalDivider, InputChip, ListItem, Shapes, SuggestionChip,
   Surface, Text, VerticalDivider, contentColorFor,

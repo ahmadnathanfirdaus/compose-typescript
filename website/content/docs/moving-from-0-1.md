@@ -4,7 +4,7 @@ description: Version 0.2 separates the framework from its components with a look
 ---
 In version 0.2 the framework and its design system are two things. Everything with a look, from `Button` to `DataTable`, belongs to [Compose UI](ui:/) and is imported from `compose-typescript/ui`. State, layout, pages, and the network stay in `compose-typescript`.
 
-The old imports still work in 0.2, and editors strike them through. They go away in 0.3.
+The old imports are gone, so TypeScript shows every place that has to change.
 
 ## One command
 

@@ -5,7 +5,7 @@ import { checkComposables } from "../../src/code/compiler.ts";
 import { fixesFor } from "../../src/hints/fixes.ts";
 import { realFiles, result, sourceOf } from "./helpers.ts";
 
-const IMPORTS = 'import { Button, Column, LocalRouter, Row, Text, mutableStateListOf, mutableStateOf, remember } from "compose-typescript";\n';
+const IMPORTS = 'import { Column, LocalRouter, Row, mutableStateListOf, mutableStateOf, remember } from "compose-typescript"; import { Button, Text } from "compose-typescript/ui";\n';
 /** The file after the first fix of its only mistake, without the first line. */
 const fixed = (body: string): string => {
   const source = sourceOf(IMPORTS + body);

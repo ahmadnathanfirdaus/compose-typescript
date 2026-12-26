@@ -66,8 +66,6 @@ export class StyleRegistry {
   private readonly known = new Map<string, ThemeData>();
   private readonly values = new Map<string, TokenValue>();
   private look: Record<string, string> = {};
-  /** @deprecated Until 0.3.0: the object that createApp() took as `theme` in 0.1, for the first theme that can read it. */
-  oldOptions: object | undefined;
 
   constructor(private sheet: CSSStyleSheet | null = null, existingCss = "") {
     for (const m of existingCss.matchAll(/\.(k[a-z0-9]+)\b|--k-css-([\w-]+):/g)) this.seen.add(m[1] ?? `css:${m[2]}`);
@@ -87,14 +85,12 @@ export class StyleRegistry {
       if (!data.isSame(before)) throw new Error(`Two themes are called "${data.name}". Give one of them another name: defineTheme({ name: "...", ... }).`);
       return false;
     }
-    const read = data.fromOldOptions;
-    const theme = !isNamed && this.oldOptions && read ? read(this.oldOptions) : data;
-    this.known.set(theme.name, theme);
-    for (const [name, value] of theme.values) this.values.set(name, value);
-    if (isNamed) this.look = { ...this.look, ...theme.look };
+    this.known.set(data.name, data);
+    for (const [name, value] of data.values) this.values.set(name, value);
+    if (isNamed) this.look = { ...this.look, ...data.look };
     else {
-      if (theme.ownsPage) this.look = { ...theme.look, ...this.look };
-      this.addWidgetCss(`theme-${theme.name}`, theme.rules(), THEME_LAYER);
+      if (data.ownsPage) this.look = { ...data.look, ...this.look };
+      this.addWidgetCss(`theme-${data.name}`, data.rules(), THEME_LAYER);
     }
     return true;
   }

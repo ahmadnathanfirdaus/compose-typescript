@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CompositionLocalProvider, Element, UiState, flushSync, mutableStateOf, rememberDelayedVisible, renderComposable, renderToString,
   type Composition, type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import {
   CircularProgressIndicator, LinearProgressIndicator, LoadingOverlay, LocalLoadingLabels, NavigationProgress, SkeletonAvatar, SkeletonCard,
   SkeletonListItem, SkeletonTable, SkeletonText, Table, Text, UiStateContent, type UiStateContentProps,

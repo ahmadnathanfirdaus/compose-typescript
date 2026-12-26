@@ -8,9 +8,9 @@ The framework and its components with a look are two things now. **`npx compose-
 
 ### Changed
 
-- Everything with a look is in Compose UI: `compose-typescript/ui`, and `/ui/date`, `/ui/files`, `/ui/image`, `/ui/video`, `/ui/audio`. The old imports still work, are struck through in editors, and go away in 0.3.
+- Everything with a look is in Compose UI: `compose-typescript/ui`, and `/ui/date`, `/ui/files`, `/ui/image`, `/ui/video`, `/ui/audio`. The old imports are gone.
 - Compose UI has a look of its own, called Relief. `composeUiTheme(classicLook)` brings back most of the old one.
-- `createApp({ theme })` takes a theme made with `composeUiTheme()` or `defineTheme()`.
+- `createApp({ theme })` takes a theme made with `composeUiTheme()` or `defineTheme()`, and no longer an object with `light` and `dark`. `MaterialTheme` is now `ComposeUiTheme`.
 - `Switch` is a native checkbox. Tests that read `aria-checked` have to read `checked`.
 - `modifier` of `ModalBottomSheet` is for the whole sheet; `contentPadding` is the room around its content.
 

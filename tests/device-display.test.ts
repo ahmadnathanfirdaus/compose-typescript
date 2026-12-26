@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { Element, flushSync, mutableStateOf, rememberElementRef } from "../src/index.ts";
+import { Element, flushSync, mutableStateOf, rememberElementRef } from "../src/framework.ts";
 import {
   KeepScreenOn, rememberFullscreen, rememberKeepScreenOn, rememberPageVisibility, type FullscreenState, type KeepScreenOnState,
   type PageVisibilityState,

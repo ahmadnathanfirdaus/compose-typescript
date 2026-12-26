@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import composeTs from "../plugin/index.js";
 import { buildFixture } from "./build-support.ts";
 
-const ABOUT = `import { Text, Column } from "compose-typescript";
+const ABOUT = `import { Column } from "compose-typescript"; import { Text } from "compose-typescript/ui";
 
 interface Shape {
   size: number;
@@ -19,7 +19,7 @@ const AboutPage = () => {
 };
 export default AboutPage;
 `;
-const BROKEN = 'import { Text } from "compose-typescript";\nexport const rendering = "server";\nconst Page = () => {\n  Text("a");\n  throw new Error("cannot compose");\n};\nexport default Page;\n';
+const BROKEN = 'import { Text } from "compose-typescript/ui";\nexport const rendering = "server";\nconst Page = () => {\n  Text("a");\n  throw new Error("cannot compose");\n};\nexport default Page;\n';
 
 describe("the dev server and errors of the page", { timeout: 60_000 }, () => {
   /** Inside the fixture folder, because "compose-typescript" is found from there. */

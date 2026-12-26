@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 import {
   CompositionLocalProvider, Element, Pager, ScrollState, flushSync, numberedPages, rememberScrollState, renderComposable, type Pager as PagerType,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { InfiniteList } from "../src/ui/index.ts";
 import { LocalSaveableStateRegistry, SaveableStateRegistry } from "../src/saveable/registry.ts";
 import { FakePage } from "../src/lazy/testing.ts";

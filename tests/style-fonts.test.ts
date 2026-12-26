@@ -3,7 +3,7 @@ import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readFontFile } from "../plugin/font-file.js";
-import { defineTheme, renderToString } from "../src/index.ts";
+import { defineTheme, renderToString } from "../src/framework.ts";
 import { buildFixture, fixture, type BuiltSite } from "./build-support.ts";
 import { makeTtf, makeWoff, makeWoff2 } from "./font-maker.ts";
 

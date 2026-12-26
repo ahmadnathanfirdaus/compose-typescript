@@ -3,7 +3,7 @@ import {
   AnimatedContent, AnimatedVisibility, Box, Crossfade, ExitTransition, LinearEasing, Modifier, animateContentSize, expandVertically, fadeIn,
   fadeOut, flushSync, mutableStateOf, renderComposable, renderToString, scaleIn, shrinkVertically, slideInHorizontally, slideOutHorizontally,
   spring, tween, type Composition,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 
 /** happy-dom has no Web Animations, so this records what the browser would be asked to run. */

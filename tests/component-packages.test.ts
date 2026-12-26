@@ -17,7 +17,7 @@ const install = async (name: string, pkg: object, files: Record<string, string>)
   for (const [file, code] of Object.entries(files)) await writeFile(join(dir, file), code);
 };
 const uses = { peerDependencies: { "compose-typescript": "*" } };
-const LIKE = 'import { Button, Text, mutableStateOf, remember } from "compose-typescript";\n' +
+const LIKE = 'import { mutableStateOf, remember } from "compose-typescript"; import { Button, Text } from "compose-typescript/ui";\n' +
   "export const Like = () => {\n  const count = remember(() => mutableStateOf(0));\n  Button({ onClick: () => count.value++ }, () => Text(String(count.value)));\n};\n";
 
 beforeAll(async () => {
@@ -67,6 +67,6 @@ describe("components from npm packages", () => {
     const { code } = (await server.environments.client.transformRequest(join(linked, "index.js")))!;
     expect(code.match(/"\w+:\d+"/g)).toHaveLength(3);
     const framework = await server.environments.client.pluginContainer.resolveId("compose-typescript", join(linked, "index.js"));
-    expect(framework!.id).toBe(join(import.meta.dirname, "../src/index.ts"));
+    expect(framework!.id).toBe(join(import.meta.dirname, "../src/framework.ts"));
   });
 });

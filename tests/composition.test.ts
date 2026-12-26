@@ -3,7 +3,7 @@ import {
   Column, CompositionLocalProvider, DisposableEffect, Element, Modifier, ReusableContent, ReusableContentHost, Row, compositionLocalOf,
   flushSync, key, movableContentOf, mutableStateOf, remember, renderComposable, renderToString, staticCompositionLocalOf, type Composition,
   type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Button, Text } from "../src/ui/index.ts";
 
 let box: HTMLElement;

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Box, Element, Modifier, SheetState, flushSync, mutableStateOf, rememberElementRef, renderComposable, renderToString, type Composition,
   type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import {
   AlertDialog, BottomSheetScaffold, Button, Dialog, Drawer, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuGroup, DropdownMenuItem,
   DropdownMenuRadioItem, DropdownSubMenu, FullScreenDialog, ModalBottomSheet, Popup, RichTooltip, Text, Tooltip,

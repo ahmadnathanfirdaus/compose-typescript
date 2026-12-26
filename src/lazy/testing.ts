@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { flushSync, renderComposable, type Composition } from "../index.ts";
+import { flushSync, renderComposable, type Composition } from "../framework.ts";
 
 /**
  * happy-dom has no layout. This gives lists one: items below each other in lines, with margins and gaps, in a page or

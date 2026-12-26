@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Column, Element as UiElement, Modifier, createManualFrameClock, flushSync, key, mutableStateListOf, mutableStateOf, renderComposable, renderToString,
   setFrameClock, type Composition, type ManualFrameClock,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { PullToRefreshBox, SwipeToDismissBox, Text, type SwipeToDismissState } from "../src/ui/index.ts";
 import { pullIntent, pullOffset } from "../src/ui/gesture/pull-distance.ts";
 import { isAtTop } from "../src/ui/gesture/pull-to-refresh.ts";

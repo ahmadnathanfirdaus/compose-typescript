@@ -3,7 +3,7 @@ import {
   Box, Element, LinearEasing, Modifier, animateColorAsState, animateDpAsState, animateFloatAsState, animateIntAsState, animateValueAsState,
   OffsetConverter, animatedStyle, createManualFrameClock, flushSync, mutableStateOf, rememberInfiniteTransition, renderComposable, renderToString,
   setFrameClock, tween, infiniteRepeatable, updateTransition, type Composition, type ManualFrameClock, type State, type Transition,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import { countRuns } from "../src/testing/index.ts";
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Element, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/index.ts";
+import { Element, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import {
   checkFiles, createUploadManager, onPasteFiles, rememberFilePicker, type FilePickerOptions, type PickedFiles, type PlainUpload,

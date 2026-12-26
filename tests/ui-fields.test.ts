@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   NumberVisualTransformation, PasswordVisualTransformation, PatternVisualTransformation, allCaps, digitsOnly, flushSync, keepOnly, mutableStateOf,
   renderComposable, renderToString, toggleableStateOf, type Composition, type Content, type ToggleableState, type VisualTransformation,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import {
   FieldIconButton, RangeSlider, SecureTextField, Text, TextArea, TextField, TriStateCheckbox, VerticalSlider, type TextFieldProps,
 } from "../src/ui/index.ts";

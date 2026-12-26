@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Box, Element, Form, Modifier, PageTitle, flushSync, keepFocusInside, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import {
   Badge, Dialog, DropdownMenu, DropdownMenuItem, InputChip, LinearProgressIndicator, SnackbarHost, SnackbarHostState, Switch, Text, TextField,
 } from "../src/ui/index.ts";

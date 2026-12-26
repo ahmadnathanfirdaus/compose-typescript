@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Element, LazyColumn, LazyListState, LazyVerticalGrid, LazyVerticalStaggeredGrid, flushSync, mutableStateOf, remember, rememberSaveable, renderToString,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { forgetPageRestored, isPageRestored } from "../src/saveable/page-position.ts";
 import { FakePage } from "../src/lazy/testing.ts";
 

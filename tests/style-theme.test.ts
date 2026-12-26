@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BasicText, copyTheme, defineTheme, flushSync, LocalContentColor, LocalTextStyle, mix, Modifier, Box, mutableStateOf, ProvideTextStyle,
   renderComposable, renderToString, type AppTheme, type TextStyle,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { classicLook, composeUiTheme, Typography, Text } from "../src/ui/index.ts";
 import { themeDataOf, type ThemeData } from "../src/style/theme/theme-data.ts";
 import { countRuns } from "../src/testing/index.ts";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { Box, createApp, extendModifier, Modifier, renderToString, screenFrom, type GlobalStyles, type ModifierChain } from "../src/index.ts";
+import { Box, createApp, extendModifier, Modifier, renderToString, screenFrom, type GlobalStyles, type ModifierChain } from "../src/framework.ts";
 import { setBreakpoints } from "../src/style/breakpoints.ts";
 import { LAYER_ORDER } from "../src/style/css-registry.ts";
 

@@ -84,10 +84,6 @@ describe("browsers that cannot make a color out of another one", () => {
     expect(rule).not.toMatch(/--ui-colors-(primary|onPrimary|primaryEdge):/);
     expect(rule).toContain("--ui-colors-primaryText:");
   });
-  it("get the same for the options of 0.1", () => {
-    const { css } = renderToString(() => Text("a"), { light: { primary: "teal" }, dark: { primary: "aqua" } });
-    expect(css).toContain("color-mix(in oklab, teal 55%, #000)");
-  });
 });
 
 it("the look of 0.1 can be read as well as it could then", () => {

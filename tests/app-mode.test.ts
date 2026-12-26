@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Link, OnVisible, createApp, flushSync, mutableStateOf, rememberQuery, rememberRoute, renderComposable } from "../src/index.ts";
+import { Link, OnVisible, createApp, flushSync, mutableStateOf, rememberQuery, rememberRoute, renderComposable } from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import { createHttpClient, createRealtimeClient } from "../src/network/index.ts";
 import { renderWithRouter } from "../src/testing/index.ts";

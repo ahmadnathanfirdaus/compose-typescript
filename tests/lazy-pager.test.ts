@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   Element, HorizontalPager, PagerState, flushSync, mutableStateOf, rememberPagerState, rememberSaveable, renderComposable, renderToString,
   type Composition,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { PagerIndicator } from "../src/ui/index.ts";
 import { pageAt } from "../src/lazy/pager-state.ts";
 

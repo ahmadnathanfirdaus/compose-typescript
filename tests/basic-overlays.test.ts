@@ -4,7 +4,7 @@ import { isOnTheWay } from "../src/basic/overlay/submenu-path.ts";
 import {
   Alignment, BasicCombobox, BasicDialog, BasicMenu, BasicMenuCheckboxItem, BasicMenuGroup, BasicMenuItem, BasicMenuRadioItem, BasicPopup, BasicSubMenu, BasicTooltip, Box, Element, Modifier, SheetState,
   flushSync, mutableStateOf, rememberDraggableSheet, renderToString, type BasicComboboxProps,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import {
   Autocomplete, Dialog, Drawer, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuGroup, DropdownMenuItem, DropdownMenuRadioItem, DropdownSubMenu, FullScreenDialog, ModalBottomSheet, Popup, Tooltip,
 } from "../src/ui/index.ts";

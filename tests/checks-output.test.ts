@@ -21,7 +21,7 @@ afterEach(async () => {
 });
 
 /** A type and a comment above the mistake: gone in the code that other plugins see. */
-const page = (handler: string) => `import { Button, Text } from "compose-typescript";
+const page = (handler: string) => `import { Button, Text } from "compose-typescript/ui";
 interface Unused { a: string }
 // Only here to move the lines.
 const Page = () => Button({ onClick: () => ${handler} }, () => Text("a"));

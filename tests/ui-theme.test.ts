@@ -1,13 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  BasicText, Column, defineTheme, Element, flushSync, MaterialTheme, Modifier, mutableStateOf, renderComposable, renderToString, type Composition,
-} from "../src/index.ts";
+  BasicText, Column, defineTheme, Element, flushSync, Modifier, mutableStateOf, renderComposable, renderToString, type Composition,
+} from "../src/framework.ts";
 import {
   Accordion, Button, Colors, composeUiTheme, ComposeUiTheme, Divider, Elevation, Motion, NumberedList, RichText, Shapes, Spacing, Text, Typography,
 } from "../src/ui/index.ts";
-import { strongTintOf } from "../src/ui/theme/color-from-accent.ts";
 import { currentRegistry, setRegistry, StyleRegistry } from "../src/style/css-registry.ts";
-import { createRegistry } from "../src/style/page-css.ts";
+import type { PageStyle } from "../src/style/page-css.ts";
 import { inheritedTokens } from "../src/style/theme/inherited-tokens.ts";
 
 let app: Composition | undefined;
@@ -115,40 +114,7 @@ describe("ComposeUiTheme", () => {
   });
 });
 
-describe("what 0.1 took as theme", () => {
-  const variables = (css: string) => new Map([...css.matchAll(/(--ui-[\w-]+):((?:[^;{}()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))+)/g)].map((m) => [m[1], m[2]]));
-  const old = {
-    light: { primary: "#0b6b4a", primaryContainer: "#dff" }, dark: { primary: "#74d3a8", surface: "#111" },
-    fontFamily: "Charter, serif", headingFontFamily: "Futura", shapes: { medium: "6px" }, motion: { fast: "90ms" },
-  };
-
-  it("gives the same page as the new way, and keeps what is not there", () => {
-    const now = composeUiTheme({
-      colors: {
-        primary: { light: "#0b6b4a", dark: "#74d3a8" }, surface: { light: "#f5f6f7", dark: "#111" },
-        primaryContainer: { light: "#dff", dark: (t) => strongTintOf(t.colors.primary) },
-      },
-      fonts: { body: "Charter, serif", heading: "Futura" }, corners: { medium: 6 }, motion: { fast: 90 },
-    });
-    const [before, after] = [renderToString(() => Text("a"), old), renderToString(() => Text("a"), now)];
-    expect(variables(before.css)).toEqual(variables(after.css));
-    expect(before.css).toContain("--ui-colors-surface:light-dark(#f5f6f7,#111)");
-    expect(before.css).toContain("--ui-fonts-heading:Futura");
-    expect(before.css).toContain(PAGE_LOOK);
-  });
-
-  it("is remembered until something needs it, and does not count twice", () => {
-    expect(renderToString(() => BasicText("a"), old).css).not.toContain("--ui-");
-    const registry = createRegistry({ theme: old });
-    registry.addThemesOf(Colors.primary);
-    registry.addThemesOf(Colors.surface);
-    expect(count(registry.toCss(), "--ui-colors-primary:light-dark(#0b6b4a,#74d3a8)")).toBe(1);
-  });
-
-  it("MaterialTheme uses a color that is there for one mode in both", () => {
-    const { html } = renderToString(() => MaterialTheme({ light: { primary: "#a00" }, shapes: { medium: "2px" }, mode: "dark" }, () => Text("a")));
-    expect(html).toContain("--ui-colors-primary:#a00");
-    expect(html).toContain("--ui-corners-medium:2px");
-    expect(html).toContain('data-k-mode="dark"');
-  });
+it("says what a theme is when createApp() gets something else", () => {
+  const old = { theme: { light: { primary: "red" } } } as unknown as PageStyle;
+  expect(() => renderToString(() => Text("a"), old)).toThrow("composeUiTheme({ ... })");
 });

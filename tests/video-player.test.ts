@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { flushSync, mutableStateOf, renderComposable, renderToString } from "../src/index.ts";
+import { flushSync, mutableStateOf, renderComposable, renderToString } from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import { countRuns } from "../src/testing/index.ts";
 import { rememberPlayerState, type PlaybackOptions, type PlayerState } from "../src/video/index.ts";

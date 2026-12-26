@@ -1,10 +1,11 @@
 import { parseAst } from "vite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as framework from "../src/index.ts";
+import * as framework from "../src/framework.ts";
+import * as ui from "../src/ui/index.ts";
 import {
   Column, Element, Modifier, flushSync, key, mutableStateOf, remember, renderComposable, renderToString,
   type Composition, type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Button, Text } from "../src/ui/index.ts";
 import { $c, $m, $r } from "../src/runtime/composer.ts";
 import { applyUpdate, registerModule, setReloadPage } from "../src/runtime/hot.ts";
@@ -273,9 +274,9 @@ describe("hot reload with memoized lambdas", () => {
       const ids = tracker.assign(file, ast, code);
       const { signature, composables } = analyzeModule(ast, code);
       const out = transformComposables(code, ast, file, { memoize: true, keyOf: (n: object) => ids.get(n), lambdaKeyOf: createLambdaKeys(code, ids) });
-      const names = Object.keys(framework).filter((n) => !composables.includes(n));
+      const names = Object.keys({ ...framework, ...ui }).filter((n) => !composables.includes(n));
       const body = `${out.code.replace(/^import .*$/gm, "")}\nreturn { ${composables.join(", ")} };`;
-      const module = new Function("$c", "$r", "$m", ...names, body)($c, $r, $m, ...names.map((n) => (framework as any)[n]));
+      const module = new Function("$c", "$r", "$m", ...names, body)($c, $r, $m, ...names.map((n) => ({ ...framework, ...ui } as any)[n]));
       registerModule(file, signature, module);
       return module as Record<string, () => void>;
     };

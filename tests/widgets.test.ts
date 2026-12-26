@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AnimatedVisibility, Element, Form, Grid, Image, Modifier, flushSync, mutableStateOf, rememberElementRef, renderComposable,
   renderToString, type Composition, type Content,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import {
   Accordion, Button, Dialog, DropdownMenu, DropdownMenuItem, RadioGroup, RichText, Select, SnackbarHost, SnackbarHostState,
   Switch, Table, Tabs, Text, TextArea, TextField,

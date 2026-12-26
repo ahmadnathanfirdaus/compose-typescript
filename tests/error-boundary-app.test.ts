@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import {
   Column, DisposableEffect, ErrorBoundary, LaunchedEffect, Link, createApp, flushSync, mutableStateOf, remember,
   type AppOptions, type Content, type ErrorReport,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { Button, Text } from "../src/ui/index.ts";
 import { activeCompositions } from "../src/runtime/composer.ts";
 import { applyUpdate, registerModule, setReloadPage } from "../src/runtime/hot.ts";

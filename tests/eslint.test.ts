@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { checkComposables, RULES } from "../plugin/checks/index.js";
 import compose, { type ComposeRuleName } from "../plugin/eslint.js";
 
-const IMPORT = 'import { Button, Column, CompositionLocalProvider, LocalRouter, Text, mutableStateListOf, mutableStateOf, remember } from "compose-typescript";\n';
+const IMPORT = 'import { Column, CompositionLocalProvider, LocalRouter, mutableStateListOf, mutableStateOf, remember } from "compose-typescript"; import { Button, Text } from "compose-typescript/ui";\n';
 
 interface Edit { range: [number, number]; text: string }
 interface Finding {

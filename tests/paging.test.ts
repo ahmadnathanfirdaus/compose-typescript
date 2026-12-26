@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Pager, ViewModel, flushSync, mutableStateOf, numberedPages, rememberPager, rememberPagination, renderComposable, renderToString,
   type Composition, type Content, type CursorPage, type PagerOptions, type PaginationState,
-} from "../src/index.ts";
+} from "../src/framework.ts";
 import { InfiniteList, Pagination, Table, Text, type InfiniteListProps, type PaginationProps } from "../src/ui/index.ts";
 import { pageSlots } from "../src/paging/page-numbers.ts";
 import { countRuns, renderWithRouter } from "../src/testing/index.ts";

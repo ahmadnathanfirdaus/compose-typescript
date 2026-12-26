@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Box, Element, Modifier, flushSync, mutableStateOf, renderComposable, type Composition, type Content, type ElementRef } from "../src/index.ts";
+import { Box, Element, Modifier, flushSync, mutableStateOf, renderComposable, type Composition, type Content, type ElementRef } from "../src/framework.ts";
 
 /** What overlays do with the keyboard, the focus, and the pointer. Each group takes a component, with or without a look. */
 

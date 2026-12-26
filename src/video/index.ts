@@ -15,18 +15,3 @@ export { captureFrame, type CaptureFrameOptions } from "./capture-frame.ts";
 export { VideoFileError, type VideoFileErrorKind } from "./open-video.ts";
 export { rememberVideoRecorder, type VideoRecorderOptions, type VideoRecorderState, type VideoRecording } from "./video-recorder.ts";
 export type { RecordingOptions, RecordingStatus } from "./playback/recording-state.ts";
-
-/** Until 0.3.0, what people see is also here. It moved to the design system. */
-export {
-  /** @deprecated Import it from "compose-typescript/ui/video". */ VideoPlayer,
-  /** @deprecated Import it from "compose-typescript/ui/video". */ type VideoPlayerProps,
-  /** @deprecated Import it from "compose-typescript/ui/video". */ VideoPlayerDefaults,
-  /** @deprecated Import it from "compose-typescript/ui/video". */ type VideoPlayerLabels,
-  /** @deprecated Import it from "compose-typescript/ui/video". */ type PreviewPicture,
-  /** @deprecated Import it from "compose-typescript/ui/video". */ type SeekPreviews,
-  /** @deprecated Import it from "compose-typescript/ui/video". */ type SpritePreviews,
-  /** @deprecated Import it from "compose-typescript/ui/video". */ type VttPreviews,
-  /** @deprecated Import it from "compose-typescript/ui/video". */ SeekBar,
-  /** @deprecated Import it from "compose-typescript/ui/video". */ type SeekBarColors,
-  /** @deprecated Import it from "compose-typescript/ui/video". */ type SeekBarProps,
-} from "../ui/video/index.ts";
