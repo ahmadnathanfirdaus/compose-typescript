@@ -3,6 +3,8 @@ import type { RouterConfig } from "../router/load-page.ts";
 import type { PagePayload, PageRendering } from "../router/page.ts";
 import type { ErrorScreen, Layout } from "../router/router-host.ts";
 import { buildRoutes } from "../router/routes.ts";
+import { onErrorReport } from "../runtime/error-report.ts";
+import { setErrorLog, type ErrorHandler } from "../runtime/failures.ts";
 import type { Palette, Theme } from "../style/theme.ts";
 import type { HeadConfig, SiteConfig } from "./head.ts";
 import { createServerApp } from "./server-app.ts";
@@ -24,8 +26,13 @@ export interface AppOptions<L = undefined> {
   i18n?: I18nConfig;
   site?: SiteConfig;
   theme?: Theme;
-  /** Shown when a page or its data fails to load, also by the server. */
+  /** Shown when a page or its data fails to load or the page cannot be composed, also by the server. */
   error?: ErrorScreen;
+  /**
+   * Hears about every error, in the browser and on the server, for services that collect them:
+   * `onError: (error) => Sentry.captureException(error)`. Errors are still written to the console.
+   */
+  onError?: ErrorHandler;
   /**
    * How pages are made that do not export `rendering` themselves:
    * - "pages" (default) exports one HTML file per page.
@@ -59,8 +66,14 @@ export interface ComposeApp {
   /** Companion files at the site root: sitemap.xml and robots.txt. */
   siteFiles(urls: string[]): Record<string, string>;
   /** Answers one request with a page or its data. */
-  handle(request: Request, files: BuiltFiles, onError?: (error: unknown) => void): Promise<Response>;
+  handle(request: Request, files: BuiltFiles, onError?: ErrorHandler): Promise<Response>;
   fillTemplate(template: string, page: RenderedPage): string;
+}
+
+/** What createApp() returns. */
+export interface CreatedApp extends ComposeApp {
+  /** Where errors are written that an ErrorBoundary took while a page was made. The default is the console. */
+  setErrorLog(write: (error: unknown) => void): void;
 }
 
 /** Everything both sides need, with the defaults filled in. */
@@ -76,15 +89,21 @@ const DEFAULT_RENDERING = { pages: "export", server: "server", app: "browser" } 
 /** false in the browser bundle of a build, so everything only the server needs is dropped from it. */
 const HAS_SERVER_CODE = import.meta.env.SSR || !import.meta.env.PROD;
 
-export const createApp = <L = undefined>(options: AppOptions<L>): ComposeApp => {
-  const { pages, layout = (page) => page(), loadLayout, i18n = DEFAULT_I18N, site, theme, error, rendering = "pages" } = options;
+/** The dev server runs the file of the app again after every edit, so the listener of the previous run has to go. */
+let stopListening: (() => void) | undefined;
+
+export const createApp = <L = undefined>(options: AppOptions<L>): CreatedApp => {
+  const { pages, layout = (page) => page(), loadLayout, i18n = DEFAULT_I18N, site, theme, error, onError, rendering = "pages" } = options;
   const routes = buildRoutes(pages, DEFAULT_RENDERING[rendering]);
   const parts: AppParts = { config: { routes, i18n, hasLayoutData: Boolean(loadLayout) }, layout, loadLayout, i18n, site, theme, error };
+
+  stopListening?.();
+  stopListening = onError && onErrorReport((report) => onError(report.error, report));
 
   if (typeof document !== "undefined") {
     const container = document.getElementById("app");
     if (!container) throw new Error('index.html needs a <div id="app"></div>.');
     void startInBrowser(container, parts);
   }
-  return HAS_SERVER_CODE ? createServerApp(parts) : ({} as ComposeApp);
+  return HAS_SERVER_CODE ? { ...createServerApp(parts), setErrorLog } : ({} as CreatedApp);
 };

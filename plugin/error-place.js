@@ -1,15 +1,77 @@
 import { readFileSync } from "node:fs";
-import { findSourceMap } from "node:module";
-import { relative } from "node:path";
+import { findSourceMap, SourceMap } from "node:module";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const FRAME = /(?:\(|at (?:async )?)((?:file:\/\/)?\/?[^()\s][^()]*?):(\d+):(\d+)\)?$/;
+const FRAMEWORK = fileURLToPath(new URL("..", import.meta.url)).replaceAll("\\", "/");
+/** Lines shown before and after the one with the error. */
+const LINES_AROUND = 3;
+
+/** "at name (address:1:2)" in Chrome and Node, "name@address:1:2" in Safari and Firefox. */
+const FRAME = /^(?:at (?:async )?(?:.*? \()?|(?!\w+:\/\/)[^@]*@)?(.+):(\d+):(\d+)\)?$/;
 const toPath = (address) => (address.startsWith("file://") ? fileURLToPath(address) : address).replaceAll("\\", "/");
 
+/** The places in a stack, the innermost first. */
+export const readFrames = (stack) =>
+  String(stack ?? "").split("\n").flatMap((text) => {
+    const [, address, line, column] = FRAME.exec(text.trim()) ?? [];
+    return address ? [{ address, line: Number(line), column: Number(column) }] : [];
+  });
+
 /** An error can wrap the one that says what is wrong. */
-const innermost = (error) => {
+export const innermost = (error) => {
   while (error?.name === "DownloadError" && error.cause) error = error.cause;
   return error;
+};
+
+const readText = (file) => {
+  try {
+    return readFileSync(file, "utf8");
+  } catch {
+    return null; // made up by a tool, so there is nothing to show
+  }
+};
+
+/** What transform-composables.js writes in front of a call. No map knows it, so the name after it has to do. */
+const INSERTED = /^\$[cr](?:\$\d+)?\("[^"]*", /;
+
+/** Where a place in generated code comes from, or null when the map does not know. */
+export const mapPlace = (map, code, { file, line, column }) => {
+  const text = code?.split("\n")[line - 1]?.slice(column - 1) ?? "";
+  column += INSERTED.exec(text)?.[0].length ?? 0;
+  const entry = new SourceMap(map).findEntry(line - 1, column - 1);
+  if (!entry?.originalSource) return null;
+  return { file: toPath(resolve(dirname(file), toPath(entry.originalSource))), line: entry.originalLine + 1, column: entry.originalColumn + 1 };
+};
+
+/** For code that Node runs. In the dev server Vite has already corrected the stack. */
+export const nodePlace = ({ address, line, column }) => {
+  if (!/^(file:\/\/|\/|[a-z]:[\\/])/i.test(address)) return null;
+  const place = { file: toPath(address), line, column };
+  const map = findSourceMap(place.file)?.payload;
+  return (map && mapPlace(map, readText(place.file), place)) ?? place;
+};
+
+export const isFrameworkFile = (file) => file.startsWith(`${FRAMEWORK}src/`) || file.startsWith(`${FRAMEWORK}plugin/`);
+/** The name of the package a file was installed with, or null for the code of the app. */
+export const packageOf = (file) => /^.*\/node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(file)?.[1] ?? null;
+
+/** The place with its name and the code around it, without the indentation that all of these lines share. */
+export const showPlace = ({ file, line, column }, root) => {
+  const lines = readText(file)?.split(/\r?\n/);
+  if (lines?.[line - 1] === undefined) return null;
+  // A map may only know the space in front of the place.
+  while (/\s/.test(lines[line - 1][column - 1] ?? "")) column++;
+  let first = Math.max(1, line - LINES_AROUND);
+  let last = Math.min(lines.length, line + LINES_AROUND);
+  while (first < line && !lines[first - 1].trim()) first++;
+  while (last > line && !lines[last - 1].trim()) last--;
+  const around = lines.slice(first - 1, last);
+  const indent = Math.min(...around.filter((text) => text.trim()).map((text) => /^\s*/.exec(text)[0].length));
+  return {
+    file, line, column, name: `${relative(root, file).replaceAll("\\", "/")}:${line}:${column}`, caret: column - 1 - indent,
+    code: around.map((text, i) => ({ line: first + i, text: text.slice(indent) })),
+  };
 };
 
 /**
@@ -17,19 +79,11 @@ const innermost = (error) => {
  * Null when the error did not come through the app.
  */
 const findPlace = (error, root) => {
-  for (const line of String(error?.stack ?? "").split("\n")) {
-    const [, address, row, column] = FRAME.exec(line.trim()) ?? [];
-    if (!address) continue;
-    let place = { file: toPath(address), line: Number(row), column: Number(column) };
-    const entry = findSourceMap(place.file)?.findEntry(place.line - 1, place.column - 1);
-    if (entry?.originalSource) place = { file: toPath(entry.originalSource), line: entry.originalLine + 1, column: entry.originalColumn + 1 };
-    if (!place.file.startsWith(`${root}/`) || place.file.includes("/node_modules/")) continue;
-    try {
-      const code = readFileSync(place.file, "utf8").split("\n")[place.line - 1];
-      return { name: `${relative(root, place.file)}:${place.line}:${place.column}`, line: place.line, code };
-    } catch {
-      // Made up by a tool, so there is nothing to show.
-    }
+  for (const frame of readFrames(error?.stack)) {
+    const place = nodePlace(frame);
+    if (!place?.file.startsWith(`${root}/`) || packageOf(place.file)) continue;
+    const shown = showPlace(place, root);
+    if (shown) return shown;
   }
   return null;
 };
@@ -38,5 +92,6 @@ const findPlace = (error, root) => {
 export const describeError = (error, root) => {
   const cause = innermost(error);
   const place = findPlace(cause, root.replaceAll("\\", "/").replace(/\/$/, ""));
-  return `${cause?.message ?? cause}${place ? `\n  at ${place.name}\n  ${place.line} | ${place.code.trim()}` : ""}`;
+  return `${cause?.message ?? cause}${place ? `\n  at ${place.name}\n  ${place.line} | ${lineOf(place)}` : ""}`;
 };
+export const lineOf = (place) => place.code.find(({ line }) => line === place.line).text.trim();

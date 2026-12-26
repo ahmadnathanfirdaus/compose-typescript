@@ -15,6 +15,7 @@
     "./runtime": { "types": "./types/runtime/composer.d.ts", "default": "./src/runtime/composer.ts" },
     "./hot": { "types": "./types/runtime/hot.d.ts", "default": "./src/runtime/hot.ts" },
     "./network": { "types": "./types/network/index.d.ts", "default": "./src/network/index.ts" },
+    "./log": { "types": "./types/log/index.d.ts", "default": "./src/log/index.ts" },
     "./testing": { "types": "./types/testing/index.d.ts", "default": "./src/testing/index.ts" },
     "./viewmodel": { "types": "./types/viewmodel/index.d.ts", "default": "./src/viewmodel/index.ts" },
     "./files": { "types": "./types/files/index.d.ts", "default": "./src/files/index.ts" },

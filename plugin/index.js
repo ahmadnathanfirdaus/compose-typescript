@@ -1,13 +1,16 @@
 import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkSources } from "./check-sources.js";
 import { createPackageCheck, findComponentPackages } from "./component-packages.js";
 import { serveDevPages } from "./dev-pages.js";
+import { createErrorOverlay } from "./error-overlay.js";
 import { analyzeModule, hotFooter } from "./hot-modules.js";
 import { createLazyCode } from "./lazy-code.js";
 import { isPageFile } from "./page-exports.js";
 import { servePreviewPages } from "./preview-pages.js";
 import { createPwa } from "./pwa/index.js";
 import { createKeyTracker, createLambdaKeys, hash } from "./stable-keys.js";
+import { stripLogs } from "./strip-logs.js";
 import { stripServerExports } from "./strip-server-exports.js";
 import { transformComposables } from "./transform-composables.js";
 import { writeSite } from "./write-site.js";
@@ -17,7 +20,7 @@ export { transformComposables };
 /** Where the framework lives: linked next to the app, or installed in node_modules. */
 const FRAMEWORK = fileURLToPath(new URL("..", import.meta.url)).replaceAll("\\", "/");
 
-const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions } = {}) => {
+const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, debugLogs = false } = {}) => {
   let config;
   let pwa = null;
   /** The browser bundle is on the disk. Nothing else tells reliably that a build has not failed. */
@@ -27,6 +30,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions }
   const keys = createKeyTracker();
   const hotFiles = new Set();
   const lazyCode = createLazyCode();
+  const errorOverlay = createErrorOverlay();
 
   /** Edits to the framework itself always reload the page. */
   const isFramework = (file) => file.startsWith(`${FRAMEWORK}src/`);
@@ -53,6 +57,9 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions }
   };
 
   return [
+    stripLogs({ keep: debugLogs }),
+    checkSources({ isChecked: (file) => isSource(file) && !isFramework(file) && !file.includes("/node_modules/") }),
+    errorOverlay.plugin,
     {
       name: "compose-typescript:server-exports",
       enforce: "post",
@@ -88,12 +95,16 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions }
           ssr: { noExternal: packages },
           // Without the option, everything about the service worker is dropped from the browser bundle.
           define: { "import.meta.env.COMPOSE_TS_PWA": JSON.stringify(Boolean(pwaOptions && !pwaOptions.remove && (command === "build" || pwaOptions.dev))) },
-          server: { fs: { allow: [searchForWorkspaceRoot(root), FRAMEWORK] } },
+          server: {
+            fs: { allow: [searchForWorkspaceRoot(root), FRAMEWORK] },
+            // A line in the console leads to the app that wrote it, also when the framework is linked.
+            sourcemapIgnoreList: (file) => file.includes("node_modules") || file.startsWith(`${FRAMEWORK}src/`),
+          },
         };
       },
       configResolved(resolved) {
         config = resolved;
-        if (pwaOptions && !config.build.ssr) pwa = createPwa(pwaOptions, config);
+        if (pwaOptions && !config.build.ssr) pwa = createPwa(pwaOptions, config, { debugLogs });
         hotReload = config.command === "serve" && config.server.hmr !== false && !process.env.VITEST;
       },
       transformIndexHtml: {
@@ -102,7 +113,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions }
       },
       configureServer(server) {
         pwa?.serveDev(server, entry);
-        serveDevPages(server, entry);
+        serveDevPages(server, entry, errorOverlay.addFailure);
       },
       configurePreviewServer(server) {
         servePreviewPages(server);
@@ -130,7 +141,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions }
       async closeBundle(error) {
         // After a failed build there is nothing to export, and a second error would hide the first.
         if (config.command !== "build" || config.build.ssr || !prerender || !isWritten || error) return;
-        await writeSite(config, { entry, lazyCode, pwa, plugins: () => composeTs({ entry, prerender: false }) });
+        await writeSite(config, { entry, lazyCode, pwa, plugins: () => composeTs({ entry, prerender: false, debugLogs }) });
       },
     },
   ];

@@ -2,6 +2,8 @@ import { downloadPage } from "../router/page-code.ts";
 import type { PagePayload } from "../router/page.ts";
 import { renderingOf, type RouteMatch } from "../router/routes.ts";
 import { stripBase, withBase } from "../router/urls.ts";
+import type { ErrorMoment } from "../runtime/error-report.ts";
+import { tell, type ErrorHandler } from "../runtime/failures.ts";
 import { STYLE_ID } from "../style/css-registry.ts";
 import { RequestCookies } from "./cookies.ts";
 import { DATA_FILE } from "./payload.ts";
@@ -19,6 +21,8 @@ const SHOW_PAGE = `(function(d){var t=d.getElementById("compose-typescript-page"
   `n=d.getElementById("compose-typescript-next-css");n.remove();o.textContent=n.textContent;a.replaceChildren(t.content);t.remove()})(document)`;
 
 type Answer = { status: number; headers: Headers };
+/** `isHandled`: the error screen of the app is the answer. */
+type Report = (error: unknown, during: ErrorMoment, isHandled: boolean) => void;
 
 /** Shared caches would hand a page with someone's cookie to everyone. */
 const setCaching = ({ headers }: Answer, cacheControl: string | undefined, cookies: RequestCookies): void => {
@@ -30,29 +34,29 @@ const setCaching = ({ headers }: Answer, cacheControl: string | undefined, cooki
 export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: ServerParts) => {
   /** load() of the page next to that of the layout. A failure becomes a payload with status 500. */
   const loadAll = async (
-    match: RouteMatch, shared: Promise<Pick<PagePayload, "layout">>, signal: AbortSignal, context: RequestContext | undefined, onError: (e: unknown) => void,
+    match: RouteMatch, shared: Promise<Pick<PagePayload, "layout">>, signal: AbortSignal, context: RequestContext | undefined, onError: Report,
   ): Promise<PagePayload> => {
     const page = loadData(match, signal, context).catch((error): PagePayload => {
-      onError(error);
+      onError(error, "load", true);
       return { status: 500 };
     });
     // Without its data the layout cannot be shown, so that failure is not caught here.
     return { ...(await shared), ...(await page) };
   };
 
-  const document = async (match: RouteMatch, payload: PagePayload, files: BuiltFiles, onError: (e: unknown) => void) => {
+  const document = async (match: RouteMatch, payload: PagePayload, files: BuiltFiles, onError: Report) => {
     try {
       return { page: await render(match, payload, files), payload };
     } catch (error) {
       if (payload.status === 500) throw error;
-      onError(error);
+      onError(error, "compose", true);
       const failed: PagePayload = { status: 500, layout: payload.layout };
       return { page: await render(match, failed, files), payload: failed };
     }
   };
 
   /** Sends the layout at once, and the page in the same answer when load() is done. */
-  const stream = async (match: RouteMatch, files: BuiltFiles, context: RequestContext, controller: AbortController, onError: (e: unknown) => void) => {
+  const stream = async (match: RouteMatch, files: BuiltFiles, context: RequestContext, controller: AbortController, onError: Report) => {
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]);
     const shared = loadLayout(match.locale, signal);
     const loading = loadAll(match, shared, signal, context, onError);
@@ -67,9 +71,11 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: 
         const send = (html: string) => {
           if (!controller.signal.aborted) output.enqueue(encoder.encode(html));
         };
+        let isLoaded = false;
         try {
           send(start);
           const loaded = await loading;
+          isLoaded = true;
           if (loaded.redirect) {
             const target = JSON.stringify(loaded.redirect).replace(/</g, "\\u003c");
             send(`<script>location.replace(${target})</script>${end}`);
@@ -80,7 +86,7 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: 
           }
         } catch (error) {
           if (!controller.signal.aborted) {
-            onError(error);
+            onError(error, isLoaded ? "compose" : "load", false);
             send(end);
           }
         }
@@ -94,7 +100,7 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: 
    * One request in, one answer out, without anything kept in between. Composing never waits, so what it keeps in
    * module variables, such as the style rules, cannot mix with another request.
    */
-  return async (request: Request, files: BuiltFiles, report?: (error: unknown) => void): Promise<Response> => {
+  return async (request: Request, files: BuiltFiles, report?: ErrorHandler): Promise<Response> => {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
     }
@@ -102,11 +108,12 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: 
     const path = stripBase(url.pathname);
     const isData = path.endsWith(DATA_FILE);
     const answer: Answer = { status: 200, headers: new Headers() };
-    const onError = (error: unknown) => {
+    const onError: Report = (error, during, isHandled) => {
       if (request.signal.aborted) return; // the visitor left
-      if (report) report(error);
-      else console.error(`${request.method} ${url.pathname} failed:`, error);
+      tell(null, error, during, isHandled, report);
+      if (!report) console.error(`${request.method} ${url.pathname} failed:`, error);
     };
+    let during: ErrorMoment = "load";
     const respond = (body: string | ReadableStream<Uint8Array>, type: string): Response => {
       answer.headers.set("Content-Type", type);
       return new Response(request.method === "HEAD" ? null : body, answer);
@@ -145,13 +152,14 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: 
         setCaching(answer, undefined, cookies);
         return new Response(null, answer);
       }
+      during = "compose";
       const { page, payload } = await document(match, loaded, files, onError);
       // What load() chose, e.g. 410 or 403, unless the page did not come about.
       if (payload.status !== 200) answer.status = payload.status;
       setCaching(answer, payload.status === 200 ? cacheControl : undefined, cookies);
       return respond(fillTemplate(files.template, page), HTML);
     } catch (error) {
-      onError(error);
+      onError(error, during, false);
       // Not even the error screen could be made, so this has to do without the app.
       return new Response(isData ? '{"status":500}' : "Internal server error", {
         status: 500, headers: { "Content-Type": isData ? "application/json" : "text/plain; charset=utf-8", "Cache-Control": "no-store" },

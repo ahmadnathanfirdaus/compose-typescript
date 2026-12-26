@@ -102,6 +102,14 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
 
   try {
     const app = await loadApp(bundle, entry);
+    const caught = [];
+    app.setErrorLog((error) => caught.push(error));
+    /** A page with parts that load later is composed more than once, so the same error can come up again. */
+    const warnAboutFallbacks = (url) => {
+      for (const text of new Set(caught.splice(0).map((error) => describeError(error, config.root)))) {
+        config.logger.warn(`  ${url} shows the fallback of an ErrorBoundary: ${text}`);
+      }
+    };
     const template = pwa ? pwa.addTags(written, app.colors) : written;
     const routes = await explain(config, "Could not read the pages", () => app.listRoutes());
     const moduleOf = (file) => join(file.startsWith("/") ? config.root : dirname(join(config.root, entry)), file).replaceAll("\\", "/");
@@ -132,11 +140,13 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
         continue;
       }
       const page = await forPage(config, url, () => app.renderPage(url, payload, files));
+      warnAboutFallbacks(url);
       await write(join(folder, "index.html"), app.fillTemplate(template, page));
       if (page.hasData) await write(join(folder, "data.json"), JSON.stringify(payload));
       exported.push(url);
     }
     const missing = await forPage(config, "/404", async () => app.renderPage("/404", await app.loadPayload("/404"), files));
+    warnAboutFallbacks("/404");
     await write("404.html", app.fillTemplate(template, missing));
     // Vite left its own index.html behind; without a page of that address it would hide the one made by the server.
     if (!urls.includes("/")) await rm(join(outDir, "index.html"), { force: true });

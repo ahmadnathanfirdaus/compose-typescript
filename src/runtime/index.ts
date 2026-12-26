@@ -12,6 +12,8 @@ export { remember, rememberUpdatedState, rememberElementRef, rememberId } from "
 export {
   LaunchedEffect, DisposableEffect, SideEffect, rememberCoroutineScope, type LaunchedScope, type CoroutineScope,
 } from "./effects.ts";
+export { ErrorBoundary, type ErrorBoundaryProps } from "./error-boundary.ts";
+export { onErrorReport, type ErrorListener, type ErrorMoment, type ErrorReport } from "./error-report.ts";
 export { compositionLocalOf, staticCompositionLocalOf, CompositionLocalProvider, type CompositionLocal } from "./composition-local.ts";
 export { movableContentOf } from "./movable-content.ts";
 export { ReusableContent, ReusableContentHost } from "./reusable-content.ts";

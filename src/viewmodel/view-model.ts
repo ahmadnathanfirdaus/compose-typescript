@@ -1,5 +1,6 @@
 import { currentGroup } from "../runtime/composer.ts";
 import { DisposableEffect } from "../runtime/effects.ts";
+import { markReported, tell } from "../runtime/failures.ts";
 import { remember } from "../runtime/remember.ts";
 
 export interface Job {
@@ -26,7 +27,10 @@ export class ViewModelScope {
       try {
         await block(signal);
       } catch (e) {
-        if (!signal.aborted) throw e;
+        if (signal.aborted) return;
+        tell(null, e, "event", false);
+        markReported(e);
+        throw e;
       }
     };
     if (this.waiting) this.waiting.push(() => void start());

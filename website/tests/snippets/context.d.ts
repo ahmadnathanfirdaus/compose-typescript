@@ -57,3 +57,13 @@ declare module "*/strings.json" {
 declare const http: import("compose-typescript/network").HttpClient;
 declare const stringResource: (key: string) => string;
 declare const pluralStringResource: (key: string, quantity: number) => string;
+declare const pages: import("compose-typescript").AppOptions["pages"];
+/** The pages about errors and logging. */
+declare const Comments: (postId: string) => void;
+declare const postId: string;
+declare const Sentry: { captureException(error: unknown, options: { tags: Record<string, string> }): void };
+declare const lines: import("compose-typescript").MutableState<string[]>;
+declare const Entry: (line: string) => void;
+declare const cart: object;
+declare const item: object;
+declare const error: unknown;

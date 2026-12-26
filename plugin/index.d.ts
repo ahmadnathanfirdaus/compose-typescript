@@ -83,6 +83,8 @@ export interface ComposeTsOptions {
   /** Write the HTML of the site, and the request handler, on `vite build`. Defaults to true. */
   prerender?: boolean;
   pwa?: PwaOptions;
+  /** Keep Log.v and Log.d in builds, for example for testers. Defaults to false. */
+  debugLogs?: boolean;
 }
 declare const composeTs: (options?: ComposeTsOptions) => Plugin[];
 export default composeTs;

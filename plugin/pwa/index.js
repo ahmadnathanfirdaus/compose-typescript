@@ -13,7 +13,7 @@ const hashOf = (content) => createHash("sha256").update(content).digest("base64u
 const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 /** The installable part of an app: manifest, tags in the HTML, and the service worker. */
-export const createPwa = (options, config) => {
+export const createPwa = (options, config, { debugLogs = false } = {}) => {
   const { base } = config;
   const readPublicFile = (path) => {
     try {
@@ -111,7 +111,7 @@ export const createPwa = (options, config) => {
         files: all.filter((name) => !name.includes("/") && !name.endsWith(".html")).map((name) => base + name), offline, rules, queue,
         badge: options.badge && base + options.badge.slice(1),
       };
-      await writeFile(join(outDir, WORKER), await buildWorker(config, options.worker, worker));
+      await writeFile(join(outDir, WORKER), await buildWorker(config, options.worker, worker, { debugLogs }));
       log(WORKER);
     },
 
@@ -127,7 +127,7 @@ export const createPwa = (options, config) => {
           const empty = { version: "dev", base, name: manifest.name, precache: [], assets: [], shell: null, pages: { browser: [], exported: [] }, files: [], offline: {}, rules: [], queue };
           res.setHeader("Content-Type", isManifest ? "application/manifest+json" : "text/javascript");
           res.setHeader("Cache-Control", "no-cache");
-          res.end(isManifest ? JSON.stringify(manifest) : await buildWorker(config, options.worker, empty, { minify: false }));
+          res.end(isManifest ? JSON.stringify(manifest) : await buildWorker(config, options.worker, empty, { minify: false, debugLogs: true }));
         } catch (error) {
           next(error);
         }

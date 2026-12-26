@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { cp, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { build, type Plugin } from "vite";
+import { build, createLogger, type Plugin } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import composeTs from "../plugin/index.js";
 
@@ -49,6 +49,19 @@ describe("a failed build tells what went wrong first", { timeout: 60_000 }, () =
       .toMatch(/^Could not .*: remember can only be called inside a composable function\.\n  at src\/pages\/about\.ts:2:\d+\n/);
     // Nothing of the bundle for the server stays behind.
     expect(await readdir(join(root, "node_modules/.compose-typescript")).catch(() => [])).toEqual([]);
+  });
+
+  it("with a warning when an ErrorBoundary took the error", async () => {
+    const warnings: string[] = [];
+    const customLogger = { ...createLogger("silent"), warn: (text: string) => void warnings.push(text) };
+    const body = 'const Broken = () => { throw new Error("no stock"); };\nconst Page = () => ErrorBoundary({ fallback: () => Text("Sold out") }, () => Broken());';
+    await writeFile(join(root, "src/pages/about.ts"), page(body).replace("{ Text }", "{ ErrorBoundary, Text }"));
+    await build({ root, configFile: false, customLogger, plugins: [composeTs()], build: { outDir: join(root, "out") } });
+    expect(warnings.filter((w) => w.includes("ErrorBoundary"))).toEqual(["/about", "/id/about"].map((url) =>
+      expect.stringMatching(new RegExp(`^  ${url} shows the fallback of an ErrorBoundary: no stock\\n  at src/pages/about\\.ts:2:`))));
+    const html = await readFile(join(root, "out/about/index.html"), "utf8");
+    expect(html).toContain("Sold out");
+    expect(html).not.toContain("no stock");
   });
 
   it("in what a page says about itself", async () => {

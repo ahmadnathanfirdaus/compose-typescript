@@ -1,6 +1,10 @@
 import { LocalLocale } from "../i18n/locale.ts";
 import { key, type Content } from "../runtime/composer.ts";
 import { CompositionLocalProvider } from "../runtime/composition-local.ts";
+import { DisposableEffect, SideEffect } from "../runtime/effects.ts";
+import { AppErrorBoundary, ErrorBoundary } from "../runtime/error-boundary.ts";
+import { logHandled, tell, wasReported } from "../runtime/failures.ts";
+import { remember } from "../runtime/remember.ts";
 import { LocalSaveableStateRegistry } from "../saveable/registry.ts";
 import { LocalRetainedValuesStore } from "../saveable/retained-values.ts";
 import { Button } from "../ui/button/button.ts";
@@ -24,6 +28,25 @@ const PageContent = (page: ActivePage) => {
   if (Page) Page({ params: page.params, locale: page.locale, data: page.data });
 };
 
+/** The code or the data of a page did not arrive. */
+const LoadFailure = (error: unknown, router: Router, ErrorView: ErrorScreen): void => {
+  DisposableEffect(error, () => {
+    if (wasReported(error)) return;
+    tell(null, error, "load", true);
+    logHandled(error);
+  });
+  ErrorView(error, () => router.retry());
+};
+
+/** In place of a page or layout that cannot be composed. Trying again also fetches the data again. */
+const ComposeFailure = (error: unknown, retry: () => void, router: Router, ErrorView: ErrorScreen): void => {
+  const page = router.match;
+  const failed = remember(() => page);
+  // Not a key of an effect: a page that was fetched again may look the same.
+  SideEffect(() => { if (page !== failed) retry(); });
+  ErrorView(error, () => router.retry());
+};
+
 export const RouterHost = (router: Router, layout: Layout, ErrorView: ErrorScreen = DefaultErrorScreen): void => {
   CompositionLocalProvider([
     LocalRouter.provides(router),
@@ -31,13 +54,21 @@ export const RouterHost = (router: Router, layout: Layout, ErrorView: ErrorScree
     LocalSaveableStateRegistry.provides(router.entries.saveable),
     LocalRetainedValuesStore.provides(router.entries.retained),
   ], () => {
-    layout(() => {
-      const page = router.match;
-      // Changing pages discards the state of the previous one.
-      key(`${page.locale}:${page.path}`, () => {
-        if (page.error) ErrorView(page.error, () => router.retry());
-        else PageContent(page);
+    const LayoutFallback = (error: unknown, retry: () => void): void => {
+      // The screen of the app may be what fails.
+      ErrorBoundary({ fallback: (cause) => ComposeFailure(cause, retry, router, DefaultErrorScreen) }, () => {
+        ComposeFailure(error, retry, router, ErrorView);
       });
-    }, router.layoutData.value);
+    };
+    AppErrorBoundary({ fallback: LayoutFallback }, () => {
+      layout(() => {
+        const page = router.match;
+        // Changing pages discards the state of the previous one.
+        key(`${page.locale}:${page.path}`, () => {
+          if (page.error) LoadFailure(page.error, router, ErrorView);
+          else AppErrorBoundary({ fallback: (error, retry) => ComposeFailure(error, retry, router, ErrorView) }, () => PageContent(page));
+        });
+      }, router.layoutData.value);
+    });
   });
 };

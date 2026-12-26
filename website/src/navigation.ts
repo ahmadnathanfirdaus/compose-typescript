@@ -20,7 +20,7 @@ export const SECTIONS: NavigationSection[] = [
     title: "Building an app",
     pages: pages("docs", {
       pages: "Pages and data", rendering: "Rendering and code size", architecture: "ViewModels and layers", networking: "Networking", languages: "Languages",
-      pwa: "Installable apps", testing: "Testing",
+      pwa: "Installable apps", errors: "Errors", logging: "Logging", testing: "Testing",
     }),
   },
   {

@@ -8,6 +8,7 @@ import { Router } from "../router/router.ts";
 import { matchRoute, notFoundMatch } from "../router/routes.ts";
 import { stripBase } from "../router/urls.ts";
 import { flushSync } from "../runtime/composer.ts";
+import { tell } from "../runtime/failures.ts";
 import { buildBaseCss } from "../style/base-css.ts";
 import { installBrowserStyles } from "../style/css-registry.ts";
 import type { AppParts } from "./create-app.ts";
@@ -44,7 +45,10 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
     } catch (error) {
       if (error instanceof DownloadError && (await reloadForNewCode())) return;
       // Finished HTML without its code is still better to have than an error: it can be read, and its links work.
-      if (isHydrating) throw error;
+      if (isHydrating) {
+        tell(null, error, "load", false);
+        throw error;
+      }
       failure = { error };
     }
   }

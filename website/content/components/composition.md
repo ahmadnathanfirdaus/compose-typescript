@@ -1,7 +1,7 @@
 ---
 title: Effects and providers
 description: Composables that show nothing. They run code, or change what the ones below them see.
-components: LaunchedEffect, DisposableEffect, SideEffect, CompositionLocalProvider, MaterialTheme, PageTitle, ReusableContent, ReusableContentHost
+components: LaunchedEffect, DisposableEffect, SideEffect, CompositionLocalProvider, MaterialTheme, PageTitle, ReusableContent, ReusableContentHost, ErrorBoundary
 ---
 The guide about [state and effects](/docs/state) explains when to use which.
 
@@ -10,6 +10,12 @@ The guide about [state and effects](/docs/state) explains when to use which.
 ::example composition/providers
 
 `MaterialTheme` changes the theme for a part of the page. Colors that are mixed from others follow the ones you give. A color that you give for one mode only is used in both.
+
+## Parts that may fail
+
+`ErrorBoundary` shows something else in place of a part that throws. The rest of the page keeps working. The guide about [errors](/docs/errors) has the details.
+
+::example composition/error-boundary
 
 ## The title of the page
 

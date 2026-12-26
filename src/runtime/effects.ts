@@ -1,4 +1,5 @@
 import { currentGroup, slotGroup, type Group } from "./composer.ts";
+import type { ErrorMoment } from "./error-report.ts";
 import { sameKeys } from "./remember.ts";
 import { isObserving, withObserver } from "./state.ts";
 
@@ -42,21 +43,22 @@ export interface LaunchedScope {
 }
 
 /** Runs an async block; a failure after cancellation is expected and stays silent. */
-const run = async (signal: AbortSignal, block: () => Promise<void> | void): Promise<void> => {
+const run = async (g: Group, during: ErrorMoment, signal: AbortSignal, block: () => Promise<void> | void): Promise<void> => {
   try {
     await block();
   } catch (e) {
-    if (!signal.aborted) throw e;
+    if (!signal.aborted && !g.root.failedLater(g, e, during)) throw e;
   }
 };
 
-/** Counterpart of LaunchedEffect: runs an async function with automatic cancellation. */
+/** Counterpart of LaunchedEffect: runs an async function with automatic cancellation. When it fails, the nearest ErrorBoundary steps in. */
 export const LaunchedEffect: KeyedEffect<(scope: LaunchedScope) => Promise<void> | void> = (...args: unknown[]): void => {
   const block = args[args.length - 1] as (scope: LaunchedScope) => Promise<void> | void;
+  const g = currentGroup("LaunchedEffect");
   runEffect("LaunchedEffect", args.slice(0, -1), typeof block !== "function" ? block : () => {
     const controller = new AbortController();
     const { signal } = controller;
-    void run(signal, () => block({ signal }));
+    void run(g, "effect", signal, () => block({ signal }));
     return () => controller.abort();
   });
 };
@@ -78,14 +80,14 @@ export interface CoroutineScope {
   launch(block: (signal: AbortSignal) => Promise<void> | void): { cancel(): void };
 }
 
-const createCoroutineScope = (root: AbortSignal): CoroutineScope => ({
+const createCoroutineScope = (g: Group, root: AbortSignal): CoroutineScope => ({
   launch: (block) => {
     if (import.meta.env.DEV && isObserving()) {
       throw new Error("launch() cannot be called while composing. Call it from an event handler, or use LaunchedEffect.");
     }
     const job = new AbortController();
     const signal = AbortSignal.any([root, job.signal]);
-    if (!signal.aborted) void run(signal, () => block(signal));
+    if (!signal.aborted) void run(g, "event", signal, () => block(signal));
     return { cancel: () => job.abort() };
   },
 });
@@ -95,7 +97,7 @@ export const rememberCoroutineScope = (): CoroutineScope => {
   const g = slotGroup("scope");
   if (!g.slot) {
     const controller = new AbortController();
-    g.slot = createCoroutineScope(controller.signal);
+    g.slot = createCoroutineScope(g, controller.signal);
     g.onDispose = () => controller.abort();
   }
   return g.slot;

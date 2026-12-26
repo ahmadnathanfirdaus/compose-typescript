@@ -1,4 +1,5 @@
 import { flushSync } from "../runtime/composer.ts";
+import { tellAboutEvent } from "../runtime/failures.ts";
 import type { Host, HostNode, HostProps } from "./types.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -44,6 +45,17 @@ export class DomHost implements Host {
 
   finishHydration(): void {
     this.cursors = null;
+  }
+
+  /** Whether the next element of the finished HTML inside `parent` has this mark. */
+  isNext(parent: HostNode, tag: string, attribute: string, value: string): boolean {
+    const next = this.cursors?.get(parent as Element);
+    return next?.localName === tag && next.getAttribute(attribute) === value;
+  }
+
+  /** The rest of `parent` is made anew: what is there may have been changed already by content that then failed. */
+  stopHydrating(parent: HostNode): void {
+    this.cursors?.set(parent as Element, null);
   }
 
   create(tag: string, parent: HostNode): HostNode {
@@ -112,10 +124,25 @@ export class DomHost implements Host {
     if (value !== undefined && input.value !== value) input.value = value;
   }
 
+  /** The error goes on to the browser, as from any listener. An async handler fails in its promise. */
+  private run(el: Element, handler: () => unknown): void {
+    const fail = (error: unknown): never => {
+      tellAboutEvent(el, error);
+      throw error;
+    };
+    let result: unknown;
+    try {
+      result = handler();
+    } catch (error) {
+      fail(error);
+    }
+    if (result instanceof Promise) result.catch(fail);
+  }
+
   private dispatch(el: HTMLElement, meta: Meta, type: string, e: Event): void {
     const handler = meta.handlers[type];
     if (!handler) return;
-    handler(e);
+    this.run(el, () => handler(e));
     if (type !== "input" && type !== "change") return;
     // Controlled input: if state rejects the change (e.g. a digits filter), the view follows state.
     flushSync();

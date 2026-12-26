@@ -1,4 +1,4 @@
-import { compose, currentGroup, dispose, takeChild, type Content, type Group } from "./composer.ts";
+import { compose, currentGroup, dispose, runCleanup, takeChild, type Content, type Group } from "./composer.ts";
 import { clearDeps } from "./state.ts";
 
 /** Forgets everything remembered below a group and stops its effects. Elements stay, ready for the next content. */
@@ -8,7 +8,7 @@ const forget = (g: Group, keepMovable: boolean): void => {
   g.dirty = false;
   g.lambdas = null;
   // On an element this stops the attachments; the next content starts its own.
-  g.onDispose?.();
+  runCleanup(g);
   g.children = g.children.filter((child) => {
     if (child.isSlot || (child.movable && !keepMovable)) {
       dispose(child);

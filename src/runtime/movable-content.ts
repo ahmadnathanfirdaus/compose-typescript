@@ -45,9 +45,9 @@ class Movables implements MovableGroups {
     this.show(g, args);
   }
 
-  /** Shown somewhere that did not place it again in this pass, or not yet. */
+  /** Shown somewhere that did not place it again in this pass, or not yet, or that failed after it did. */
   private canStillMove(movable: Movable): boolean {
-    for (const [g, pass] of this.placed) if (g.key === movable && pass !== this.pass) return true;
+    for (const [g, pass] of this.placed) if (g.key === movable && (pass !== this.pass || this.detached.has(g))) return true;
     return false;
   }
 
@@ -111,7 +111,7 @@ class Movables implements MovableGroups {
     this.root.markPlacement(g);
     // Under other providers, CompositionLocals can have other values that nobody was told about.
     const sameLocals = before.length === after.length && before.every((p, i) => p === after[i]);
-    withForcing(force || !sameLocals, () => this.show(g, args));
+    this.root.attempt(g, () => withForcing(force || !sameLocals, () => this.show(g, args)));
   }
 
   /** Nobody placed it again. Movable content inside is detached in turn, and can still move. */
@@ -128,7 +128,7 @@ class Movables implements MovableGroups {
       this.waiting.delete(place);
       if (!place.disposed) {
         this.root.markPlacement(place);
-        this.show(place, args);
+        this.root.attempt(place, () => this.show(place, args));
       }
       return;
     }

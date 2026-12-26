@@ -21,6 +21,7 @@ export const examples: Record<string, () => void> = {
   "choices/checkboxes": lazyComposable(() => import("./choices/checkboxes.ts"), { placeholder }),
   "choices/one-of-several": lazyComposable(() => import("./choices/one-of-several.ts"), { placeholder }),
   "choices/sliders": lazyComposable(() => import("./choices/sliders.ts"), { placeholder }),
+  "composition/error-boundary": lazyComposable(() => import("./composition/error-boundary.ts"), { placeholder }),
   "composition/providers": lazyComposable(() => import("./composition/providers.ts"), { placeholder }),
   "composition/reusable": lazyComposable(() => import("./composition/reusable.ts"), { placeholder }),
   "concepts/derived": lazyComposable(() => import("./concepts/derived.ts"), { placeholder }),

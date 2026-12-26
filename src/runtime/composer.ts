@@ -6,6 +6,8 @@
  * unlike React hooks.
  */
 import { syncAttachments } from "./attachments.ts";
+import type { ErrorMoment } from "./error-report.ts";
+import { findBoundary, isInApp, logHandled, markReported, noteMaker, notePlace, raise, tell, wasReported, type Catcher } from "./failures.ts";
 import { clearDeps, withObserver, type Observer } from "./state.ts";
 import type { Host, HostNode, HostProps } from "../host/types.ts";
 
@@ -36,6 +38,8 @@ export class Group implements Observer {
   movable = false;
   /** Kept for later by ReusableContentHost, with its elements off the page. */
   hidden = false;
+  /** Set on the group of an ErrorBoundary. */
+  catcher: Catcher | null = null;
   depth: number;
   readonly order = nextOrder++;
 
@@ -141,6 +145,11 @@ export const compose = (g: Group, fn: Fn, args: unknown[]): unknown => {
     g.result = g.restartable ? withObserver(g, run) : run();
     g.composed = true;
     return g.result;
+  } catch (error) {
+    // It is only half there, so the same arguments are no reason to skip it the next time.
+    if (g.restartable) g.composed = false;
+    if (import.meta.env.DEV) notePlace(g, error);
+    throw error;
   } finally {
     current = prev;
     const used = g.used as Set<Group> | null;
@@ -166,8 +175,17 @@ export const dispose = (g: Group): void => {
   g.disposed = true;
   clearDeps(g);
   for (const c of g.children) dispose(c);
-  g.onDispose?.();
+  runCleanup(g);
   g.onDispose = null;
+};
+
+/** A cleanup that fails must not stop the others, or their effects would go on forever. */
+export const runCleanup = (g: Group): void => {
+  try {
+    g.onDispose?.();
+  } catch (error) {
+    g.root.cleanupFailed(g, error);
+  }
 };
 
 interface Equatable {
@@ -266,7 +284,7 @@ export const slotGroup = (name: string): Group => {
 
 /** The lowest-level primitive: one HTML element. */
 export const emit = (tag: string, props: HostProps, content?: Content): void => {
-  const parent = currentGroup("emit");
+  const parent = currentGroup("A composable");
   if (import.meta.env.DEV && content && props.text !== undefined) {
     throw new Error(`<${tag}>: "text" and content cannot be used together. Use Text() inside the content.`);
   }
@@ -276,6 +294,7 @@ export const emit = (tag: string, props: HostProps, content?: Content): void => 
     g.node = host.create(tag, nearestNode(parent));
     g.moved = true;
     g.root.markPlacement(g);
+    if (import.meta.env.DEV) noteMaker(g.node, g);
   }
   host.update(g.node, props);
   if (host.interactive && (props.attachments || g.slot)) syncAttachments(g, g.node, props.attachments);
@@ -288,7 +307,7 @@ const nearestHostGroup = (g: Group): Group => {
   while (!p.node) p = p.parent!;
   return p;
 };
-const nearestNode = (g: Group) => nearestHostGroup(g).node!;
+export const nearestNode = (g: Group): HostNode => nearestHostGroup(g).node!;
 
 const collectNodes = (g: Group, out: HostNode[]): void => {
   for (const c of g.children) {
@@ -308,6 +327,11 @@ export interface MovableGroups {
   settle(): void;
 }
 
+interface Effect {
+  run: () => void;
+  owner: Group;
+}
+
 const MAX_PASSES = 100;
 const compositions = new Set<Composition>();
 
@@ -315,7 +339,9 @@ export class Composition {
   private root: Group;
   private queue = new Set<Group>();
   private placement = new Set<Group>();
-  private effects: (() => void)[] = [];
+  private effects: Effect[] = [];
+  /** Errors that no boundary took. They come out once everything else is done. */
+  private errors: unknown[] = [];
   private scheduled = false;
   /** Used by rememberId(). */
   nextId = 1;
@@ -330,17 +356,24 @@ export class Composition {
 
   render(content: Content): void {
     compositions.add(this);
-    compose(this.root, content, []);
-    this.movables?.settle();
-    this.commit();
+    try {
+      compose(this.root, content, []);
+    } catch (error) {
+      // Nothing is on the page yet, and the caller has to know. A server tells about the error itself.
+      if (this.host.interactive) tell(this.root, error, "compose", false);
+      markReported(error);
+      throw error;
+    }
+    this.finish();
     this.flush();
   }
 
-  /** Used by hot reload: rerun the nearest scope of every matching group. */
+  /** Used by hot reload: rerun the nearest scope of every matching group, and what failed before. */
   invalidateWhere(matches: (g: Group) => boolean): void {
     const visit = (g: Group) => {
       if (g.hidden) return; // runs from scratch when it is shown again
-      if (matches(g)) {
+      g.catcher?.retry();
+      if (matches(g) || (g.restartable && g.fn && !g.composed)) {
         let scope = g;
         while (!scope.restartable) scope = scope.parent!;
         scope.notify();
@@ -357,6 +390,7 @@ export class Composition {
     } finally {
       this.close(); // a server goes on after a page that failed
     }
+    this.surface();
   }
 
   private close(): void {
@@ -376,8 +410,9 @@ export class Composition {
     this.placement.add(nearestHostGroup(g));
   }
 
+  /** Called while composing. An error in it belongs to the group that is running now. */
   afterCommit(effect: () => void): void {
-    this.effects.push(effect);
+    this.effects.push({ run: effect, owner: current ?? this.root });
   }
 
   /** Rerun only the scopes that read changed state. */
@@ -387,25 +422,85 @@ export class Composition {
     let passes = 0;
     while (this.queue.size) {
       if (++passes > MAX_PASSES) {
+        const [first] = this.queue;
+        // They are not marked as changed anymore, so the next change can reach them.
+        for (const g of this.queue) g.dirty = false;
         this.queue.clear();
-        throw new Error("Recomposition does not stop. State is probably changed directly inside a composable.");
+        this.leaveOpen(first, new Error("Recomposition does not stop. State is probably changed directly inside a composable."), "compose");
+        break;
       }
       // Parents first: once a parent reruns, its children are no longer dirty.
       const batch = [...this.queue].sort((a, b) => a.depth - b.depth || a.order - b.order);
       this.queue.clear();
-      let next = 0;
-      try {
-        while (next < batch.length) {
-          const g = batch[next++];
-          if (g.dirty && !g.disposed && g.fn && !this.movables?.postpone(g)) compose(g, g.fn, g.args);
-        }
-      } finally {
-        // After an error the others still have to run the next time, or they would never change again.
-        for (const g of batch.slice(next)) this.queue.add(g);
+      for (const g of batch) {
+        if (g.dirty && !g.disposed && g.fn && !this.movables?.postpone(g)) this.attempt(g);
       }
+      this.finish();
+    }
+    this.surface();
+  }
+
+  /** Runs a group on its own. When it fails, the others still get their turn. */
+  attempt(g: Group, work: () => void = () => void compose(g, g.fn!, g.args)): void {
+    try {
+      work();
+    } catch (error) {
+      this.failed(g, error, "compose");
+    }
+  }
+
+  private failed(g: Group, error: unknown, during: ErrorMoment): void {
+    // An effect of content that a boundary has already replaced.
+    const isGone = g.disposed;
+    const boundary = isGone ? null : findBoundary(g, during);
+    if (boundary || isGone) {
+      tell(g, error, during, true, boundary?.catcher!.onError);
+      logHandled(error);
+    } else this.leaveOpen(g, error, during);
+    if (!boundary) return;
+    boundary.catcher!.take(error);
+    this.attempt(boundary);
+  }
+
+  /** Nothing is shown in place of the broken part. */
+  private leaveOpen(g: Group, error: unknown, during: ErrorMoment): void {
+    if (this.host.interactive) tell(g, error, during, false);
+    if (isInApp(g)) raise(error);
+    else this.errors.push(error);
+  }
+
+  /** What it belonged to is leaving, so there is nothing to show a fallback for. */
+  cleanupFailed(g: Group, error: unknown): void {
+    this.leaveOpen(g, error, "effect");
+  }
+
+  /** For effects that fail later, after an `await`. Returns false when no boundary steps in. */
+  failedLater(g: Group, error: unknown, during: ErrorMoment): boolean {
+    if (wasReported(error)) return false;
+    const boundary = during === "effect" ? findBoundary(g, during) : null;
+    tell(g, error, during, boundary !== null, boundary?.catcher!.onError);
+    if (!boundary) return false;
+    logHandled(error);
+    boundary.catcher!.take(error);
+    boundary.notify();
+    return true;
+  }
+
+  /** Errors that no boundary took go to whoever asked for the change, or to the browser. */
+  private surface(): void {
+    if (!this.errors.length) return;
+    const [first, ...others] = this.errors;
+    this.errors = [];
+    for (const error of others) console.error(error);
+    markReported(first);
+    throw first;
+  }
+
+  private finish(): void {
+    do {
       this.movables?.settle();
       this.commit();
-    }
+    } while (this.placement.size || this.effects.length); // a boundary took an error from an effect
   }
 
   private commit(): void {
@@ -418,24 +513,28 @@ export class Composition {
     this.placement.clear();
     const effects = this.effects;
     this.effects = [];
-    const errors: unknown[] = [];
+    const failures: { owner: Group; error: unknown }[] = [];
     withObserver(null, () => {
-      for (const e of effects) {
+      for (const { run, owner } of effects) {
         try {
-          e();
+          run();
         } catch (error) {
-          errors.push(error);
+          failures.push({ owner, error });
         }
       }
     });
-    // One broken effect must not stop the others on the page. Its error still surfaces, once they have run.
-    if (errors.length) throw errors[0];
+    // One broken effect must not stop the others on the page, so its error waits until they have run.
+    for (const { owner, error } of failures) {
+      if (wasReported(error)) this.errors.push(error);
+      else this.failed(owner, error, "effect");
+    }
   }
 
   dispose(): void {
     this.close();
     this.queue.clear();
     this.host.place(this.root.node!, []);
+    this.surface();
   }
 }
 
