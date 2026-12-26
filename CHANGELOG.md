@@ -25,7 +25,7 @@ The framework and its components with a look are two things now. **`npx compose-
 - **QR codes:** `rememberQrScanner`, `QrScanner`, and `QrCode`, in `compose-typescript/qr`.
 - **Errors:** `ErrorBoundary`, `onError`, errors in the dev server with the line in your source, and hints about mistakes with composables, also for ESLint and oxlint.
 - **`Log`** with levels and tags, and an option that takes it out of builds.
-- **Tools:** a developer panel in the dev server (Alt+Shift+C), an extension for VS Code, and the templates `plain` and `library`.
+- **Tools:** a developer panel in the dev server (Alt+Shift+C), and the templates `plain` and `library`.
 - **Languages:** `translations: { en: () => import("./values-en/strings.json") }` downloads a language only for those who read it.
 - Errors and hints on `Checkbox`, `Switch`, `RadioGroup`, and `Slider`.
 - `rememberMediaQuery` and `rememberIsScreenFrom`. `LinkButton` takes a `locale`, and the `error` of `lazyComposable` gets the arguments.

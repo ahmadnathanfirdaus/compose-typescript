@@ -40,7 +40,7 @@ export const SECTIONS: NavigationSection[] = [
   {
     title: "Packages and tools",
     pages: pages("docs", {
-      "dev-panel": "Developer panel", vscode: "VS Code", eslint: "ESLint", "building-blocks": "Building blocks", "component-packages": "Write a component package",
+      "dev-panel": "Developer panel", eslint: "ESLint", "building-blocks": "Building blocks", "component-packages": "Write a component package",
     }),
   },
 ];

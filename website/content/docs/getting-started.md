@@ -2,6 +2,8 @@
 title: Getting started
 description: One command starts a project. This page also shows what is in it, file by file.
 ---
+> These pages describe version 0.2.0, which is not on npm yet. npm has 0.1.1, where every component is imported from `compose-typescript`. The commands below give you that version until 0.2.0 is out.
+
 You need [Node](https://nodejs.org) 22.12 or newer.
 
 ```bash

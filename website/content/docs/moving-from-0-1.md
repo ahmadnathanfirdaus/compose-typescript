@@ -88,6 +88,6 @@ Without Compose UI, the error screen and the focus ring have the colors of the s
 - [QR codes](/docs/qr), to scan and to show.
 - [ErrorBoundary](/docs/errors), errors in the dev server with the line in your source, and hints about mistakes with composables. [ESLint](/docs/eslint) has the same hints.
 - [Log](/docs/logging), which is removed from builds where it should be.
-- A [developer panel](/docs/dev-panel) in the dev server that says what drew something and why it runs again, and an extension for [VS Code](/docs/vscode).
+- A [developer panel](/docs/dev-panel) in the dev server that says what drew something and why it runs again.
 - [One language per visitor](/docs/languages#one-language-per-visitor) instead of all of them.
 - `npm create compose-typescript` has two more [templates](/docs/getting-started): one without Compose UI, and one for a package of components.

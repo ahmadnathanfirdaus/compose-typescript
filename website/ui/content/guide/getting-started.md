@@ -2,6 +2,8 @@
 title: Getting started
 description: Compose UI comes with compose-typescript. Import a component, and its look comes along by itself.
 ---
+> These pages describe version 0.2.0, which is not on npm yet. npm has 0.1.1, where every component is imported from `compose-typescript`. The commands below give you that version until 0.2.0 is out.
+
 Compose UI is a part of the package `compose-typescript`. There is nothing else to install, and nothing to switch on.
 
 ```bash

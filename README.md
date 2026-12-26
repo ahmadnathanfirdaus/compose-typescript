@@ -25,6 +25,8 @@ export default HomePage;
 
 You need Node 22.12 or newer.
 
+> Version 0.2.0, which this page describes, is not on npm yet. npm has 0.1.1, where every component is imported from `compose-typescript`.
+
 ```bash
 npm create compose-typescript@latest
 ```
