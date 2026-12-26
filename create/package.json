@@ -1,6 +1,6 @@
 {
   "name": "create-compose-typescript",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Starts a project with compose-typescript, a web framework written like Jetpack Compose.",
   "keywords": ["create", "scaffold", "compose-typescript", "jetpack-compose", "vite"],
   "license": "Apache-2.0",

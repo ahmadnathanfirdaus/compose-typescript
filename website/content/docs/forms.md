@@ -91,6 +91,27 @@ const Phones = () => {
 
 `phone.remove()` and `phone.moveTo(0)` take errors along. `keepFocusInside()` keeps the focus in the list when the row that had it goes away. For a part of a form, such as an address, pass `form.at("address")` to a composable.
 
+## Several steps
+
+`validate()` takes the fields of a step. It shows what is wrong with them, waits for their async rules, and says whether people can go on. Fields that nobody has seen yet stay quiet.
+
+```ts
+const Order = () => {
+  const step = remember(() => mutableStateOf(0));
+  const form = rememberFormState({
+    initial: { name: "", address: { city: "" }, note: "" },
+    rules: { name: Rules.required("Who gets it?"), "address.city": Rules.required("Where to?") },
+    onSubmit: (values) => console.log(values),
+  });
+  const next = async () => {
+    if (await form.validate(["name", "address"])) step.value++;
+  };
+  Button({ onClick: next }, () => Text("Continue"));
+};
+```
+
+A path stands for everything in it, so `"address"` includes `"address.city"`. [Stepper](ui:/components/stepper) shows where people are.
+
 ## Schemas
 
 `schema` takes any library that follows [Standard Schema](https://standardschema.dev), such as Zod or Valibot. `onSubmit` then gets what the schema makes of the values.

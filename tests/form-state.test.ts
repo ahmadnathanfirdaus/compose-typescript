@@ -19,6 +19,18 @@ const make = (options: Partial<FormOptions<{ name: string; email: string; agreed
 
 afterEach(() => vi.useRealTimers());
 
+it("can check one part, for a form with several steps", async () => {
+  const taken = vi.fn(async () => "Taken");
+  const form = make({ rules: { name: [Rules.required("Name?"), Rules.async(taken, { delay: 0 } as never)], email: Rules.required("Email?"), "address.city": Rules.required("City?") } });
+  expect([await form.validate(["address", "agreed"]), form.errors]).toEqual([false, { "address.city": "City?" }]);
+  form.set("address.city", "Bogor");
+  expect([await form.validate(["address"]), form.errors, taken.mock.calls.length]).toEqual([true, {}, 0]);
+  form.set("name", "Ana");
+  expect([await form.validate(["name"]), form.errors]).toEqual([false, { name: "Taken" }]);
+  // What was shown before stays.
+  expect([await form.validate(["email"]), form.errors]).toEqual([false, { name: "Taken", email: "Email?" }]);
+});
+
 describe("rules", () => {
   it("say what is wrong, and let empty fields through unless they are required", () => {
     const says = <V>(rule: (value: V, context: never) => unknown, value: V) => rule(value, { sibling: () => "secret" } as never) || null;

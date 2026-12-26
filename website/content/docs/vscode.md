@@ -2,7 +2,7 @@
 title: VS Code
 description: An extension that gives composables a color of their own, finds mistakes while you type, and changes the structure of a page for you.
 ---
-Install **Compose TypeScript** from the Extensions view of VS Code. Cursor and other editors built on VS Code find it there too, because it is also on Open VSX. They need to be based on VS Code 1.105 or newer.
+Search for **Compose TypeScript** in the Extensions view of VS Code or Cursor. If it is not there yet, download `compose-typescript.vsix` from the [newest release](https://github.com/ahmadnathanfirdaus/compose-typescript/releases), and choose "Install from VSIX..." in the menu of the Extensions view. Editors built on VS Code need to be based on version 1.105 or newer.
 
 It wakes up in projects that use `compose-typescript`, also inside a monorepo, and works with the built-in TypeScript as well as with TypeScript 7.
 

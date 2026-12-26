@@ -19,7 +19,7 @@ The framework and its components with a look are two things now. **`npx compose-
 - **Themes:** `defineTheme`, `ThemeScope`, `copyTheme`, fonts with their files, `globalStyles`, and `extendModifier` for modifiers of your own.
 - **Every component of Compose UI can be changed:** in the theme, with `components`, `colors`, and `parts`, or with a `modifier`, which always wins.
 - **Basic components:** fields, choices, dialogs, menus, and tables that behave and have no look.
-- **Forms:** `rememberFormState` with rules, lists, checks on a server, any Standard Schema library, and a question before unsaved changes are lost.
+- **Forms:** `rememberFormState` with rules, lists, several steps, checks on a server, any Standard Schema library, and a question before unsaved changes are lost.
 - **Components:** `SearchableSelect`, `MultiSelect`, `ContextMenuArea`, `Avatar`, `Breadcrumbs`, `Stepper`, `NumberStepper`, `OtpField`, `TreeView`, `EmptyState`, `Rating`, `Timeline`, `Kbd`, `CodeBlock`.
 - **Tables:** `Table` sorts. `DataTable` has columns that can be moved, pinned, and grouped, and views that can be saved.
 - **QR codes:** `rememberQrScanner`, `QrScanner`, and `QrCode`, in `compose-typescript/qr`.

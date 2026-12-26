@@ -2,7 +2,7 @@
 
 A TypeScript web framework that is written like Jetpack Compose. The result is plain HTML and CSS, not canvas or Wasm.
 
-Status: **prototype**. So far it runs a company website exported to HTML, and a social network that runs as an app in the browser. It is not ready for large production apps.
+Status: **early**. It runs the [sample projects](#sample-projects) below, which are large, but few people have used it so far. What may change in which version is in [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions).
 
 ```ts
 import { Column, Modifier, mutableStateOf, remember } from "compose-typescript";
@@ -60,9 +60,12 @@ export default defineConfig({ plugins: [composeTs()] });
 
 The other files are in [Getting started](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/getting-started).
 
-## Sample project
+## Sample projects
 
-[Rukun](https://github.com/ahmadnathanfirdaus/rukun) is a social network with a feed, stories, realtime chat, voice messages, video, groups, events, and a marketplace. It shows how a large app is divided, and comes with its own API and dummy data.
+| Project | What it shows |
+|---|---|
+| [Rukun](https://github.com/ahmadnathanfirdaus/rukun) | A social network that runs as an app: feed, stories, realtime chat, groups, events, a marketplace. How a large app is divided, with most of Compose UI, its own API, and dummy data |
+| [Teduh](https://github.com/ahmadnathanfirdaus/teduh) | The website of a car maker that does not exist, in two languages, exported to HTML. A look of its own on Basic components, pictures, a film, and forms |
 
 ## Working on the framework
 

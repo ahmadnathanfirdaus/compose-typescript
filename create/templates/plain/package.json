@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "compose-typescript": "^0.1.1"
+    "compose-typescript": "^0.2.0"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

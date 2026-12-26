@@ -1,6 +1,6 @@
 {
   "name": "compose-typescript",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "A web framework written like Jetpack Compose. The result is plain HTML and CSS.",
   "keywords": ["jetpack-compose", "compose", "declarative-ui", "ui", "framework", "typescript", "vite-plugin", "ssr", "ssg"],
   "license": "Apache-2.0",

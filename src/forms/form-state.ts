@@ -107,10 +107,15 @@ export class FormState<T, Out = T> {
     const key = this.keyNow(path);
     if (key !== null && (existsIn(this.data.value.values, path) || this.memos.has(`props:${key}`))) this.leaveKey(key);
   }
-  /** Shows everything that is wrong, and asks the async rules. true when nothing is. */
-  async validate(): Promise<boolean> {
-    this.touchAll();
-    return this.askEverything(new AbortController().signal);
+  /**
+   * Shows everything that is wrong, and asks the async rules. true when nothing is. With paths only these fields, and what is in them,
+   * for a form with several steps: `if (await form.validate(["name", "address"])) step.value++`.
+   */
+  async validate(paths?: readonly FieldPath<T>[]): Promise<boolean> {
+    const counts = paths && ((path: string) => paths.some((own) => path === own || path.startsWith(`${own}.`)));
+    this.touchAll(counts);
+    const isRight = await this.askEverything(new AbortController().signal, counts);
+    return counts ? !this.wrongPaths.some(counts) : isRight;
   }
   /** Checks everything, and calls onSubmit when nothing is wrong. false when something is, or while it is being sent already. */
   submit(): Promise<boolean> {
@@ -340,10 +345,10 @@ export class FormState<T, Out = T> {
     if (!touched.has(key)) this.change({ touched: new Set(touched).add(key) });
     this.ask(key, false);
   }
-  private touchAll(): void {
-    const { values, ids } = this.data.value;
+  private touchAll(counts: (path: string) => boolean = () => true): void {
+    const { values, ids, touched } = this.data.value;
     const paths = [...allPaths(values), ...Object.keys(this.options.value.rules ?? {}).flatMap((pattern) => pathsFor(values, pattern)), ...Object.keys(this.schemaMessages())];
-    this.change({ touched: new Set(paths.flatMap((path) => keyOfPath(values, ids, path) ?? [])) });
+    this.change({ touched: new Set([...touched, ...paths.filter(counts).flatMap((path) => keyOfPath(values, ids, path) ?? [])]) });
   }
 
   private editList(listKey: string, edit: (items: readonly unknown[], ids: readonly number[]) => [unknown[], number[]]): void {
@@ -385,11 +390,11 @@ export class FormState<T, Out = T> {
     return this.checks.start("", values, [this.schema.asRule(schema, (messages) => this.take(messages, this.data.value, true))], isUrgent);
   }
   /** Until every field has its answer, also those that change meanwhile. */
-  private async askEverything(signal: AbortSignal): Promise<boolean> {
+  private async askEverything(signal: AbortSignal, counts: (path: string) => boolean = () => true): Promise<boolean> {
     while (!signal.aborted) {
       const { values, ids } = this.data.value;
       const patterns = Object.entries(this.options.value.rules ?? {}).filter(([, rules]) => listed(rules as AnyRule).some(isAsyncRule)).map(([pattern]) => pattern);
-      const keys = patterns.flatMap((pattern) => pathsFor(values, pattern)).flatMap((path) => keyOfPath(values, ids, path) ?? []);
+      const keys = patterns.flatMap((pattern) => pathsFor(values, pattern)).filter(counts).flatMap((path) => keyOfPath(values, ids, path) ?? []);
       const waiting = [...keys.map((key) => this.ask(key, true)), this.askSlowSchema(true)].filter((answer) => answer !== null);
       if (!waiting.length) break;
       await Promise.all(waiting);
