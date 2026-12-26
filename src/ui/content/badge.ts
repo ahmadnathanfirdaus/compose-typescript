@@ -1,31 +1,40 @@
 import { Modifier, Element, type Content, type WithModifier } from "../../framework.ts";
-import { Colors, Shapes } from "../theme/theme.ts";
+import { forcedShape, textCss } from "../../building-blocks/index.ts";
+import { lookFor, lookModifier, type Look } from "../look/customize.ts";
+import { Colors, Shapes, Typography } from "../theme/theme.ts";
 
-export interface BadgeProps extends WithModifier {
+export interface BadgeLook extends Look<"container" | "content"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { badge: BadgeLook }
+}
+export interface BadgeProps extends WithModifier, BadgeLook {
   /** Shows nothing at 0. Leave it out for a dot. */
   count?: number;
   /** Above this it shows "99+". */
   max?: number;
+  /** The same as `colors.container`. */
   color?: string;
+  /** The same as `colors.content`. */
   contentColor?: string;
   /** What it means, e.g. "3 unread messages". Without it a dot is only decoration. */
   label?: string;
 }
 
-/** A small number, or a dot when it has none. */
-export const Badge = (p: BadgeProps = {}): void => {
-  const { count, max = 99, label } = p;
+/** A small number, or a dot when it has none. It only informs, so it lies flat. */
+export const Badge = (props: BadgeProps = {}): void => {
+  const p = { ...props, ...lookFor("badge", props) };
+  const { count, max = 99, label, colors = {} } = p;
   if (count !== undefined && count <= 0) return;
   const isDot = count === undefined;
   const size = isDot
-    ? Modifier.size(8)
-    : Modifier.widthIn({ min: "1.125rem" }).height("1.125rem").padding({ horizontal: "0.3125rem" })
-      .css({ "font-size": "0.6875rem", "font-weight": "700", "line-height": "1.125rem", "text-align": "center", "white-space": "nowrap" });
+    ? Modifier.size(10).borderRadius(`calc(${Shapes.extraSmall} / 2)`).then(forcedShape("fill"))
+    : Modifier.css(textCss({ style: Typography.labelSmall })).widthIn({ min: "1.25rem" }).height("1.25rem").padding({ horizontal: "0.3125rem" }).borderRadius(Shapes.extraSmall)
+      .css({ "line-height": "1.25rem", "text-align": "center", "white-space": "nowrap", "font-variant-numeric": "tabular-nums", outline: "1px solid transparent", "outline-offset": "-1px" });
   Element("span", {
-    modifier: size.css({ display: "inline-block", "flex-shrink": "0" }).borderRadius(Shapes.full)
-      .background(p.color ?? Colors.error).color(p.contentColor ?? Colors.onError)
+    modifier: size.css({ display: "inline-block", "flex-shrink": "0" })
+      .background(colors.container ?? p.color ?? Colors.error).color(colors.content ?? p.contentColor ?? Colors.onError)
       .attrs(label ? { role: "img", "aria-label": label } : { "aria-hidden": isDot ? "true" : undefined })
-      .then(p.modifier),
+      .overrideWith(lookModifier(p)).overrideWith(p.modifier),
     text: isDot ? "" : count > max ? `${max}+` : String(count),
   });
 };

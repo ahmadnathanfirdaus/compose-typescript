@@ -1,8 +1,20 @@
-import type { Content, SortOrder, LazyItemKey, Size, WithModifier } from "../../framework.ts";
+import type { Content, ModifierChain, SortOrder, LazyItemKey, Size, WithModifier } from "../../framework.ts";
+import type { Look } from "../look/customize.ts";
+import type { TableColors, TableParts } from "../table/table.ts";
 import type { PaginationLabels, PaginationProps } from "../paging/pagination.ts";
 import type { Option } from "../form/choice.ts";
 import type { DataTableState } from "./data-table-state.ts";
 import type { DataTableLabels } from "./data-table-labels.ts";
+
+/** `selected` is the color of chosen rows, and `indicator` their mark and that of a width that is being changed. */
+export type DataTableColors = TableColors | "selected" | "indicator";
+/** `frame` is the plate that scrolls, `head` the row with the names of the columns, and `filters` the panel with the fields. */
+export type DataTableParts = TableParts | "sortButton" | "footer" | "toolbar" | "filters" | "selectionBar" | "pagination";
+/** `shape`, `textStyle`, and `colors` are for the frame, and `contentPadding` for every cell. */
+export interface DataTableLook extends Look<DataTableColors, DataTableParts> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { dataTable: DataTableLook }
+}
 
 /** What a column holds, for sorting, searching, filters, and files. */
 export type CellValue = string | number | boolean | Date | null | undefined;
@@ -56,6 +68,10 @@ export interface DataColumn<T> {
   resizable?: boolean;
   /** Below the column, over all rows that match, e.g. a total. */
   footer?: (rows: readonly T[]) => string | number | void;
+  headerModifier?: ModifierChain;
+  /** For the cells of this column. A function gets the row, e.g. to mark a value that is too high. */
+  cellModifier?: ModifierChain | ((row: T) => ModifierChain | undefined);
+  footerModifier?: ModifierChain;
   /** Cells hold buttons or fields. The table then works like a spreadsheet: one Tab stop, and arrow keys between cells. */
   interactive?: boolean;
 }
@@ -87,7 +103,7 @@ export interface ServerPaging extends Omit<PaginationProps, "modifier"> {
   onSortChange?: (sort: SortOrder | null) => void;
 }
 
-export interface DataTableProps<T> extends WithModifier {
+export interface DataTableProps<T> extends WithModifier, DataTableLook {
   /** Name of the table. */
   caption: string;
   hideCaption?: boolean;
@@ -129,6 +145,8 @@ export interface DataTableProps<T> extends WithModifier {
   failed?: string | Content | null;
   onRetry?: () => void;
   verticalAlign?: "top" | "middle";
+  /** For one row. To change all of them, use `parts`. */
+  rowModifier?: (row: T, state: { isSelected: boolean }) => ModifierChain | undefined;
   /** Scrolls in a box of its own, with the header always in view. Otherwise the header stays in view while all columns fit. */
   maxHeight?: Size;
   /** Rows become cards when the table itself is narrower than this, in px. Defaults to 600; false never does that. */

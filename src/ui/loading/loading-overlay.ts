@@ -1,13 +1,21 @@
 import {
-  DisposableEffect, rememberElementRef, Alignment, Arrangement, widgetCss, Modifier, Element, Box, Row, Announcement,
+  DisposableEffect, rememberElementRef, Alignment, Arrangement, mix, widgetCss, Modifier, Element, Box, Row, Announcement,
   rememberDelayedVisible, type Content, type WithModifier, type DelayedVisibleOptions,
 } from "../../framework.ts";
 import { useMotionCss } from "../theme/motion-css.ts";
-import { Colors, Shapes, Typography } from "../theme/theme.ts";
+import { Colors, Motion, Spacing, Typography } from "../theme/theme.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
+import { lookFor, type Look } from "../look/customize.ts";
+import { floatingLook, type FloatingColors } from "../overlay/popup-surface.ts";
 import { Text } from "../text/text.ts";
 
-export interface LoadingOverlayProps extends WithModifier, DelayedVisibleOptions {
+/** For the box with the spinner. `scrim` is the veil over what is blocked. */
+export interface LoadingOverlayLook extends Look<FloatingColors | "scrim", "message"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { loadingOverlay: LoadingOverlayLook }
+}
+
+export interface LoadingOverlayProps extends WithModifier, LoadingOverlayLook, DelayedVisibleOptions {
   active: boolean;
   /** What is going on. Shown next to the spinner and read aloud. */
   label: string;
@@ -24,37 +32,38 @@ interface LoadingOverlay {
  * Blocks what is below it right away, so nothing can be pressed twice. The spinner follows a moment later and only when
  * it takes long enough to notice.
  */
-export const LoadingOverlay: LoadingOverlay = (p: LoadingOverlayProps, content?: Content): void => {
+export const LoadingOverlay: LoadingOverlay = (props: LoadingOverlayProps, content?: Content): void => {
+  const p = { ...props, ...lookFor("loadingOverlay", props) };
   const visible = rememberDelayedVisible(p.active, p).value;
   if (content) BoxOverlay(p, visible, content);
   else PageOverlay(p, visible);
 };
 
-const Spinner = (label: string): void => {
+const Spinner = (p: LoadingOverlayProps): void => {
   useMotionCss();
+  const padding = p.contentPadding ?? { left: Spacing.large, right: 20, vertical: Spacing.medium };
   Row({
-    modifier: Modifier.background(Colors.surface).color(Colors.onSurface).borderRadius(Shapes.medium).padding({ horizontal: 16, vertical: 12 })
-      .shadow("0 8px 24px rgb(0 0 0 / 0.2)").attr("data-k-motion", "enter"),
-    verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(12),
+    modifier: floatingLook({ ...p, textStyle: undefined, contentPadding: padding }).attr("data-k-motion", "enter").overrideWith(p.parts?.message),
+    verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(Spacing.medium),
   }, () => {
-    CircularProgressIndicator({ label });
+    CircularProgressIndicator({ label: p.label });
     // The spinner already has this name.
-    Text(label, { style: Typography.label, modifier: Modifier.attr("aria-hidden", "true") });
+    Text(p.label, { style: { ...Typography.label, ...p.textStyle }, modifier: Modifier.attr("aria-hidden", "true") });
   });
 };
 
 const BoxOverlay = (p: LoadingOverlayProps, visible: boolean, content: Content): void => {
   const inside = rememberElementRef();
-  Element("div", { modifier: Modifier.fillMaxWidth().position("relative").then(p.modifier), attrs: { "aria-busy": p.active ? "true" : null } }, () => {
+  Element("div", { modifier: Modifier.fillMaxWidth().position("relative").overrideWith(p.modifier), attrs: { "aria-busy": p.active ? "true" : null } }, () => {
     Announcement(visible ? p.label : "");
     KeepFocus(p.active, inside);
     Element("div", { ref: inside, attrs: { inert: p.active } }, content);
     if (!visible) return;
     Box({
       modifier: Modifier.position("absolute", { top: 0, right: 0, bottom: 0, left: 0 }).zIndex(2).borderRadius("inherit")
-        .background(`color-mix(in oklab, ${Colors.surface} 65%, transparent)`),
+        .background(p.colors?.scrim ?? mix(Colors.surface, 65, "transparent")),
       contentAlignment: Alignment.Center,
-    }, () => Spinner(p.label));
+    }, () => Spinner(p));
   });
 };
 
@@ -79,7 +88,7 @@ const PageOverlay = (p: LoadingOverlayProps, visible: boolean): void => {
   const { active } = p;
   Element("dialog", {
     ref,
-    modifier: Modifier.size("100%").css({ outline: "none", transition: "background 150ms ease", background: visible ? Colors.scrim : "transparent" }).then(p.modifier),
+    modifier: Modifier.size("100%").css({ outline: "none", transition: `background ${Motion.fast} ease-out`, background: visible ? (p.colors?.scrim ?? Colors.scrim) : "transparent" }).overrideWith(p.modifier),
     attrs: { "aria-label": p.label, "aria-busy": "true", tabindex: -1, "data-k-page-overlay": "" },
     on: {
       cancel: (e) => e.preventDefault(),
@@ -91,7 +100,7 @@ const PageOverlay = (p: LoadingOverlayProps, visible: boolean): void => {
   }, () => {
     // Inside, because nothing outside an open modal dialog is read.
     Announcement(visible ? p.label : "");
-    if (visible) Box({ modifier: Modifier.fillMaxSize(), contentAlignment: Alignment.Center }, () => Spinner(p.label));
+    if (visible) Box({ modifier: Modifier.fillMaxSize(), contentAlignment: Alignment.Center }, () => Spinner(p));
   });
   DisposableEffect(active, () => {
     if (!active) return;

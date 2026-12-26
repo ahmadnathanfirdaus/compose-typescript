@@ -11,13 +11,17 @@ import { CaptionLines, CenterButton, ErrorMessage, LoadingSpinner, SkipFeedback 
 import { ControlBar } from "./control-bar.ts";
 import { ControlsVisibility } from "./controls-visibility.ts";
 import { VideoPlayerDefaults, type VideoPlayerLabels } from "./labels.ts";
+import { lookFor, lookModifier } from "../look/customize.ts";
+import { useUiTheme } from "../theme/theme.ts";
+import type { VideoPlayerLook } from "./look.ts";
+import { BLACK, onPicture } from "../player/on-picture.ts";
 import { usePlayerCss } from "../player/player-css.ts";
 import { DEFAULT_SPEEDS } from "../player/speed-menu.ts";
 import { startPictureGestures, type PictureGestures } from "./player-gestures.ts";
 import { handleShortcut } from "./player-shortcuts.ts";
 import type { SeekPreviews } from "./seek-previews.ts";
 
-export interface VideoPlayerProps extends Omit<VideoSurfaceProps, "player" | "controls" | "contentDescription" | "ref"> {
+export interface VideoPlayerProps extends Omit<VideoSurfaceProps, "player" | "controls" | "contentDescription" | "ref">, VideoPlayerLook {
   /** Leave it out when nothing else has to control the video. */
   player?: PlayerState;
   /** What the video is about. The name of the player for screen readers. */
@@ -66,7 +70,10 @@ const SKIP_FEEDBACK_MILLIS = 650;
  *
  *   VideoPlayer({ src: "/film.mp4", poster: "/film.jpg", width: 1920, height: 1080, contentDescription: "Our film" });
  */
-export const VideoPlayer = (p: VideoPlayerProps): void => {
+export const VideoPlayer = (props: VideoPlayerProps): void => {
+  const p: VideoPlayerProps = { ...props, ...lookFor("videoPlayer", props) };
+  const { colors = {}, parts = {} } = p;
+  useUiTheme();
   const own = rememberPlayerState();
   const player = p.player ?? own;
   const labels = { ...VideoPlayerDefaults.labels, ...p.labels };
@@ -108,8 +115,9 @@ export const VideoPlayer = (p: VideoPlayerProps): void => {
 
   Element("div", {
     ref: root,
-    modifier: Modifier.fillMaxWidth().aspectRatio(ratio).position("relative").css({ overflow: "hidden", background: "#000", color: "#fff" })
-      .attr("data-k-media-player", "").then(hasOwn ? interactive : undefined).then(p.modifier),
+    modifier: Modifier.fillMaxWidth().aspectRatio(ratio).position("relative").css({ overflow: "hidden", background: colors.container ?? BLACK }).then(onPicture)
+      .css(colors.content ? { color: colors.content } : {}).attr("data-k-media-player", "").then(hasOwn ? interactive : undefined)
+      .overrideWith(lookModifier({ shape: p.shape, textStyle: p.textStyle })).overrideWith(p.modifier),
   }, () => {
     VideoSurface({
       player, ref: video, src: p.src, sources: p.sources, poster: p.poster, captions: p.captions, loop: p.loop, preload: p.preload,
@@ -117,22 +125,22 @@ export const VideoPlayer = (p: VideoPlayerProps): void => {
       controls: controls === "native" || (controls === "own" && !hasOwn), contentDescription: hasOwn ? undefined : p.contentDescription,
     });
     if (!hasOwn) return;
-    CaptionLines({ player, isRaised: isShown });
+    CaptionLines({ player, isRaised: isShown, line: parts.caption });
     Element("div", {
       modifier: Modifier.position("absolute").css({ inset: "0", "touch-action": "manipulation" }).attach<PictureGestures>({
         name: "picture-gestures", value: { player, visibility, isShown, toggleFullscreen, onSkip }, setup: startPictureGestures,
       }),
     });
     if (skipped.value) SkipFeedback(skipped.value.deltaMs);
-    if (error) return ErrorMessage({ message: labels.error[error.kind], retry: labels.retry, onRetry: () => void player.play() });
+    if (error) return ErrorMessage({ message: labels.error[error.kind], retry: labels.retry, onRetry: () => void player.play(), modifier: parts.error });
     if (player.hasEnded && p.endContent) Element("div", { modifier: Modifier.position("absolute").css({ inset: "0" }) }, p.endContent);
     else if (player.isLoading) LoadingSpinner(labels.loading);
     else if (!isPlaying) {
       // The button goes away with the click. Without this the focus would be lost, and the shortcuts with it.
-      CenterButton({ labels, hasEnded: player.hasEnded, onClick: () => { void player.play(); root.current?.focus({ preventScroll: true }); } });
+      CenterButton({ labels, modifier: parts.playButton, hasEnded: player.hasEnded, onClick: () => { void player.play(); root.current?.focus({ preventScroll: true }); } });
     }
     ControlBar({
-      player, labels, isShown, durationMs: p.durationMs, speeds: p.speeds ?? DEFAULT_SPEEDS, previews: p.previews,
+      player, labels, isShown, durationMs: p.durationMs, speeds: p.speeds ?? DEFAULT_SPEEDS, previews: p.previews, look: { colors, parts },
       fullscreen: screen.isSupported ? { isActive: screen.isFullscreen, toggle: toggleFullscreen } : null,
     });
   });

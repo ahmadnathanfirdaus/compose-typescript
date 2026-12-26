@@ -1,6 +1,6 @@
 export {
   Button, ButtonDefaults, IconButton,
-  type ButtonProps, type ButtonSize, type ButtonVariant, type IconButtonProps, type IconButtonVariant,
+  type ButtonColors, type ButtonLook, type ButtonProps, type ButtonSize, type ButtonVariant, type IconButtonProps, type IconButtonVariant,
 } from "./button.ts";
 export * from "./link-button.ts";
 export * from "./toggle-button.ts";

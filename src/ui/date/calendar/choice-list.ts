@@ -1,4 +1,4 @@
-import { key, DisposableEffect, remember, rememberElementRef, rememberUpdatedState, mutableStateOf, Modifier, Element } from "../../../framework.ts";
+import { key, DisposableEffect, remember, rememberElementRef, rememberUpdatedState, mutableStateOf, Modifier, Element, type ModifierChain } from "../../../framework.ts";
 import { moveInRows } from "./calendar-math.ts";
 
 export interface Choice {
@@ -16,6 +16,8 @@ export interface ChoiceListProps {
   columns: number;
   autofocus?: boolean;
   onPick: (value: number) => void;
+  /** For every choice. */
+  modifier?: ModifierChain;
 }
 
 /** Years or months in rows. One Tab stop; the arrow keys go through it in both directions. */
@@ -55,6 +57,7 @@ export const ChoiceList = (p: ChoiceListProps): void => {
   }, () => {
     for (const { value, text, enabled } of choices) {
       key(value, () => Element("button", {
+        modifier: p.modifier,
         attrs: {
           type: "button", role: "option", "data-value": value, tabindex: value === stop ? 0 : -1, "aria-selected": String(value === p.selected),
           "aria-current": value === p.current ? "date" : null, "aria-disabled": enabled ? null : "true", autofocus: p.autofocus && value === stop,

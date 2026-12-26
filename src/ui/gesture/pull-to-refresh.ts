@@ -4,7 +4,8 @@ import {
 } from "../../framework.ts";
 import { Colors, Shapes } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
-import { shadowOf } from "../content/elevation.ts";
+import { lookFor, type Look } from "../look/customize.ts";
+import { floatingLook, type FloatingColors } from "../overlay/popup-surface.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
 import { Text } from "../text/text.ts";
 import { PULL_THRESHOLD, pullIntent, pullOffset } from "./pull-distance.ts";
@@ -19,7 +20,13 @@ export interface PullToRefreshLabels {
   refreshed?: string;
 }
 
-export interface PullToRefreshBoxProps extends WithModifier {
+/** For the round indicator. `button` is the one for the keyboard. */
+export interface PullToRefreshLook extends Look<FloatingColors, "indicator" | "button"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { pullToRefreshBox: PullToRefreshLook }
+}
+
+export interface PullToRefreshBoxProps extends WithModifier, PullToRefreshLook {
   isRefreshing: boolean;
   /** Start loading here, and set `isRefreshing` for as long as it takes. */
   onRefresh: () => void;
@@ -158,7 +165,8 @@ const usePullCss = widgetCss("pull-to-refresh", [
  *
  *   PullToRefreshBox({ isRefreshing: vm.isRefreshing.value, onRefresh: () => vm.refresh(), labels }, () => Feed(vm));
  */
-export const PullToRefreshBox = (p: PullToRefreshBoxProps, content: Content): void => {
+export const PullToRefreshBox = (props: PullToRefreshBoxProps, content: Content): void => {
+  const p = { ...props, ...lookFor("pullToRefreshBox", props) };
   usePullCss();
   const own = rememberPullToRefreshState();
   const { state = own, isRefreshing, onRefresh, labels, enabled = true, threshold = PULL_THRESHOLD, button = "focus" } = p;
@@ -174,15 +182,15 @@ export const PullToRefreshBox = (p: PullToRefreshBoxProps, content: Content): vo
     if (!state.isPulling) state.settle(isRefreshing);
   });
 
-  Element("div", { ref: box, modifier: Modifier.fillMaxWidth().position("relative").css({ "min-height": "0" }).then(p.modifier), attrs: { "aria-busy": isRefreshing ? "true" : null } }, () => {
+  Element("div", { ref: box, modifier: Modifier.fillMaxWidth().position("relative").css({ "min-height": "0" }).overrideWith(p.modifier), attrs: { "aria-busy": isRefreshing ? "true" : null } }, () => {
     if (enabled && button !== "none") {
       Element("div", { attrs: { "data-k-pull-button": button } }, () => {
         // Stays there while loading, so the focus is not lost.
-        Button({ variant: "tonal", size: "small", onClick: () => { if (!isRefreshing) onRefresh(); }, modifier: Modifier.attr("aria-disabled", String(isRefreshing)) }, () => Text(labels.refresh));
+        Button({ variant: "tonal", size: "small", onClick: () => { if (!isRefreshing) onRefresh(); }, modifier: Modifier.attr("aria-disabled", String(isRefreshing)).overrideWith(p.parts?.button) }, () => Text(labels.refresh));
       });
     }
     if (p.indicator) p.indicator(state, isRefreshing);
-    else PullIndicator(state, isRefreshing, labels.refreshing);
+    else PullIndicator(state, isRefreshing, labels.refreshing, p);
     content();
   });
 };
@@ -190,12 +198,13 @@ export const PullToRefreshBox = (p: PullToRefreshBoxProps, content: Content): vo
 const SIZE = 40;
 const RING = 2 * Math.PI * 8;
 
-/** A round sheet that comes down from the top with an arrow, and turns into a spinner. */
-const PullIndicator = (state: PullToRefreshState, isRefreshing: boolean, label: string): void => {
+/** A round plate that comes down from the top with an arrow, and turns into a spinner. */
+const PullIndicator = (state: PullToRefreshState, isRefreshing: boolean, label: string, look: PullToRefreshLook): void => {
   const place = remember(state, isRefreshing, () => () => ({
     translationY: state.offset - SIZE - 8, alpha: Math.min(1, state.distanceFraction * 2),
     ...(state.offset > 0 && !isRefreshing && { rotationZ: state.distanceFraction * 180 }),
   }));
+  const color = look.colors?.content ?? (look.colors?.container ? undefined : Colors.primaryText);
   const ring = remember(state, () => () => ({ "stroke-dashoffset": String(RING * (1 - 0.8 * Math.min(1, state.distanceFraction))) }));
   Element("div", {
     // Cuts off the indicator while it is still above the content.
@@ -204,10 +213,10 @@ const PullIndicator = (state: PullToRefreshState, isRefreshing: boolean, label: 
     attrs: { "aria-hidden": isRefreshing ? null : "true" },
   }, () => {
     Box({
-      modifier: Modifier.size(SIZE).background(Colors.surface).color(Colors.primary).borderRadius(Shapes.full).shadow(shadowOf(3) ?? "none").graphicsLayer(place),
+      modifier: floatingLook({ ...look, colors: { ...look.colors, content: color } }, 0, Shapes.full).size(SIZE).overrideWith(look.parts?.indicator).graphicsLayer(place),
       contentAlignment: Alignment.Center,
     }, () => {
-      if (isRefreshing) return CircularProgressIndicator({ label, size: 22 });
+      if (isRefreshing) return CircularProgressIndicator({ label, size: 22, colors: { indicator: "currentColor" } });
       Element("svg", { attrs: { viewBox: "0 0 24 24", width: 24, height: 24, fill: "none", stroke: "currentColor", "stroke-width": 2.5, "stroke-linecap": "round" } }, () => {
         Element("circle", { modifier: Modifier.then(animatedStyle(ring)), attrs: { cx: 12, cy: 12, r: 8, "stroke-dasharray": RING } });
       });

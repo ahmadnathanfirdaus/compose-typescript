@@ -1,14 +1,22 @@
 import {
-  fadeIn, fadeOut, slideInVertically, slideOutVertically, SheetState, remember, rememberUpdatedState, mutableStateOf, screenFrom, Modifier,
+  Alignment, BasicDialog, Element, slideInVertically, slideOutVertically, SheetState, remember, rememberDraggableSheet, mutableStateOf, screenFrom, Modifier,
   type Content,
 } from "../../framework.ts";
-import { DismissWhenHidden, measureSheet, ModalSurface } from "../../building-blocks/index.ts";
+import type { ModalProps } from "../../building-blocks/index.ts";
+import { lookFor, type Look } from "../look/customize.ts";
 import { Shapes } from "../theme/theme.ts";
-import type { DialogProps } from "./dialog.ts";
+import { DIALOG_WIDTH, modalOf, rising } from "./dialog.ts";
 import { shaded } from "./scrim.ts";
-import { SheetBody, SheetHandle, sheetLook } from "./sheet-parts.ts";
+import { SheetHandle, sheetLook, sheetPadding, type SheetColors } from "./sheet-parts.ts";
 
-export interface ModalBottomSheetProps extends DialogProps {
+export interface ModalBottomSheetLook extends Look<SheetColors, "scrim" | "handle" | "content"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { modalBottomSheet: ModalBottomSheetLook }
+}
+
+export interface ModalBottomSheetProps extends ModalProps, ModalBottomSheetLook {
+  /** Name for screen readers. */
+  label: string;
   /** Name of the drag handle, e.g. "Resize". Needed for people who use the keyboard or a screen reader. */
   dragHandleLabel?: string;
   /** Opens at its full height right away. Otherwise a tall sheet first opens to half the screen. */
@@ -19,56 +27,47 @@ export interface ModalBottomSheetProps extends DialogProps {
   state?: SheetState;
 }
 
-const sheetFrame = Modifier.css({ "align-items": "end", "justify-items": "center" });
-const sheetPanel = Modifier.css({ display: "flex", "flex-direction": "column", width: "100%", "max-width": "640px", "max-height": "calc(100dvh - 48px - var(--k-keyboard,0px))" });
-const slightlyBelow = () => 8;
+const PLACE = Modifier.css({ width: "100%", "max-width": "640px", "max-height": "calc(100dvh - 48px - var(--k-keyboard,0px))" });
+const IN_THE_MIDDLE = { width: DIALOG_WIDTH, "max-height": "calc(100dvh - 32px - var(--k-keyboard,0px))" };
 const fromBelow = (height: number) => height;
 
 /** Slides up from the bottom. Drag it by the handle or its content: up to open it fully, down to close it. */
-export const ModalBottomSheet = (p: ModalBottomSheetProps, content: Content): void => {
+export const ModalBottomSheet = (props: ModalBottomSheetProps, content: Content): void => {
+  const p = { ...props, ...lookFor("modalBottomSheet", props) };
   const ownState = remember(() => new SheetState());
-  const { state = ownState, skipPartiallyExpanded, onWideScreens } = p;
+  const { state = ownState, onDismissRequest, dragHandleLabel, parts = {} } = p;
+  const isDialog = p.onWideScreens === "dialog";
   const wide = remember(() => mutableStateOf(false));
-  const latest = rememberUpdatedState(p);
-  const isDialog = onWideScreens === "dialog";
-  const panel = remember(state, isDialog, () => {
-    const m = sheetPanel.graphicsLayer(() => ({ translationY: wide.value ? 0 : state.offset }));
-    return isDialog ? m.md((x) => x.css({ width: "min(560px, calc(100vw - 32px))", "max-height": "calc(100dvh - 32px - var(--k-keyboard,0px))" })) : m;
+  const sheet = rememberDraggableSheet({
+    open: p.open, onDismissRequest, state, skipPartiallyExpanded: p.skipPartiallyExpanded, keyboard: Boolean(dragHandleLabel), enabled: () => !wide.value,
   });
-  const scrim = remember(state, () => shaded("medium").scrim.graphicsLayer(() => ({ alpha: wide.value ? 1 : state.visibility })));
 
-  const onShown = (element: HTMLElement) => {
+  const onShown = (panel: HTMLElement) => {
     const query = matchMedia(screenFrom("md"));
     const update = () => { wide.value = isDialog && query.matches; };
     update();
     window.addEventListener("resize", update);
-    const stop = measureSheet(element, state, () => Boolean(skipPartiallyExpanded) || wide.value);
+    const stop = sheet.onShown(panel);
     return () => {
       window.removeEventListener("resize", update);
       stop();
     };
   };
 
-  ModalSurface({ ...p, modifier: undefined }, {
-    aria: { "aria-label": p.label },
-    frame: isDialog ? sheetFrame.md((m) => m.css({ "align-items": "center" })) : sheetFrame,
-    panel,
-    surface: isDialog ? sheetLook.md((m) => m.css({ "border-radius": Shapes.large })) : sheetLook,
-    ...shaded("medium"), scrim,
-    enter: () => (wide.value ? fadeIn().plus(slideInVertically(slightlyBelow)) : slideInVertically(fromBelow)),
-    exit: () => (wide.value ? fadeOut().plus(slideOutVertically(slightlyBelow)) : slideOutVertically(fromBelow)),
+  const look = sheetLook(p).then(PLACE);
+  const { scrimModifier, ...motion } = shaded("medium", parts.scrim);
+  BasicDialog({
+    ...modalOf(p), label: p.label, contentAlignment: Alignment.BottomCenter, ...motion, scrimModifier: scrimModifier.then(sheet.scrim),
+    panelModifier: (isDialog ? look.md((m) => m.align(Alignment.Center).css(IN_THE_MIDDLE).borderRadius(p.shape ?? Shapes.large)) : look).overrideWith(p.modifier).then(sheet.panel),
+    enter: () => (wide.value ? rising.enter : slideInVertically(fromBelow)),
+    exit: () => (wide.value ? rising.exit : slideOutVertically(fromBelow)),
     onShown,
   }, () => {
     SheetHandle({
-      state, label: p.dragHandleLabel, modifier: isDialog ? Modifier.md((m) => m.css({ display: "none" })) : undefined,
-      onClick: () => {
-        if (state.currentValue === "partial") void state.expand();
-        else if (state.drag.anchors.partial !== undefined) void state.partialExpand();
-        else p.onDismissRequest();
-      },
+      drag: sheet.handle, label: dragHandleLabel, isExpanded: state.currentValue === "expanded", onClick: sheet.toggle, color: p.colors?.handle, look: parts.handle,
+      modifier: isDialog ? Modifier.md((m) => m.css({ display: "none" })) : undefined,
     });
-    SheetBody({ state, draggable: () => !wide.value, look: sheetPadding, modifier: p.modifier }, content);
+    const padding = isDialog && p.contentPadding === undefined ? sheetPadding(p).md((m) => m.padding({ top: 24 })) : sheetPadding(p);
+    Element("div", { modifier: sheet.content.then(padding).overrideWith(parts.content) }, content);
   });
-  if (p.open) DismissWhenHidden(state, () => latest.value.open, () => latest.value.onDismissRequest());
 };
-const sheetPadding = Modifier.padding({ horizontal: 24, bottom: 24 }).css({ "padding-bottom": "max(24px, env(safe-area-inset-bottom))" });

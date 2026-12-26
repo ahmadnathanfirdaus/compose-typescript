@@ -1,1 +1,1 @@
-export { PagerIndicator, type PagerIndicatorProps } from "./pager-indicator.ts";
+export { PagerIndicator, type PagerIndicatorLook, type PagerIndicatorProps } from "./pager-indicator.ts";

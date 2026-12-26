@@ -1,6 +1,8 @@
-import { widgetCss, Modifier, Element, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
-import { Colors, Motion, Shapes } from "../theme/theme.ts";
-import { fieldBorder } from "./field.ts";
+import { BasicButton, BasicToggleButton, touchTarget, Modifier, Element, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
+import { lookFor, lookModifier, type Look } from "../look/customize.ts";
+import { quiet } from "../look/relief.ts";
+import { Colors, Shapes, Sizes } from "../theme/theme.ts";
+import { keyLook, useFieldCss, wellLook, type FieldLook, type FieldVariant, type KeyFieldLook } from "./field-look.ts";
 
 /** What can be placed around the text of a field. */
 export interface FieldDecoration {
@@ -10,55 +12,75 @@ export interface FieldDecoration {
   /** Text before the value that is not part of it, e.g. "Rp". */
   prefix?: string;
   suffix?: string;
-  /** "filled" has a background and only a line below. */
-  variant?: "outlined" | "filled";
+  /** "outlined" has a line all around. "filled" is a quieter one for toolbars, with a line only at the bottom. */
+  variant?: FieldVariant;
 }
 
 export const isDecorated = (p: FieldDecoration): boolean => Boolean(p.leadingIcon || p.trailingIcon || p.prefix || p.suffix);
 
-/** For an element with the attribute data-k-field: it shows the focus in place of the text inside it, because it looks like the field. */
-export const useFieldCss = widgetCss("field", [
-  "@supports selector(:has(*)){[data-k-field] :is(input,textarea):focus-visible{outline:none}" +
-  "[data-k-field]:has(:is(input,textarea):focus-visible){outline:2px solid var(--ui-colors-primary);outline-offset:2px}}",
-]);
+const slot = Modifier.css({ display: "flex", "align-items": "center", "flex-shrink": "0" });
+const affix = Modifier.css({ "flex-shrink": "0", "white-space": "nowrap" });
 
-const slot = Modifier.css({ display: "flex", "align-items": "center", "justify-content": "center", "min-width": "44px", "flex-shrink": "0" }).color(Colors.muted);
-const affix = Modifier.css({ "flex-shrink": "0", "white-space": "nowrap" }).color(Colors.muted);
-const filled = (invalid: boolean) => Modifier.background(Colors.surfaceVariant).border(1, "transparent")
-  .borderRadius(`${Shapes.small} ${Shapes.small} 0 0`).shadow(`inset 0 -1px 0 ${invalid ? Colors.error : Colors.muted}`);
+const bare = Modifier.padding({ vertical: 4, horizontal: 0 }).css({
+  // Not "background", which would take the rule for text that was filled in by the browser away.
+  flex: "1 1 0", "min-width": "0", "align-self": "stretch", border: "0", margin: "0", "background-color": "transparent", "border-radius": "inherit", appearance: "none",
+});
+/** The text itself fills the height of the box. */
+export const bareInput = (_: FieldDecoration = {}): ModifierChain => bare;
 
-/** The text itself fills the box, so a click anywhere in it reaches the field. */
-export const bareInput = (p: FieldDecoration): ModifierChain => Modifier.padding({ vertical: 10 })
-  .css({
-    flex: "1 1 0", "min-width": "0", "align-self": "stretch", border: "0", margin: "0", background: "none", "border-radius": "inherit",
-    "padding-inline-start": p.leadingIcon ? "0" : p.prefix ? "6px" : "12px", "padding-inline-end": p.trailingIcon ? "0" : p.suffix ? "6px" : "12px",
-  });
+/** Padding above and below the text of a TextArea, so its first line is where that of a TextField would be. */
+export const LINE_PADDING = `max(8px, ${Sizes.control} - 2px - 1lh)`;
+/** The text of a TextArea reaches the edge of the box, where the browser puts the scroll bar and the handle. */
+export const bareArea = (p: FieldDecoration & FieldLook): ModifierChain => {
+  const text = bare.padding({ vertical: p.contentPadding === undefined ? `calc(${LINE_PADDING} / 2)` : 0 });
+  return isDecorated(p) ? text : text.padding({ horizontal: "var(--field-x)" }).margin({ horizontal: "calc(-1 * var(--field-x))" });
+};
 
 export interface FieldBoxProps extends FieldDecoration, WithModifier {
   invalid: boolean;
+  enabled?: boolean;
+  readOnly?: boolean;
   /** Before the text and on the same lines, e.g. chosen items. The text then wraps along with them. */
   chips?: Content;
+  /** Several lines of text: icons, prefix, and suffix stay next to the first one. */
+  isTall?: boolean;
+  /** Pressing it opens something, so it is a key instead of a well. */
+  opens?: { isOpen: boolean };
+  look?: FieldLook | KeyFieldLook;
 }
-/** Border and decorations around the text of a field. */
+/** The box around the text of a field, with everything next to it. */
 export const FieldBox = (p: FieldBoxProps, input: Content): void => {
   useFieldCss();
+  const { invalid: isInvalid, enabled: isEnabled, look = {} } = p;
+  const { colors = {}, parts = {} } = look;
+  const base = p.opens ? keyLook({ isInvalid, isEnabled, isOpen: p.opens.isOpen }, look) : wellLook(p.variant, { isInvalid, isEnabled, isReadOnly: p.readOnly }, look);
+  // Another box needs another quiet color, and nobody can tell which: then they are like the text.
+  const beside = colors.container || colors.content ? "inherit" : Colors.muted;
+  const firstLine = Modifier.css(p.isTall ? { "align-self": "flex-start", "min-height": `max(${Sizes.control} - 2px, 1lh + 8px)`, display: "flex", "align-items": "center" } : {});
+  const Icon = (icon?: Content) => { if (icon) Element("span", { modifier: slot.color(colors.icon ?? beside).then(firstLine).overrideWith(parts.icon) }, icon); };
+  const Affix = (text: string | undefined, part?: ModifierChain) => { if (text) Element("span", { modifier: affix.color(beside).then(firstLine).overrideWith(part), text }); };
   Element("div", {
-    modifier: fieldBorder(p.invalid).css({ display: "flex", "align-items": "center", ...(p.chips && { "flex-wrap": "wrap" }) })
-      .then(p.variant === "filled" ? filled(p.invalid) : undefined).then(p.modifier),
-    attrs: { "data-k-field": "" },
+    modifier: base.css({ display: "flex", "align-items": "center", gap: "8px", cursor: isEnabled === false ? "not-allowed" : p.opens ? "pointer" : "text" })
+      .then(p.chips ? Modifier.css({ "flex-wrap": "wrap", gap: "6px" }).padding(look.contentPadding ?? { horizontal: 6, vertical: 4 }) : undefined)
+      .overrideWith(parts.field).then(p.modifier),
+    attrs: { "data-k-field": p.opens ? "key" : "" },
     // Pressing an icon must not take the focus away for a moment. The label then still passes the click on to the field.
     on: { mousedown: (e) => { if (!(e.target as HTMLElement).closest("input,textarea,button,a")) e.preventDefault(); } },
   }, () => {
-    if (p.leadingIcon) Element("span", { modifier: slot }, p.leadingIcon);
+    Icon(p.leadingIcon);
     p.chips?.();
-    if (p.prefix) Element("span", { modifier: affix.css({ "padding-inline-start": p.leadingIcon ? "0" : "12px" }), text: p.prefix });
+    Affix(p.prefix, parts.prefix);
     input();
-    if (p.suffix) Element("span", { modifier: affix.css({ "padding-inline-end": p.trailingIcon ? "0" : "12px" }), text: p.suffix });
-    if (p.trailingIcon) Element("span", { modifier: slot }, p.trailingIcon);
+    Affix(p.suffix, parts.suffix);
+    Icon(p.trailingIcon);
   });
 };
 
-export interface FieldIconButtonProps extends WithModifier {
+export interface FieldIconButtonLook extends Look<"container" | "content"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { fieldIconButton: FieldIconButtonLook }
+}
+export interface FieldIconButtonProps extends WithModifier, FieldIconButtonLook {
   /** Required, because icons have no text. */
   contentDescription: string;
   onClick: () => void;
@@ -66,16 +88,18 @@ export interface FieldIconButtonProps extends WithModifier {
   /** For a button that stays on, such as "show password". */
   pressed?: boolean;
 }
-const buttonLook = Modifier
-  .css({ display: "grid", "place-items": "center", border: "0", background: "none", cursor: "pointer", color: "inherit" })
-  .size(44).padding(0).borderRadius(Shapes.small).transition(`background ${Motion.fast}`)
-  .hover((m) => m.background(Colors.surfaceVariant)).focus((m) => m.css({ "outline-offset": "-4px" }));
+const buttonLook = Modifier.css({ display: "grid", "place-items": "center", "flex-shrink": "0" }).size(Sizes.small).padding(0).borderRadius(Shapes.extraSmall)
+  // Its icon ends where the text of a field without a button would.
+  .margin({ horizontal: "calc(-1 * min(8px, var(--field-x, 8px)))" })
+  .then(quiet()).checked((m) => m.color(Colors.primaryText));
 
 /** A button inside a field. Pressing it with the mouse or a finger leaves the focus, and the keyboard of a phone, where it was. */
-export const FieldIconButton = (p: FieldIconButtonProps, icon: Content): void => {
-  Element("button", {
-    modifier: buttonLook.then(p.modifier),
-    attrs: { type: "button", "aria-label": p.contentDescription, "aria-pressed": p.pressed === undefined ? null : String(p.pressed), disabled: p.enabled === false },
-    on: { mousedown: (e) => e.preventDefault(), click: () => p.onClick() },
-  }, icon);
+export const FieldIconButton = (props: FieldIconButtonProps, icon: Content): void => {
+  const p = { ...props, ...lookFor("fieldIconButton", props) };
+  const { onClick, enabled, contentDescription, pressed, colors = {} } = p;
+  const look = buttonLook.background(colors.container ?? "transparent").color("inherit").then(touchTarget())
+    .overrideWith(lookModifier(p)).overrideWith(Modifier.css({ ...(colors.container && { background: colors.container }), ...(colors.content && { color: colors.content }) }));
+  const shared = { enabled, contentDescription, modifier: look.on("mousedown", (e: MouseEvent) => e.preventDefault()).overrideWith(p.modifier) };
+  if (pressed === undefined) BasicButton({ ...shared, onClick }, icon);
+  else BasicToggleButton({ ...shared, checked: pressed, onCheckedChange: onClick }, icon);
 };

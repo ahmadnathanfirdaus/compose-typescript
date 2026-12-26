@@ -61,7 +61,7 @@ describe("overlays and tables without a look", () => {
   it("the resets are in the lowest layer, so one side of a padding wins over them", () => {
     const css = cssOf(() => BasicMenu({ expanded: true, onDismissRequest: nothing, label: "Actions", modifier: Modifier.padding({ top: 4 }) }, nothing));
     expect(css).toMatch(/@layer k\.reset\{\[data-k-plain\]\{border:0;padding:0;/);
-    expect(css).toMatch(/@layer k\.base\{\.\w+\{padding-top:4px\}\}/);
+    expect(css).toMatch(/@layer k\.base\{[.\w]+\{padding-top:4px\}\}/);
   });
 
   it.each(["overlay", "table"])("basic/%s needs nothing from Compose UI except elements and layout", (name) => {

@@ -1,11 +1,18 @@
-import { Modifier, Element, rememberIsCurrentPath, type Content, type ModifierChain } from "../../framework.ts";
-import { Colors, Shapes } from "../theme/theme.ts";
+import { Modifier, rememberIsCurrentPath, type Content, type ModifierChain } from "../../framework.ts";
 import { BadgedBox } from "../content/badge.ts";
 import { Pressable, type PressableProps } from "../content/pressable.ts";
-import { stateLayer } from "../content/state-layer.ts";
+import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Text } from "../text/text.ts";
+import { Colors, Sizes, Spacing, Typography } from "../theme/theme.ts";
+import { PlaceIcon, placeLook, type PlaceColors } from "./chosen-key.ts";
 
-export interface NavigationItemProps extends PressableProps {
+/** `icon` is the color of the icon while the item is selected. */
+export interface NavigationItemLook extends Look<PlaceColors | "icon", "icon" | "label"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { navigationBarItem: NavigationItemLook; navigationRailItem: NavigationItemLook; navigationDrawerItem: NavigationItemLook }
+}
+
+export interface NavigationItemProps extends PressableProps, NavigationItemLook {
   label: string;
   icon: Content;
   /** Shown while selected, typically the filled version of the icon. */
@@ -16,24 +23,31 @@ export interface NavigationItemProps extends PressableProps {
   badge?: Content;
   /** "never" keeps the label as a tooltip and for screen readers. */
   labelVisibility?: "always" | "selected" | "never";
+  /** The same as `colors.content`. */
   color?: string;
+  /** The same as `colors.selectedContent`. */
   selectedColor?: string;
-  /** The shape behind the icon, or behind the whole item in a drawer. "transparent" for none. */
+  /** The key below the item that is open, as `colors.selected`. "transparent" for none. */
   indicatorColor?: string;
 }
 
 const rememberSelected = (p: NavigationItemProps): boolean =>
   p.selected ?? (p.href !== undefined && rememberIsCurrentPath(p.href));
 
-const itemModifier = (p: NavigationItemProps, selected: boolean): ModifierChain =>
-  Modifier.color(selected ? p.selectedColor ?? Colors.onPrimaryContainer : p.color ?? Colors.muted)
-    .alpha(p.enabled === false ? 0.5 : 1).then(stateLayer(p.enabled))
-    // Bars cut off or touch the edge of the screen, so the focus ring goes inside.
-    .focus((m) => m.css({ "outline-offset": "-3px" }))
+const colorsOf = (p: NavigationItemProps) => {
+  const { icon: _, ...colors } = p.colors ?? {};
+  return { ...colors, content: p.color ?? colors.content, selectedContent: p.selectedColor ?? colors.selectedContent, selected: p.indicatorColor ?? colors.selected };
+};
+const itemModifier = (p: NavigationItemProps, selected: boolean): ModifierChain => {
+  const colors = colorsOf(p);
+  // On a bar it needs a line around it, because the two are nearly the same color.
+  return placeLook(selected, { colors: { ...colors, border: colors.border ?? (colors.selected ? undefined : Colors.outline) } })
     // "true" for a section; Link itself says "page" when it is exactly the open page.
     .attrs({ "aria-current": selected ? "true" : undefined });
+};
 
-const iconOf = (p: NavigationItemProps, selected: boolean) => (selected && p.selectedIcon) || p.icon;
+const iconOf = (p: NavigationItemProps, selected: boolean): Content => () =>
+  PlaceIcon(selected, { ...colorsOf(p), icon: p.colors?.icon }, (selected && p.selectedIcon) || p.icon, p.parts?.icon);
 
 /** Icon above its label, for bars and rails. */
 export const StackedNavigationItem = (p: NavigationItemProps, place: ModifierChain): void => {
@@ -43,34 +57,37 @@ export const StackedNavigationItem = (p: NavigationItemProps, place: ModifierCha
   Pressable({
     href: p.href, newTab: p.newTab, onClick: p.onClick, enabled: p.enabled,
     contentDescription: contentDescription ?? (showLabel ? undefined : label),
-    modifier: Modifier
-      .css({ display: "flex", "flex-direction": "column", "align-items": "center", "justify-content": "center", gap: "4px", "min-width": "0" })
-      .heightIn({ min: 48 }).then(itemModifier(p, selected))
-      .attrs({ title: labelVisibility === "never" ? label : undefined }).then(place).then(p.modifier),
+    modifier: itemModifier(p, selected)
+      .css({ display: "flex", "flex-direction": "column", "align-items": "center", "justify-content": "center", gap: "1px", "min-width": "0" })
+      // More at the top, where a badge stands above the icon.
+      .heightIn({ min: Sizes.row }).padding({ horizontal: 2, top: 7, bottom: 4 })
+      .attrs({ title: labelVisibility === "never" ? label : undefined }).then(place)
+      .overrideWith(lookModifier({ ...p, textStyle: undefined })).overrideWith(p.modifier),
   }, () => {
-    Element("span", {
-      modifier: Modifier.css({ display: "grid", "place-items": "center", "max-width": "100%" }).width(56).height(32).borderRadius(Shapes.full)
-        .background(selected ? p.indicatorColor ?? Colors.primaryContainer : "transparent").transition("background-color 150ms ease"),
-    }, () => {
-      const icon = iconOf(p, selected);
-      if (badge) BadgedBox({ badge }, icon);
-      else icon();
-    });
-    if (showLabel) Text(label, { fontSize: "0.75rem", fontWeight: selected ? 700 : 500, lineHeight: 1.3, softWrap: false, overflow: "ellipsis", modifier: Modifier.padding({ horizontal: 4 }) });
+    const icon = iconOf(p, selected);
+    if (badge) BadgedBox({ badge }, icon);
+    else icon();
+    if (showLabel) {
+      Text(label, {
+        style: { ...Typography.labelSmall, fontWeight: selected ? 700 : 500, lineHeight: 1.2, ...p.textStyle }, softWrap: false, overflow: "ellipsis",
+        modifier: Modifier.css({ "max-width": "100%" }).overrideWith(p.parts?.label),
+      });
+    }
   });
 };
 
 /** Icon next to its label, for drawers. */
-export const NavigationDrawerItem = (p: NavigationItemProps): void => {
+export const NavigationDrawerItem = (props: NavigationItemProps): void => {
+  const p = { ...props, ...lookFor("navigationDrawerItem", props) };
   const selected = rememberSelected(p);
   Pressable({
     href: p.href, newTab: p.newTab, onClick: p.onClick, enabled: p.enabled, contentDescription: p.contentDescription,
-    modifier: Modifier.css({ display: "flex", "align-items": "center", gap: "12px", "flex-shrink": "0" })
-      .fillMaxWidth().heightIn({ min: 48 }).padding({ horizontal: 16, vertical: 8 }).borderRadius(Shapes.full)
-      .background(selected ? p.indicatorColor ?? Colors.primaryContainer : "transparent").then(itemModifier(p, selected)).then(p.modifier),
+    modifier: itemModifier(p, selected).css({ display: "flex", "align-items": "center", gap: "12px", "flex-shrink": "0" })
+      .fillMaxWidth().heightIn({ min: Sizes.row }).padding({ horizontal: Spacing.medium, vertical: 6 })
+      .overrideWith(lookModifier({ ...p, textStyle: undefined })).overrideWith(p.modifier),
   }, () => {
     iconOf(p, selected)();
-    Text(p.label, { fontWeight: selected ? 700 : 500, modifier: Modifier.weight(1) });
+    Text(p.label, { style: { fontWeight: selected ? 700 : 500, ...p.textStyle }, modifier: Modifier.weight(1).overrideWith(p.parts?.label) });
     p.badge?.();
   });
 };

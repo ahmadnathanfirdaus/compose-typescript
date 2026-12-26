@@ -169,7 +169,7 @@ describe("modal dialogs", () => {
     observeRuns((fn) => runs.push(fn.name));
     tick.value++;
     flushSync();
-    expect(runs.sort()).toEqual(["App", "DisposableEffect", "DropdownMenu", "ModalBottomSheet", "ModalSurface", "Popup"]);
+    expect(runs.sort()).toEqual(["App", "BasicDialog", "DisposableEffect", "DropdownMenu", "ModalBottomSheet", "ModalSurface", "Popup"]);
   });
 
   it("AlertDialog starts on the safe choice, and waits while the action runs", () => {

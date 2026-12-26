@@ -87,7 +87,7 @@ describe("Surface and Card", () => {
   });
 
   it("keeps its shadow while hovering", () => {
-    const { css } = html(() => Card({ variant: "elevated", onClick: () => {} }, () => Text("a")));
+    const { css } = html(() => Surface({ shadowElevation: 1, onClick: () => {} }, () => Text("a")));
     expect(css).toMatch(/:hover\{box-shadow:var\(--ui-shadows-level1\)[^}]*inset 0 0 0 999px/);
   });
 
@@ -115,7 +115,7 @@ describe("badges and dividers", () => {
     expect(css).toContain("inset-inline-start:calc(100% - 10px)");
   });
   it("dividers are separators with a direction", () => {
-    expect(html(() => HorizontalDivider()).html).toMatch(/^<hr class="[^"]+">$/);
+    expect(html(() => HorizontalDivider()).html).toMatch(/^<hr class="[^"]+" data-k-shape="rest">$/);
     expect(html(() => VerticalDivider()).html).toContain('aria-orientation="vertical"');
   });
 });
@@ -133,7 +133,7 @@ describe("chips", () => {
   });
 
   it("have a touch area that is larger than they look", () => {
-    const { css, html: out } = html(() => AssistChip({ label: "a" }));
+    const { css, html: out } = html(() => AssistChip({ label: "a", onClick: () => {} }));
     expect(out).toContain("data-k-touch");
     expect(css).toContain("calc(50% - 22px)");
   });

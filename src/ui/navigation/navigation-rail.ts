@@ -1,32 +1,39 @@
 import { Modifier, px, Element, type Content, type ModifierChain, type Size } from "../../framework.ts";
-import { Colors } from "../theme/theme.ts";
-import { contentColorFor } from "../content/content-color.ts";
-import type { NavigationContainerProps } from "./navigation-bar.ts";
+import { lookFor, lookModifier } from "../look/customize.ts";
+import { barColors } from "../scaffold/bar-look.ts";
+import { Colors, Spacing } from "../theme/theme.ts";
+import type { NavigationContainerLook, NavigationContainerProps } from "./navigation-bar.ts";
 import { StackedNavigationItem, type NavigationItemProps } from "./navigation-item.ts";
 
+declare module "../look/customize.ts" {
+  interface ComponentLooks { navigationRail: NavigationContainerLook }
+}
+
 /** A column at the side that stays in view. Scaffold says where it starts, for a rail below the top bar. */
-export const sideColumn = (width: Size, color: string, contentColor?: string): ModifierChain => Modifier
+export const sideColumn = (width: Size, p: NavigationContainerProps): ModifierChain => Modifier
   .position("sticky", { top: "var(--k-side-top, 0px)" }).zIndex(30)
   .css({
     display: "flex", "flex-direction": "column", "flex-shrink": "0", "align-self": "flex-start", "overflow-y": "auto", "scrollbar-width": "thin",
-    height: "calc(100dvh - var(--k-side-top, 0px))",
+    height: "calc(100dvh - var(--k-side-top, 0px))", "border-inline-end": `1px solid ${p.colors?.border ?? Colors.outline}`,
   })
   // Turned sideways, the notch of a phone is on this side.
-  .width(`calc(${px(width)} + env(safe-area-inset-left))`).background(color).color(contentColor ?? contentColorFor(color) ?? "inherit");
+  .width(`calc(${px(width)} + env(safe-area-inset-left))`).then(barColors(p, Colors.surface)).semantics(p.label);
 
 export interface NavigationRailProps extends NavigationContainerProps {
   /** Above the items: a menu button, a logo, or a FloatingActionButton. */
   header?: Content;
 }
 /** Three to seven main pages at the side, for tablets and small windows. */
-export const NavigationRail = (p: NavigationRailProps, content: Content): void => {
+export const NavigationRail = (props: NavigationRailProps, content: Content): void => {
+  const p = { ...props, ...lookFor("navigationRail", props) };
   Element("nav", {
-    modifier: sideColumn(80, p.color ?? Colors.surface, p.contentColor).css({ "align-items": "center", gap: "8px" })
-      .padding({ vertical: 12, left: "env(safe-area-inset-left)" }).semantics(p.label).then(p.modifier),
+    modifier: sideColumn(88, p).css({ "align-items": "center", gap: "6px" })
+      .padding({ vertical: Spacing.medium, right: 6, left: "calc(6px + env(safe-area-inset-left))" }).overrideWith(lookModifier(p)).overrideWith(p.modifier),
   }, () => {
     p.header?.();
     content();
   });
 };
 
-export const NavigationRailItem = (p: NavigationItemProps): void => StackedNavigationItem(p, Modifier.fillMaxWidth().heightIn({ min: 56 }).css({ "flex-shrink": "0" }));
+export const NavigationRailItem = (props: NavigationItemProps): void =>
+  StackedNavigationItem({ ...props, ...lookFor("navigationRailItem", props) }, Modifier.fillMaxWidth().padding({ top: 9, bottom: 7 }).css({ "flex-shrink": "0" }));

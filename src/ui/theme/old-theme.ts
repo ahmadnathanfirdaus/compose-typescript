@@ -1,6 +1,7 @@
 import type { Content } from "../../framework.ts";
 import { changesFromOldOptions } from "./read-old-options.ts";
-import { ComposeUiTheme, type ColorRole } from "./theme.ts";
+import { ComposeUiTheme } from "./compose-ui-theme.ts";
+import type { ColorRole } from "./theme.ts";
 
 type BaseRole = "background" | "surface" | "surfaceVariant" | "onSurface" | "muted" | "outline" | "primary" | "onPrimary" | "secondary" | "onSecondary" | "error" | "success";
 /** @deprecated Until 0.3.0. Use the `colors` of composeUiTheme(), where each one has a value for light and one for dark. */
@@ -15,7 +16,6 @@ export interface Theme {
   shapes?: { extraSmall?: string; small?: string; medium?: string; large?: string; extraLarge?: string };
   motion?: { fast?: string; medium?: string; slow?: string; standard?: string; emphasized?: string };
 }
-
 
 export interface MaterialThemeProps extends Theme {
   /** Shows this part in light or dark mode, whatever the page has. */

@@ -1,9 +1,16 @@
 import { widgetCss, Modifier, px, Element, type Content, type ModifierChain, type Size, type WithModifier } from "../../framework.ts";
-import { Colors, Shapes } from "../theme/theme.ts";
-import { contentColorFor } from "../content/content-color.ts";
+import { lookFor, lookModifier, type Look } from "../look/customize.ts";
+import { raised } from "../look/relief.ts";
+import { Colors, Spacing } from "../theme/theme.ts";
+import { barColors } from "./bar-look.ts";
 import { scrollerOf } from "./scroll-behavior.ts";
 
-export interface ScaffoldProps extends WithModifier {
+export interface ScaffoldLook extends Look<"container" | "content", "content" | "skipLink"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { scaffold: ScaffoldLook }
+}
+
+export interface ScaffoldProps extends WithModifier, ScaffoldLook {
   /** TopAppBar(), or a sticky header of your own. */
   topBar?: Content;
   /** NavigationBar() or BottomAppBar(). */
@@ -23,11 +30,14 @@ export interface ScaffoldProps extends WithModifier {
   sidePlacement?: "fullHeight" | "belowTopBar";
   /** Text of the link that lets keyboard users jump over the menu, e.g. "Skip to content". Shown on focus. */
   skipLinkLabel?: string;
+  /** The same as `colors.container`. */
   color?: string;
+  /** The same as `colors.content`. */
   contentColor?: string;
   /** "main" by default. Use "div" for a scaffold inside a page that already has one. */
   contentAs?: "main" | "div" | "section";
   contentId?: string;
+  /** The same as `parts.content`. */
   contentModifier?: ModifierChain;
 }
 
@@ -71,8 +81,9 @@ const JUSTIFY = { start: "flex-start", center: "center", end: "flex-end" } as co
  * The frame of a page: bars that stay in view, a menu at the side, and the content in a <main>. The page itself
  * scrolls, not a box in it, so the back button, pull to refresh, and the address bar of phones work as usual.
  */
-export const Scaffold = (p: ScaffoldProps, content: Content): void => {
-  const { topBarHeight = 64, bottomBarHeight = 64, sidePlacement = "fullHeight", contentId = "main", color = Colors.background } = p;
+export const Scaffold = (props: ScaffoldProps, content: Content): void => {
+  const p = { ...props, ...lookFor("scaffold", props) };
+  const { topBarHeight = 64, bottomBarHeight = 64, sidePlacement = "fullHeight", contentId = "main" } = p;
   const { navigationRail, drawer, bottomBar, floatingActionButton: fab } = p;
   const below = sidePlacement === "belowTopBar";
   useScaffoldCss();
@@ -85,7 +96,7 @@ export const Scaffold = (p: ScaffoldProps, content: Content): void => {
   const main = () => Element(p.contentAs ?? "main", {
     modifier: Modifier.css({ flex: below ? "1 1 0" : "1 0 auto", "min-width": "0" })
       .padding({ left: "env(safe-area-inset-left)", right: "env(safe-area-inset-right)" })
-      .attrs({ id: contentId, tabindex: -1, "data-k-content": "" }).css({ outline: "none" }).then(p.contentModifier),
+      .attrs({ id: contentId, tabindex: -1, "data-k-content": "" }).css({ outline: "none" }).overrideWith(lookModifier({ contentPadding: p.contentPadding })).overrideWith(p.parts?.content).overrideWith(p.contentModifier),
   }, content);
   const bottom = () => {
     if (!bottomBar && !fab) return;
@@ -105,15 +116,15 @@ export const Scaffold = (p: ScaffoldProps, content: Content): void => {
   };
 
   Element("div", {
-    modifier: Modifier.fillMaxScreen().background(color).color(p.contentColor ?? contentColorFor(color) ?? "inherit")
+    modifier: Modifier.fillMaxScreen().then(barColors(p, Colors.background))
       .css({
         display: "flex", "flex-direction": below ? "column" : "row",
         "--k-top-bar-height": px(topBarHeight), "--k-bottom-bar-height": px(bottomBarHeight),
         "--k-side-top": below && p.topBar ? "calc(var(--k-top-bar-height) + env(safe-area-inset-top))" : "0px",
       })
-      .attr("data-k-scaffold", "").then(p.modifier),
+      .attr("data-k-scaffold", "").overrideWith(lookModifier({ textStyle: p.textStyle })).overrideWith(p.modifier),
   }, () => {
-    if (p.skipLinkLabel) SkipLink(p.skipLinkLabel, contentId);
+    if (p.skipLinkLabel) SkipLink(p.skipLinkLabel, contentId, p.parts?.skipLink);
     if (below) {
       p.topBar?.();
       Element("div", { modifier: Modifier.css({ display: "flex", flex: "1 0 auto", "align-items": "stretch" }) }, () => {
@@ -133,11 +144,10 @@ export const Scaffold = (p: ScaffoldProps, content: Content): void => {
   });
 };
 
-const SkipLink = (label: string, target: string): void => {
+const SkipLink = (label: string, target: string, look?: ModifierChain): void => {
   Element("a", {
-    modifier: Modifier.position("fixed", { top: 0 }).css({ "inset-inline-start": "12px", translate: "0 -120%" }).zIndex(70)
-      .background(Colors.surface).color(Colors.primary).padding(12).borderRadius(Shapes.small)
-      .focus((m) => m.css({ translate: "0 12px" })),
+    modifier: raised().position("fixed", { top: 0 }).css({ "inset-inline-start": "12px", translate: "0 -120%", "font-weight": "600", "text-decoration": "none" }).zIndex(70)
+      .border(1, Colors.outline).padding({ horizontal: Spacing.large, vertical: 10 }).focus((m) => m.css({ translate: "0 12px" })).overrideWith(look),
     attrs: { href: `#${target}` },
     text: label,
   });

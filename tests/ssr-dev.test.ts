@@ -60,7 +60,7 @@ describe("the dev server", { timeout: 60_000 }, () => {
   });
 
   it("serves the manifest, and a worker that stores nothing", async () => {
-    expect(await (await ask("/manifest.webmanifest")).json()).toMatchObject({ name: "Split", theme_color: "#fff" });
+    expect(await (await ask("/manifest.webmanifest")).json()).toMatchObject({ name: "Split", theme_color: "#f5f6f7" });
     const worker = await ask("/sw.js");
     expect(worker.headers.get("content-type")).toContain("javascript");
     expect(await worker.text()).toContain("notificationclick");

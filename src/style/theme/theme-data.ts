@@ -109,9 +109,13 @@ export const readTokens = (theme: string, from: AnyDefinition): AnyTokens => {
 };
 
 const known = new WeakMap<object, ThemeData>();
+const themes = new WeakMap<ThemeData, object>();
 export const rememberTheme = <T extends object>(theme: T, data: ThemeData): T => {
   known.set(theme, data);
+  themes.set(data, theme);
   return theme;
 };
+/** The other way round. Undefined for what the options of 0.1 made. */
+export const themeOf = (data?: ThemeData): object | undefined => data && themes.get(data);
 /** Undefined for anything that was not made with defineTheme(). */
 export const themeDataOf = (theme: object): ThemeData | undefined => known.get(theme);

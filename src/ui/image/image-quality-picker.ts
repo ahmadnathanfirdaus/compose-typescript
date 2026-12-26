@@ -6,11 +6,23 @@ import { formatBytes } from "../../files/index.ts";
 import {
   estimateSize, IMAGE_PRESETS, readImageQuality, writeImageQuality, type ImagePresetName, type ProcessImageOptions,
 } from "../../image/index.ts";
-import { Colors, Shapes, Typography } from "../theme/theme.ts";
+import { boxLook, useMarkCss } from "../form/choice-look.ts";
+import { lookFor, lookModifier, type Look } from "../look/customize.ts";
+import { fittingColors } from "../table/fitting-colors.ts";
+import { quiet } from "../look/relief.ts";
+import { Colors, Shapes, Sizes, Spacing, Typography } from "../theme/theme.ts";
 import { Skeleton } from "../feedback/progress.ts";
 import { Text } from "../text/text.ts";
 
-export interface ImageQualityPickerProps<K extends string = ImagePresetName> extends WithModifier {
+/** `selected` is the background of the chosen row, and `label` the smaller text. */
+export type ImageQualityPickerColors = "container" | "content" | "border" | "selected" | "label";
+/** `shape` and `contentPadding` are for the rows, and `heading` is the question. */
+export interface ImageQualityPickerLook extends Look<ImageQualityPickerColors, "heading" | "option" | "title" | "text" | "size"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { imageQualityPicker: ImageQualityPickerLook }
+}
+
+export interface ImageQualityPickerProps<K extends string = ImagePresetName> extends WithModifier, ImageQualityPickerLook {
   /** The pictures that will be sent. Sizes are added up. */
   files: readonly Blob[];
   value: K;
@@ -32,6 +44,8 @@ export interface ImageQualityPickerProps<K extends string = ImagePresetName> ext
 /** Lets people choose between the original and smaller versions, with the size of each. */
 export const ImageQualityPicker = <K extends string = ImagePresetName>(p: ImageQualityPickerProps<K>): void => {
   const { files, labels, storageKey } = p;
+  const look = lookFor("imageQualityPicker", p);
+  useMarkCss();
   const choices = p.choices ?? (IMAGE_PRESETS as unknown as Record<K, ProcessImageOptions>);
   const names = (Object.keys(choices) as K[]).filter((name) => labels[name] !== undefined);
   const locale = rememberLocale();
@@ -48,15 +62,15 @@ export const ImageQualityPicker = <K extends string = ImagePresetName>(p: ImageQ
     p.onValueChange(name);
   };
 
-  Element("fieldset", { modifier: Modifier.fillMaxWidth().then(p.modifier) }, () => {
-    Text(p.label, { as: "legend", style: Typography.label, modifier: Modifier.padding({ bottom: 8 }) });
+  Element("fieldset", { modifier: Modifier.fillMaxWidth().overrideWith(p.modifier) }, () => {
+    Text(p.label, { as: "legend", style: Typography.label, modifier: Modifier.padding({ bottom: Spacing.small }).overrideWith(look.parts?.heading) });
     Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(8) }, () => {
       for (const name of names) {
         key(name, () => {
           const bytes = sizes?.[name];
           const size = bytes == null ? null : formatBytes(bytes, locale);
           Choice({
-            group, value: name, label: labels[name]!, description: p.descriptions?.[name], isChosen: p.value === name,
+            look, group, value: name, label: labels[name]!, description: p.descriptions?.[name], isChosen: p.value === name,
             size: size && (p.sizeText?.(size) ?? size), isMeasuring: sizes === null && files.length > 0, onChoose: () => choose(name),
           });
         });
@@ -66,6 +80,7 @@ export const ImageQualityPicker = <K extends string = ImagePresetName>(p: ImageQ
 };
 
 interface ChoiceProps {
+  look: ImageQualityPickerLook;
   group: string;
   value: string;
   label: string;
@@ -76,22 +91,27 @@ interface ChoiceProps {
   onChoose: () => void;
 }
 const Choice = (p: ChoiceProps): void => {
+  const { parts = {} } = p.look;
+  const colors = fittingColors(p.look.colors);
+  const muted = colors.label ?? Colors.muted;
+  let row = Modifier.fillMaxWidth().heightIn({ min: Sizes.row }).padding({ horizontal: 12, vertical: 8 }).borderRadius(Shapes.small).color(colors.content ?? "inherit")
+    .background(colors.container ?? "transparent").border(1, colors.border ?? Colors.outline).then(quiet());
+  // The line and the dot show the choice as well, for people who do not see the color.
+  if (p.isChosen) row = row.overrideWith(Modifier.background(colors.selected ?? Colors.selected).css({ "border-color": Colors.primaryText }));
   Row({
     as: "label",
-    modifier: Modifier.fillMaxWidth().heightIn({ min: 48 }).padding({ horizontal: 12, vertical: 8 }).borderRadius(Shapes.small).css({ cursor: "pointer" })
-      .border(1, p.isChosen ? Colors.primary : Colors.outline).background(p.isChosen ? Colors.primaryContainer : "transparent")
-      .hover((m) => (p.isChosen ? m : m.background(Colors.surfaceVariant))),
+    modifier: row.overrideWith(lookModifier(p.look)).overrideWith(parts.option),
     verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(12),
   }, () => {
     Element("input", {
-      modifier: Modifier.size(18).margin(0).css({ "accent-color": Colors.primary, "flex-shrink": "0" }),
+      modifier: boxLook({ shape: "50%" }),
       checked: p.isChosen, attrs: { type: "radio", name: p.group, value: p.value }, on: { change: p.onChoose },
     });
     Column({ modifier: Modifier.weight(1) }, () => {
-      Text(p.label, { style: Typography.label });
-      if (p.description) Text(p.description, { style: Typography.bodySmall, color: Colors.muted });
+      Text(p.label, { style: Typography.label, modifier: parts.title });
+      if (p.description) Text(p.description, { style: Typography.bodySmall, color: muted, modifier: parts.text });
     });
-    if (p.size) Text(p.size, { style: Typography.bodySmall, color: Colors.muted, modifier: Modifier.css({ "font-variant-numeric": "tabular-nums" }) });
+    if (p.size) Text(p.size, { style: Typography.bodySmall, color: muted, modifier: Modifier.css({ "font-variant-numeric": "tabular-nums" }).overrideWith(parts.size) });
     else if (p.isMeasuring) Skeleton({ width: 56, height: 12 });
   });
 };

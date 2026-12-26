@@ -33,24 +33,26 @@ const press = (el: Element, name: string) => el.dispatchEvent(new KeyboardEvent(
 const atomic = (css: string) => css.split("@layer k.").filter((r) => !r.startsWith("reset")).sort();
 
 describe("Button", () => {
-  it("keeps the look it always had", () => {
+  it("is a key: its side goes away when it is pressed, and its room stays the same", () => {
     const { css } = html(() => Button({}, () => {}));
     const base = [
-      "display:inline-flex", "align-items:center", "justify-content:center", "gap:8px", "cursor:pointer", "font-weight:600", "text-decoration:none",
-      "min-height:44px", "padding-top:8px", "padding-bottom:8px", "padding-left:18px", "padding-right:18px", "border-radius:8px",
-      "border:1px solid var(--ui-colors-primary)", "background:var(--ui-colors-primary)", "color:var(--ui-colors-onPrimary)", "opacity:1",
-      "transition:filter 120ms ease, background 120ms ease, translate 120ms ease",
+      "--key-up:var(--ui-sizes-edge)", "min-height:var(--ui-sizes-control)", "border-radius:var(--ui-corners-small)", "background:var(--ui-colors-primary)",
+      "color:var(--ui-colors-onPrimary)", "box-shadow:0 var(--key-up) 0 var(--ui-colors-primaryEdge)", "font-weight:var(--ui-text-labelLarge-weight)",
+      "translate:0 calc(var(--ui-sizes-edge) / -2 + (var(--ui-sizes-edge) - var(--key-up)) * var(--ui-motion-travel))",
     ];
-    const found = atomic(css).filter((r) => r.startsWith("base")).map((r) => /\{\.\w+\{(.*)\}\}$/.exec(r)![1]);
-    expect(found.sort()).toEqual(base.sort());
-    expect(css).toContain(":hover{filter:brightness(1.1)}");
-    expect(css).toContain(":active{translate:0px 1px}");
+    const found = atomic(css).filter((r) => r.startsWith("base")).map((r) => /\{[.\w]+\{(.*)\}\}$/.exec(r)![1]);
+    expect(found).toEqual(expect.arrayContaining(base));
+    expect(css).toContain(":hover:not(:disabled,[aria-disabled=true]){--key-up:calc(var(--ui-sizes-edge) + min(var(--ui-sizes-edge), 1px))}");
+    expect(css).toContain(":active:not(:disabled,[aria-disabled=true]){--key-up:0px}");
+    // Nothing that takes room differs between the states.
+    expect(atomic(css).filter((r) => !r.startsWith("base") && /[{;](margin|padding|height|width|border):/.test(r))).toEqual([]);
   });
 
-  it("IconButton keeps its look too", () => {
+  it("IconButton is quiet and has no side", () => {
     const { css } = html(() => IconButton({ contentDescription: "x" }, () => {}));
-    for (const rule of ["width:44px", "height:44px", "padding-left:0px", "color:inherit", "background:transparent", "border:1px solid transparent"]) expect(css).toContain(`{${rule}}`);
-    expect(css).not.toContain("touch-target");
+    for (const rule of ["width:var(--ui-sizes-control)", "height:var(--ui-sizes-control)", "padding-left:0px", "color:inherit", "background:transparent", "border:1px solid transparent"]) expect(css).toContain(`{${rule}}`);
+    expect(css).not.toContain("0 var(--key-up) 0");
+    expect(html(() => IconButton({ contentDescription: "x", size: 48 }, () => {})).css).not.toContain("touch-target");
   });
 
   it("has icons on both sides of its content", () => {
@@ -200,7 +202,7 @@ describe("FloatingActionButton", () => {
   it("has a name and three sizes", () => {
     const out = html(() => FloatingActionButton({ contentDescription: "Write", onClick: () => {} }, () => Text("+")));
     expect(out.html).toMatch(/<button[^>]*aria-label="Write"/);
-    expect(out.css).toContain("width:56px");
+    expect(out.css).toContain("width:var(--ui-sizes-large)");
     expect(html(() => FloatingActionButton({ contentDescription: "x", size: "large" }, () => {})).css).toContain("width:96px");
     expect(html(() => FloatingActionButton({ contentDescription: "x", size: "small" }, () => {})).html).toContain("data-k-touch");
   });

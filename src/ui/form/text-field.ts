@@ -1,10 +1,16 @@
 import {
-  rememberId, Modifier, BasicTextArea, BasicTextField, type Content, type BasicTextFieldProps, type TextInputBehavior,
+  rememberId, BasicTextArea, BasicTextField, type Content, type BasicTextFieldProps, type TextInputBehavior,
 } from "../../framework.ts";
+import { lookFor } from "../look/customize.ts";
 import { FieldFrame, type FieldProps } from "./field.ts";
-import { bareInput, FieldBox, isDecorated, type FieldDecoration } from "./field-box.ts";
+import { bareArea, bareInput, FieldBox, isDecorated, LINE_PADDING, type FieldDecoration } from "./field-box.ts";
+import type { FieldLook } from "./field-look.ts";
 
-interface TextProps extends FieldProps, FieldDecoration, TextInputBehavior {
+declare module "../look/customize.ts" {
+  interface ComponentLooks { textField: FieldLook; textArea: FieldLook }
+}
+
+interface TextProps extends FieldProps, FieldDecoration, FieldLook, TextInputBehavior {
   placeholder?: string;
   /** Can be read and copied, but not changed. */
   readOnly?: boolean;
@@ -39,18 +45,22 @@ const rememberFieldParts = (p: TextProps) => {
   };
 };
 
-const Framed = (p: TextProps, { messageId, frame }: Pick<ReturnType<typeof rememberFieldParts>, "messageId" | "frame">, input: Content): void => {
+const Framed = (p: TextProps, { messageId, frame }: Pick<ReturnType<typeof rememberFieldParts>, "messageId" | "frame">, input: Content, isTall = false): void => {
   FieldFrame(p, messageId, () => {
-    FieldBox({ leadingIcon: p.leadingIcon, trailingIcon: p.trailingIcon, prefix: p.prefix, suffix: p.suffix, variant: p.variant, invalid: Boolean(p.error) }, input);
+    FieldBox({
+      leadingIcon: p.leadingIcon, trailingIcon: p.trailingIcon, prefix: p.prefix, suffix: p.suffix, variant: p.variant,
+      invalid: Boolean(p.error), enabled: p.enabled, readOnly: p.readOnly, isTall, look: p,
+    }, input);
   }, frame);
 };
 
 export interface TextFieldProps extends TextProps, Pick<BasicTextFieldProps, "type" | "autocomplete" | "inputMode" | "onSubmit"> {}
 
-export const TextField = (p: TextFieldProps): void => {
+export const TextField = (props: TextFieldProps): void => {
+  const p = { ...props, ...lookFor("textField", props) };
   const { text, ...parts } = rememberFieldParts(p);
   Framed(p, parts, () => {
-    BasicTextField({ ...text, type: p.type, autocomplete: p.autocomplete, inputMode: p.inputMode, onSubmit: p.onSubmit, modifier: bareInput(p) });
+    BasicTextField({ ...text, type: p.type, autocomplete: p.autocomplete, inputMode: p.inputMode, onSubmit: p.onSubmit, modifier: bareInput(p).overrideWith(p.parts?.input) });
   });
 };
 
@@ -62,10 +72,11 @@ export interface TextAreaProps extends TextProps {
   maxRows?: number;
 }
 
-export const TextArea = (p: TextAreaProps): void => {
+export const TextArea = (props: TextAreaProps): void => {
+  const p = { ...props, ...lookFor("textArea", props) };
   const { text, ...parts } = rememberFieldParts(p);
-  const modifier = p.autoGrow ? bareInput(p) : bareInput(p).then(Modifier.css({ resize: "vertical" }));
+  const modifier = (p.autoGrow ? bareArea(p) : bareArea(p).css({ resize: "vertical" })).overrideWith(p.parts?.input);
   Framed(p, parts, () => {
-    BasicTextArea({ ...text, rows: p.rows, autoGrow: p.autoGrow, maxRows: p.maxRows, verticalPadding: 20, modifier });
-  });
+    BasicTextArea({ ...text, rows: p.rows, autoGrow: p.autoGrow, maxRows: p.maxRows, verticalPadding: p.contentPadding === undefined ? LINE_PADDING : undefined, modifier });
+  }, true);
 };

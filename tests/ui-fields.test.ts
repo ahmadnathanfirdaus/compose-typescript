@@ -259,8 +259,8 @@ describe("input", () => {
   it("autoGrow leaves the height to CSS, between two sizes", () => {
     const { css, html } = renderToString(() => TextArea({ label: "x", value: "", onValueChange: () => {}, autoGrow: true, rows: 2, maxRows: 6 }));
     expect(css).toContain("field-sizing:content");
-    expect(css).toContain("min-height:calc(2 * 1lh + 20px)");
-    expect(css).toContain("max-height:calc(6 * 1lh + 20px)");
+    expect(css).toContain("min-height:calc(2 * 1lh + max(8px, var(--ui-sizes-control) - 2px - 1lh))");
+    expect(css).toContain("max-height:calc(6 * 1lh + max(8px, var(--ui-sizes-control) - 2px - 1lh))");
     expect(html).toContain('rows="2"');
   });
 });

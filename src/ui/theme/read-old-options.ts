@@ -1,3 +1,5 @@
+import { forOldBrowsers } from "./old-browsers.ts";
+
 type Pair = { light: string; dark: string };
 interface OldOptions {
   light?: Record<string, string | undefined>;
@@ -14,5 +16,6 @@ export const changesFromOldOptions = ({ light = {}, dark = {}, fontFamily, headi
     const { light: l = now(role).light, dark: d = now(role).dark } = { light: light[role], dark: dark[role] };
     return [role, { light: l, dark: d }];
   }));
-  return { colors, fonts: { ...(fontFamily && { body: fontFamily }), ...(headingFontFamily && { heading: headingFontFamily }) }, corners: { ...shapes }, motion: { ...motion } };
+  const css = colors.primary?.light ? forOldBrowsers({ primary: [colors.primary.light, colors.primary.dark], given: Object.keys(colors) }) : [];
+  return { colors, css, fonts: { ...(fontFamily && { body: fontFamily }), ...(headingFontFamily && { heading: headingFontFamily }) }, corners: { ...shapes }, motion: { ...motion } };
 };

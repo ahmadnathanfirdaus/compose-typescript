@@ -1,1 +1,1 @@
-export { PermissionGate, type PermissionGateProps } from "./permission-gate.ts";
+export { PermissionGate, type PermissionGateColors, type PermissionGateLook, type PermissionGateProps } from "./permission-gate.ts";

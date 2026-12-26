@@ -1,8 +1,15 @@
-import type { PopupPlacement, ElementRef, Content, WithModifier } from "../../framework.ts";
-import { closeWhenLeft, holdFocus, rememberPresence, PopupSurface } from "../../building-blocks/index.ts";
-import { floating, floatingMotion } from "./popup-surface.ts";
+import { BasicPopup, type PopupPlacement, type ElementRef, type Content, type WithModifier } from "../../framework.ts";
+import { lookFor, type Look } from "../look/customize.ts";
+import { Spacing } from "../theme/theme.ts";
+import { floatingLook, floatingMotion, type FloatingColors } from "./popup-surface.ts";
+import { rememberOpened } from "./remember-opened.ts";
 
-export interface PopupProps extends WithModifier, PopupPlacement {
+export interface PopupLook extends Look<FloatingColors> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { popup: PopupLook }
+}
+
+export interface PopupProps extends WithModifier, PopupPlacement, PopupLook {
   expanded: boolean;
   /** Escape or a click outside. */
   onDismissRequest: () => void;
@@ -22,16 +29,6 @@ export interface PopupProps extends WithModifier, PopupPlacement {
  * Place it inside a Box together with what it belongs to, or pass `anchor`.
  */
 export const Popup = (p: PopupProps, content: Content): void => {
-  const presence = rememberPresence(p.expanded);
-  if (!presence) return;
-  const { anchor, focus = "dialog", label, expanded } = p;
-  const takesFocus = focus === "dialog";
-  PopupSurface({
-    open: expanded, presence, onDismiss: p.onDismissRequest, side: p.side, align: p.align, gap: p.gap ?? 6, matchAnchorWidth: p.matchAnchorWidth, maxHeight: p.maxHeight, ...floatingMotion,
-    modifier: floating.padding(12).css({ outline: "none" }).then(p.modifier),
-    anchor: anchor && (() => anchor.current),
-    attrs: { role: takesFocus ? "dialog" : "group", "aria-label": label, tabindex: takesFocus ? -1 : null },
-    on: takesFocus ? closeWhenLeft(expanded, p.onDismissRequest) : undefined,
-    onShown: takesFocus ? holdFocus : undefined,
-  }, content);
+  if (!rememberOpened(p.expanded)) return;
+  BasicPopup({ ...p, gap: p.gap ?? 8, ...floatingMotion, modifier: floatingLook(lookFor("popup", p), Spacing.large).overrideWith(p.modifier) }, content);
 };

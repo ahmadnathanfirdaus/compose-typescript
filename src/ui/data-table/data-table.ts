@@ -3,10 +3,11 @@ import {
   Announcement, visuallyHidden, rememberDelayedVisible, type Attachment, type SortOrder,
 } from "../../framework.ts";
 import { Pagination } from "../paging/pagination.ts";
-import { Colors, Typography } from "../theme/theme.ts";
+import { lookFor, lookModifier } from "../look/customize.ts";
 import { FailedNotice } from "../loading/notices.ts";
-import { RefreshLine } from "../loading/refresh-line.ts";
-import { EmptyRow, PlaceholderRows } from "../table/table-parts.ts";
+import { fittingColors } from "../table/fitting-colors.ts";
+import { tableColors, usePlateCss } from "../table/table-css.ts";
+import { EmptyRow, PlaceholderRows, PlateRefreshLine } from "../table/table-parts.ts";
 import { Text } from "../text/text.ts";
 import { layOutColumns } from "./column-layout.ts";
 import { rememberTableLabels, type DataTableLabels } from "./data-table-labels.ts";
@@ -15,7 +16,7 @@ import { gridKeys } from "./grid-keys.ts";
 import { TableBody } from "./table-body.ts";
 import { DETAILS, isHidden, queryOf, SELECT, type TableContext } from "./table-context.ts";
 import { useCardCss, useTableCss } from "./table-css.ts";
-import { alignOf, pinOf, TableHead } from "./table-head.ts";
+import { cellBase, TableHead } from "./table-head.ts";
 import { canSort, filterRows, searchRows, sortRows, textOf } from "./table-query.ts";
 import { SelectionBar } from "./selection-bar.ts";
 import { TableToolbar } from "./table-toolbar.ts";
@@ -71,6 +72,7 @@ const rememberContext = <T>(p: DataTableProps<T>, state: DataTableState): TableC
     totalItems: server ? server.totalItems : matching.length, isServer: server !== null,
     isGrid: (p.navigation ?? (columns.some((c) => c.interactive) ? "grid" : "table")) === "grid",
     onSort: (next: readonly SortOrder[]) => (server?.onSortChange ? server.onSortChange(next.at(-1) ?? null) : state.setSort(next)),
+    padding: p.contentPadding === undefined ? undefined : lookModifier({ contentPadding: p.contentPadding }),
     nameOf: p.rowLabel ?? ((row) => textOf(title.value?.(row)) || String(rowKey(row))),
   };
 };
@@ -91,8 +93,10 @@ const rememberContext = <T>(p: DataTableProps<T>, state: DataTableState): TableC
  * Shift with a header sorts by several columns, Shift with a checkbox selects a range. Headers and rows stay for as long
  * as the props are the same objects, so keep `columns` in remember() when there are many rows.
  */
-export const DataTable = <T>(p: DataTableProps<T>): void => {
+export const DataTable = <T>(props: DataTableProps<T>): void => {
+  usePlateCss();
   useTableCss();
+  const p: DataTableProps<T> = { ...props, ...lookFor("dataTable", props) };
   const cardsBelow = p.cardsBelow ?? DEFAULT_CARDS_BELOW;
   if (cardsBelow) useCardCss(cardsBelow);
   const own = rememberDataTableState();
@@ -113,7 +117,7 @@ export const DataTable = <T>(p: DataTableProps<T>): void => {
     const total = isServer ? c.totalItems : matching.length;
     Announcement(showsPlaceholders ? labels.loading : typeof p.failed === "string" ? p.failed : isNarrowed && !loading ? labels.results(total) : "");
     Element("div", { modifier: Modifier.fillMaxWidth().position("relative"), attrs: { "aria-busy": loading ? "true" : null } }, () => {
-      RefreshLine(loading && p.rows.length > 0, labels.loading);
+      PlateRefreshLine(loading && p.rows.length > 0, labels.loading);
       TableFrame(c, showsPlaceholders, isNarrowed, loading);
     });
     if (p.pagination) Pages(c);
@@ -124,11 +128,11 @@ const Pages = <T>({ p, state, matching }: TableContext<T>): void => {
   const { pagination } = p;
   if (isServerPaging(pagination)) {
     const { sort: _, onSortChange: __, ...paging } = pagination;
-    return Pagination(paging);
+    return Pagination({ ...paging, modifier: p.parts?.pagination });
   }
   const { labels, pageSizes } = pagination!;
   Pagination({
-    page: state.page, pageSize: state.pageSize, totalItems: matching.length, labels, pageSizes,
+    page: state.page, pageSize: state.pageSize, totalItems: matching.length, labels, pageSizes, modifier: p.parts?.pagination,
     onPageChange: (page) => state.setPage(page), onPageSizeChange: (size) => state.setPageSize(size),
   });
 };
@@ -174,8 +178,10 @@ const TableFrame = <T>(c: TableContext<T>, showsPlaceholders: boolean, isNarrowe
   const insets = Object.fromEntries(placed.flatMap((column, i) => (column.pin ? [[`--k-dt-inset-${i}`, `${column.inset}px`]] : [])));
   const hasFooter = rows.length > 0 && columns.some((x) => x.column?.footer);
 
-  let box = Modifier.attr("data-k-dt-box", p.maxHeight === undefined ? "wide" : "tall").attach(fitWatcher);
+  let box = Modifier.attrs({ "data-k-dt-box": p.maxHeight === undefined ? "wide" : "tall", "data-k-table": "", "data-k-valign": p.verticalAlign ?? "middle" })
+    .attach(fitWatcher).css(tableColors(fittingColors(p.colors)));
   if (p.maxHeight !== undefined) box = box.css({ "max-height": px(p.maxHeight) });
+  box = box.overrideWith(lookModifier({ shape: p.shape, textStyle: p.textStyle })).overrideWith(p.parts?.frame);
   let table = Modifier.style({ width: isFixed ? `${minWidth}px` : "100%", "min-width": `${minWidth}px`, ...insets });
   if (isGrid) table = table.attach(gridKeys({ layout: c.layout, rows: rows.length, columns: columns.length }));
 
@@ -186,9 +192,7 @@ const TableFrame = <T>(c: TableContext<T>, showsPlaceholders: boolean, isNarrowe
         role: isGrid ? "grid" : "table", "aria-rowcount": c.totalItems + 1, "aria-multiselectable": isGrid && p.selectable ? "true" : null, tabindex: isGrid ? 0 : null,
       },
     }, () => {
-      Text(p.caption, {
-        as: "caption", style: Typography.label, color: Colors.muted, textAlign: "start", modifier: p.hideCaption ? visuallyHidden : Modifier.padding({ bottom: 8 }),
-      });
+      Element("caption", { modifier: p.hideCaption ? visuallyHidden : p.parts?.caption, text: p.caption });
       Element("colgroup", {}, () => {
         for (const { id, width } of placed) key(id, () => Element("col", { modifier: width === null ? undefined : Modifier.style({ width: `${width}px` }) }));
       });
@@ -204,7 +208,7 @@ const TableFrame = <T>(c: TableContext<T>, showsPlaceholders: boolean, isNarrowe
 const InsteadOfRows = <T>(c: TableContext<T>, columns: number, showsPlaceholders: boolean, isNarrowed: boolean, loading: boolean): void => {
   const { p, state, labels } = c;
   const pageSize = isServerPaging(p.pagination) ? p.pagination.pageSize : p.pagination ? state.pageSize : 5;
-  if (showsPlaceholders) return PlaceholderRows(p.loadingRows ?? Math.min(10, pageSize), columns);
+  if (showsPlaceholders) return PlaceholderRows(p.loadingRows ?? Math.min(10, pageSize), columns, c.padding);
   if (loading) return;
   const { failed } = p;
   if (failed) {
@@ -215,11 +219,11 @@ const InsteadOfRows = <T>(c: TableContext<T>, columns: number, showsPlaceholders
 };
 
 const TableFooter = <T>(c: TableContext<T>, columns: ReturnType<typeof layOutColumns<T>>["columns"]): void => {
-  Element("tfoot", { attrs: { role: "rowgroup" } }, () => Element("tr", { attrs: { role: "row" } }, () => {
+  Element("tfoot", { attrs: { role: "rowgroup" } }, () => Element("tr", { modifier: c.p.parts?.footer, attrs: { role: "row" } }, () => {
     columns.forEach((placed, i) => key(placed.id, () => {
       const { column } = placed;
       Element("td", {
-        modifier: alignOf(placed).then(pinOf(placed, i)),
+        modifier: cellBase(placed, i, c.padding).overrideWith(c.p.parts?.cell).overrideWith(column?.footerModifier),
         attrs: { role: c.isGrid ? "gridcell" : "cell", "data-k-tool": column ? null : "", "data-label": column?.footer ? column.header : null },
       }, () => {
         const text = column?.footer?.(c.matching);

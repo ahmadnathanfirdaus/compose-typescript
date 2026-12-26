@@ -3,7 +3,7 @@ import { Motion } from "../theme/theme.ts";
 
 export type Speed = "fast" | "medium" | "slow";
 /** Where nothing has the variables, such as in a test without styles. */
-const FALLBACK = { fast: "150ms", medium: "250ms", slow: "400ms", standard: "cubic-bezier(0.2, 0, 0, 1)" };
+const FALLBACK = { fast: "140ms", medium: "180ms", slow: "300ms", standard: "cubic-bezier(0.2, 0, 0, 1)" };
 
 /** The durations of the theme are CSS variables, while the browser's animation engine needs numbers. */
 export const themeSpeed = (speed: Speed) => (element: HTMLElement): AnimationSpec => {

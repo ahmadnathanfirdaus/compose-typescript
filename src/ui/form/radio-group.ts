@@ -1,0 +1,43 @@
+import { BasicRadio, BasicRadioGroup, key, Arrangement, Element, Modifier, Row, type WithModifier } from "../../framework.ts";
+import { lookFor, type Look } from "../look/customize.ts";
+import { Text } from "../text/text.ts";
+import { Typography } from "../theme/theme.ts";
+import { boxLook, choiceText, rowLook, useMarkCss, type ChoiceColors } from "./choice-look.ts";
+import type { Option } from "./select.ts";
+
+/** `label` is the name of the group, `options` holds all choices, and `option` is one of them with its `box`. */
+export interface RadioGroupLook extends Look<ChoiceColors, "label" | "options" | "option" | "box"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { radioGroup: RadioGroupLook }
+}
+
+export interface RadioGroupProps extends WithModifier, RadioGroupLook {
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  options: readonly Option[];
+  enabled?: boolean;
+  /** Forms send the chosen value under this name. */
+  name?: string;
+  required?: boolean;
+}
+export const RadioGroup = (props: RadioGroupProps): void => {
+  useMarkCss();
+  const p = { ...props, ...lookFor("radioGroup", props) };
+  const { colors = {}, parts = {}, enabled } = p;
+  BasicRadioGroup({ value: p.value, onValueChange: p.onValueChange, enabled, name: p.name, required: p.required, modifier: p.modifier }, () => {
+    Text(p.label, { as: "legend", style: Typography.label, color: colors.label, modifier: Modifier.alpha(enabled === false ? 0.5 : 1).overrideWith(parts.label) });
+    Row({ wrap: true, horizontalArrangement: Arrangement.spacedBy(20), modifier: parts.options }, () => {
+      for (const o of p.options) {
+        key(o.value, () => {
+          const isOn = enabled !== false && o.enabled !== false;
+          Element("label", { modifier: rowLook({ textStyle: p.textStyle, contentPadding: p.contentPadding }, isOn).overrideWith(parts.option) }, () => {
+            BasicRadio({ value: o.value, enabled: o.enabled, modifier: boxLook({ shape: "50%", ...given(p) }, isOn).overrideWith(parts.box) });
+            Text(o.label, { modifier: choiceText });
+          });
+        });
+      }
+    });
+  });
+};
+const given = ({ shape, colors }: RadioGroupLook): RadioGroupLook => ({ colors, ...(shape !== undefined && { shape }) });

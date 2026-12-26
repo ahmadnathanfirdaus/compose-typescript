@@ -3,5 +3,5 @@ export { DataTableState, rememberDataTableState, type DataTableStateOptions, typ
 export { LocalDataTableLabels, type DataTableLabels } from "./data-table-labels.ts";
 export { toCsv } from "./csv.ts";
 export type {
-  CellValue, ColumnFilter, DataColumn, DataTableProps, DataTableQuery, DataTableSelection, LocalPaging, NumberRange, ServerPaging,
+  CellValue, ColumnFilter, DataColumn, DataTableColors, DataTableLook, DataTableParts, DataTableProps, DataTableQuery, DataTableSelection, LocalPaging, NumberRange, ServerPaging,
 } from "./types.ts";

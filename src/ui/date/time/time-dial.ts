@@ -1,8 +1,11 @@
 import { key, rememberElementRef, Modifier, Element } from "../../../framework.ts";
-import { forcedShape } from "../../../building-blocks/index.ts";
+import { forcedShape, textCss } from "../../../building-blocks/index.ts";
 import { formatTime, localTime, plainNumber, twoDigits } from "../../../date/index.ts";
-import { Colors } from "../../theme/theme.ts";
+import { edgeOf, readableOn } from "../../theme/color-from-accent.ts";
+import { sunken } from "../../look/relief.ts";
+import { Colors, Sizes, Typography } from "../../theme/theme.ts";
 import type { TimeEntry } from "./time-entry.ts";
+import type { TimePickerLook } from "./time-picker.ts";
 import { dialAngle, dialPlace, dialRadius, dialValueAt, toHour12, type TimePart } from "./time-math.ts";
 
 export interface TimeDialProps {
@@ -16,17 +19,19 @@ export interface TimeDialProps {
   locale: string;
   label: string;
   enabled: boolean;
+  look: TimePickerLook;
 }
 
 const HAND = 44;
 const face = Modifier.size("min(256px, 100%)").css({ "aspect-ratio": "1", height: "auto", "flex-shrink": "0", direction: "ltr" })
-  .position("relative").borderRadius("50%").background(Colors.surfaceVariant).css({ "touch-action": "none", "user-select": "none", "-webkit-user-select": "none", cursor: "pointer" });
+  .position("relative").css({ "touch-action": "none", "user-select": "none", "-webkit-user-select": "none", cursor: "pointer" });
 const centeredOn = Modifier.position("absolute").css({ translate: "-50% -50%", "pointer-events": "none" });
 const number = centeredOn.css({ "font-variant-numeric": "tabular-nums" });
 
 /** The clock of Compose. Drag the hand, or use the arrow keys; Enter goes from the hours to the minutes. */
 export const TimeDial = (p: TimeDialProps): void => {
-  const { entry, part, isHour12, isPm, minuteStep, locale, enabled } = p;
+  const { entry, part, isHour12, isPm, minuteStep, locale, enabled, look: { colors = {}, parts = {} } } = p;
+  const onHandle = colors.handle ? readableOn(colors.handle) : Colors.onPrimary;
   const dial = rememberElementRef();
   const value = part === "hour" ? p.hour : p.minute;
   const options = { part, isHour12, isPm, minuteStep };
@@ -40,7 +45,7 @@ export const TimeDial = (p: TimeDialProps): void => {
   const last = part === "hour" ? 23 : 59;
   Element("div", {
     ref: dial,
-    modifier: face,
+    modifier: face.then(sunken(colors.track, "50%")).border(1, colors.border ?? Colors.controlOutline).overrideWith(parts.dial),
     attrs: {
       role: "slider", tabindex: enabled ? 0 : -1, "aria-label": p.label, "aria-disabled": enabled ? null : "true",
       "aria-valuemin": 0, "aria-valuemax": last, "aria-valuenow": value ?? 0,
@@ -75,7 +80,7 @@ export const TimeDial = (p: TimeDialProps): void => {
       },
     } : undefined,
   }, () => {
-    if (value !== null) Hand(value, options);
+    if (value !== null) Hand(value, options, p.look);
     const marks = part === "minute" ? Array.from({ length: 12 }, (_, i) => i * 5)
       : isHour12 ? Array.from({ length: 12 }, (_, i) => i + (isPm ? 12 : 0)) : Array.from({ length: 24 }, (_, i) => i);
     for (const mark of marks) {
@@ -84,7 +89,8 @@ export const TimeDial = (p: TimeDialProps): void => {
         const isInner = dialRadius(mark, options) < 0.3;
         Element("span", {
           modifier: number.style({ ...dialPlace(dialAngle(mark, part), dialRadius(mark, options)) })
-            .css({ "font-size": isInner ? "0.875rem" : "1rem" }).color(mark === value ? Colors.onPrimary : isInner ? Colors.muted : Colors.onSurface),
+            .css(textCss({ style: isInner ? Typography.bodySmall : Typography.body })).css({ "font-weight": mark === value ? "600" : "400" })
+            .color(mark === value ? onHandle : isInner ? Colors.muted : colors.content ?? Colors.onSurface).overrideWith(parts.number),
           attrs: { "aria-hidden": "true", "data-k-on-hand": mark === value ? "" : null }, text,
         });
       });
@@ -92,18 +98,21 @@ export const TimeDial = (p: TimeDialProps): void => {
   });
 };
 
-const Hand = (value: number, options: { part: TimePart; isHour12: boolean }): void => {
+/** The end of the hand is a key without the way down, because it is dragged and not pressed. */
+const Hand = (value: number, options: { part: TimePart; isHour12: boolean }, { colors = {}, parts = {} }: TimePickerLook): void => {
+  const color = colors.handle ?? Colors.primary;
   const [angle, radius] = [dialAngle(value, options.part), dialRadius(value, options)];
   Element("span", {
-    modifier: Modifier.position("absolute").width(2).background(Colors.primary).then(forcedShape("fill"))
+    modifier: Modifier.position("absolute").width(2).background(color).then(forcedShape("fill"))
       .css({ left: "calc(50% - 1px)", bottom: "50%", "transform-origin": "50% 100%", "pointer-events": "none" })
       .style({ height: `${radius * 100}%`, rotate: `${angle}deg` }),
   });
-  Element("span", { modifier: centeredOn.size(8).borderRadius("50%").background(Colors.primary).then(forcedShape("fill")).css({ left: "50%", top: "50%" }) });
+  Element("span", { modifier: centeredOn.size(8).borderRadius("50%").background(color).then(forcedShape("fill")).css({ left: "50%", top: "50%" }) });
   Element("span", {
-    modifier: centeredOn.size(HAND).borderRadius("50%").background(Colors.primary).then(forcedShape("fill")).css({ display: "grid", "place-items": "center" }).style({ ...dialPlace(angle, radius) }),
+    modifier: centeredOn.size(HAND).borderRadius("50%").background(color).shadow(`0 ${Sizes.edge} 0 ${colors.handle ? edgeOf(color) : Colors.primaryEdge}`).then(forcedShape("fill"))
+      .css({ display: "grid", "place-items": "center" }).style({ ...dialPlace(angle, radius) }).overrideWith(parts.handle),
   }, () => {
     // Between two numbers there is nothing to read, so a dot shows the exact place.
-    if (options.part === "minute" && value % 5) Element("span", { modifier: Modifier.size(4).borderRadius("50%").background(Colors.onPrimary) });
+    if (options.part === "minute" && value % 5) Element("span", { modifier: Modifier.size(4).borderRadius("50%").background(colors.handle ? readableOn(color) : Colors.onPrimary) });
   });
 };

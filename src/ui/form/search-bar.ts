@@ -3,14 +3,24 @@ import {
   Modifier, px, Element, Icon, type Content, type Size, type WithModifier,
 } from "../../framework.ts";
 import { ComboboxState, LocalCombobox, TextInput } from "../../building-blocks/index.ts";
-import { Colors, Shapes } from "../theme/theme.ts";
+import { lookFor, lookModifier, type Look } from "../look/customize.ts";
+import { floating } from "../look/relief.ts";
+import { Colors } from "../theme/theme.ts";
 import { IconButton } from "../button/button.ts";
-import { useTouchCss } from "../overlay/touch-size.ts";
-import { FieldIconButton, useFieldCss } from "./field-box.ts";
+import { FieldIconButton } from "./field-box.ts";
+import { useFieldCss, stillWell, wellLook, type FieldVariant } from "./field-look.ts";
 import { OptionRow } from "./option-row.ts";
 import { SearchController, type SearchWidth } from "./search-controller.ts";
 
-export interface SearchBarProps extends WithModifier {
+/** `field` is the box with the text, and `panel` what opens below it. `shape`, `textStyle`, and `contentPadding` go to the field. */
+export interface SearchBarLook extends Look<"container" | "content" | "border" | "icon", "field" | "input" | "icon" | "panel"> {}
+/** `active` is behind the one that the arrow keys are on. */
+export interface SearchSuggestionLook extends Look<"content" | "active"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { searchBar: SearchBarLook; searchSuggestion: SearchSuggestionLook }
+}
+
+export interface SearchBarProps extends WithModifier, SearchBarLook {
   value: string;
   onValueChange: (value: string) => void;
   /** Enter, or the search key of a phone, with the text as it was typed. */
@@ -25,6 +35,8 @@ export interface SearchBarProps extends WithModifier {
   clearLabel: string;
   closeLabel: string;
   maxLength?: number;
+  /** "filled" is the quieter one, for headers and toolbars. "outlined" looks like the fields of a form. */
+  variant?: FieldVariant;
   /** From this width on it stays inline, with the content floating below it. Narrower screens give it the whole screen. */
   inlineFrom?: SearchWidth;
   /** Width of the floating content, when it should be wider than the field. */
@@ -49,20 +61,18 @@ const covering = inline.css({
 });
 const backToInline = { position: "relative", inset: "auto", height: "auto", background: "none", color: "inherit", display: "block" };
 
-const bar = Modifier.css({ display: "flex", "align-items": "center", "flex-shrink": "0" }).fillMaxWidth().heightIn({ min: 44 })
-  .borderRadius(Shapes.full).background(Colors.surfaceVariant).color(Colors.onSurface);
-const coveringBar = bar.heightIn({ min: 56 }).borderRadius(0).background("none").css({ "border-bottom": `1px solid ${Colors.outline}` });
-const backToBar = { "min-height": "44px", "border-radius": Shapes.full, background: Colors.surfaceVariant, "border-bottom": "0" };
+/** On narrow screens the field becomes a bar at the top, with a line below. */
+const coveringBar = Modifier.css({
+  "min-height": "56px", "border-radius": "0", border: "0 solid transparent", "background-color": "transparent", "box-shadow": `inset 0 -1px 0 ${Colors.outline}`,
+}).padding({ horizontal: 12 });
+/** Everything in it is laid out the same in both places. */
+const inBar = Modifier.css({ display: "flex", "align-items": "center", "flex-shrink": "0", gap: "8px", cursor: "text" });
 
-const text = Modifier.css({ flex: "1 1 0", "min-width": "0", border: "0", background: "none", "border-radius": "inherit", "align-self": "stretch" })
-  .padding({ top: 8, right: 8, bottom: 8, left: 0 });
-const lens = Modifier.css({ display: "grid", "place-items": "center", "flex-shrink": "0" }).width(44).color(Colors.muted);
+const text = Modifier.css({ flex: "1 1 0", "min-width": "0", border: "0", "background-color": "transparent", "border-radius": "inherit", "align-self": "stretch" }).padding({ vertical: 4, horizontal: 0 });
+const lens = Modifier.css({ display: "grid", "place-items": "center", "flex-shrink": "0" });
 const panel = Modifier.background(Colors.surface).color(Colors.onSurface).padding(8).verticalScroll()
   .css({ flex: "1 1 auto", "min-height": "0", "overscroll-behavior": "contain" });
-const floatingPanel = {
-  position: "absolute", top: "calc(100% + 6px)", left: "0", right: "0", "max-height": "min(480px, 70dvh)",
-  border: `1px solid ${Colors.outline}`, "border-radius": Shapes.medium, "box-shadow": "0 12px 32px rgb(0 0 0 / 0.16)",
-};
+const floatingPanel = floating().css({ position: "absolute", top: "calc(100% + 8px)", left: "0", right: "0", "max-height": "min(480px, 70dvh)" });
 const hidden = { display: "none" };
 /** A list without suggestions, and nothing next to it, is not worth a box. */
 const usePanelCss = widgetCss("search-panel", ["[data-k-search-panel]:not(:has(:not([role=listbox]))){display:none}"]);
@@ -71,11 +81,12 @@ const usePanelCss = widgetCss("search-panel", ["[data-k-search-panel]:not(:has(:
  * A search field with room for suggestions and recent searches. Fill `content` with a SearchSuggestionList of
  * SearchSuggestion, and anything else, such as a button that clears the history.
  */
-export const SearchBar = (p: SearchBarProps, content: Content): void => {
-  useTouchCss();
+export const SearchBar = (props: SearchBarProps, content: Content): void => {
+  const p = { ...props, ...lookFor("searchBar", props) };
+  const { colors = {}, parts = {} } = p;
   useFieldCss();
   usePanelCss();
-  const { value, expanded, inlineFrom = "sm", collapsedToIcon } = p;
+  const { value, expanded, inlineFrom = "sm", collapsedToIcon, variant = "filled" } = p;
   const listId = rememberId("search");
   const combobox = remember(() => new ComboboxState(listId));
   const latest = rememberUpdatedState(p);
@@ -100,6 +111,7 @@ export const SearchBar = (p: SearchBarProps, content: Content): void => {
     }
   };
 
+  const iconColor = colors.icon ?? (colors.container || colors.content ? "inherit" : Colors.muted);
   if (collapsedToIcon) {
     IconButton({
       contentDescription: p.label, onClick: () => search.open(),
@@ -108,9 +120,12 @@ export const SearchBar = (p: SearchBarProps, content: Content): void => {
   }
 
   const place = expanded ? covering : collapsedToIcon ? inline.css(hidden) : inline;
+  // The look of the field counts from `inlineFrom` on, also while it covers a narrower screen.
+  const field = expanded ? inBar.then(coveringBar).css(colors.content ? { color: colors.content } : {})[inlineFrom]((m) => m.then(stillWell(variant, {}, p)))
+    : wellLook(variant, {}, p).then(inBar);
   Element("search", {
     ref: search.root, attrs: { popover: "manual" },
-    modifier: place[inlineFrom]((m) => m.css({ ...backToInline, "z-index": expanded ? "40" : "auto" })).then(p.modifier),
+    modifier: place[inlineFrom]((m) => m.css({ ...backToInline, "z-index": expanded ? "40" : "auto" })).overrideWith(p.modifier),
     on: {
       focusout: (e) => {
         const to = e.relatedTarget as Node | null;
@@ -118,7 +133,7 @@ export const SearchBar = (p: SearchBarProps, content: Content): void => {
       },
     },
   }, () => {
-    Element("div", { modifier: (expanded ? coveringBar : bar)[inlineFrom]((m) => m.css(backToBar)), attrs: { "data-k-field": "" } }, () => {
+    Element("div", { modifier: field.overrideWith(parts.field), attrs: { "data-k-field": "" } }, () => {
       if (expanded) {
         FieldIconButton({
           contentDescription: p.closeLabel, modifier: Modifier[inlineFrom]((m) => m.css(hidden)),
@@ -129,9 +144,10 @@ export const SearchBar = (p: SearchBarProps, content: Content): void => {
           },
         }, () => Icon(BACK));
       }
-      Element("span", { modifier: expanded ? lens.css(hidden)[inlineFrom]((m) => m.css({ display: "grid" })) : lens }, () => Icon(LENS, { size: 18 }));
+      const sign = lens.color(iconColor);
+      Element("span", { modifier: (expanded ? sign.css(hidden)[inlineFrom]((m) => m.css({ display: "grid" })) : sign).overrideWith(parts.icon) }, () => Icon(LENS, { size: 18 }));
       TextInput({
-        tag: "input", inputRef: search.input, modifier: text, value, maxLength: p.maxLength,
+        tag: "input", inputRef: search.input, modifier: text.overrideWith(parts.input), value, maxLength: p.maxLength,
         onValueChange: (typed) => {
           combobox.reset();
           p.onValueChange(typed);
@@ -147,7 +163,7 @@ export const SearchBar = (p: SearchBarProps, content: Content): void => {
       });
       if (value) {
         FieldIconButton({
-          contentDescription: p.clearLabel, modifier: Modifier.borderRadius(Shapes.full).color(Colors.muted),
+          contentDescription: p.clearLabel, colors: { content: iconColor },
           onClick: () => {
             p.onValueChange("");
             search.input.current?.focus();
@@ -157,7 +173,7 @@ export const SearchBar = (p: SearchBarProps, content: Content): void => {
     });
     if (!expanded) return;
     Element("div", {
-      modifier: panel[inlineFrom]((m) => m.css({ ...floatingPanel, ...(p.panelWidth !== undefined && { right: "auto", width: px(p.panelWidth) }) })),
+      modifier: panel[inlineFrom]((m) => m.then(floatingPanel).css(p.panelWidth === undefined ? {} : { right: "auto", width: px(p.panelWidth) })).overrideWith(parts.panel),
       attrs: { "data-k-search-panel": "" },
       // Pressing the mouse here must not take the focus away from the text.
       on: { mousedown: (e) => { if (!(e.target as HTMLElement).closest("input,textarea,select")) e.preventDefault(); } },
@@ -174,14 +190,17 @@ export const SearchSuggestionList = (p: WithModifier & { label: string }, conten
   Element("div", { modifier: p.modifier, attrs: { role: "listbox", id: LocalCombobox.current.listId, "aria-label": p.label } }, content);
 };
 
-export interface SearchSuggestionProps extends WithModifier {
+export interface SearchSuggestionProps extends WithModifier, SearchSuggestionLook {
   onClick: () => void;
   leadingIcon?: Content;
 }
-export const SearchSuggestion = (p: SearchSuggestionProps, content: Content): void => {
+export const SearchSuggestion = (props: SearchSuggestionProps, content: Content): void => {
+  const p = { ...props, ...lookFor("searchSuggestion", props) };
+  const { content: color, active: activeColor } = p.colors ?? {};
   const id = rememberId("suggestion");
   const combobox = LocalCombobox.current;
-  OptionRow({ id, active: combobox.active.value === id, onClick: p.onClick, modifier: p.modifier }, () => {
+  const look = lookModifier(p);
+  OptionRow({ id, active: combobox.active.value === id, activeColor, onClick: p.onClick, modifier: (color ? look.color(color) : look).then(p.modifier) }, () => {
     p.leadingIcon?.();
     content();
   });

@@ -3,7 +3,7 @@ import {
   BasicText, copyTheme, defineTheme, flushSync, LocalContentColor, LocalTextStyle, mix, Modifier, Box, mutableStateOf, ProvideTextStyle,
   renderComposable, renderToString, type AppTheme, type TextStyle,
 } from "../src/index.ts";
-import { Colors, composeUiTheme, Typography, Text } from "../src/ui/index.ts";
+import { classicLook, composeUiTheme, Typography, Text } from "../src/ui/index.ts";
 import { themeDataOf, type ThemeData } from "../src/style/theme/theme-data.ts";
 import { countRuns } from "../src/testing/index.ts";
 import { MORE_CONTRAST, TEXT_STYLES, VARIABLES } from "./theme-of-0.1.ts";
@@ -209,8 +209,8 @@ describe("ThemeScope", () => {
   });
 });
 
-describe("Compose UI, made with defineTheme", () => {
-  const theme = composeUiTheme();
+describe("classicLook, the values of 0.1", () => {
+  const theme = composeUiTheme(classicLook);
 
   /** All variables of a block, worked out until no variable is left, for one mode. */
   const valuesOf = (css: string, mode: 0 | 1): Map<string, string> => {
@@ -230,22 +230,23 @@ describe("Compose UI, made with defineTheme", () => {
 
   it.each([["light", 0], ["dark", 1]] as const)("has the same values in %s mode, with and without more contrast", (_mode, side) => {
     const after = renderToString(() => {}, { themes: [theme] }).css.split("--k-css-theme-ui:1").at(-1)!;
-    const compare = (oldCss: string, newCss: string, count: number) => {
+    const compare = (oldCss: string, newCss: string, count: number, but?: string) => {
       const [old, now] = [valuesOf(oldCss, side), new Map([...valuesOf(newCss, side)].map(([name, value]) => [kebab(name), value]))];
       expect(old.size).toBe(count);
-      for (const [name, value] of old) expect([name, now.get(nameOf(name))]).toEqual([name, value]);
+      for (const [name, value] of old) if (name !== but) expect([name, now.get(nameOf(name))]).toEqual([name, value]);
     };
     const root = `:root{${VARIABLES.join(";")}`;
-    compare(root, rootOf(after), Object.keys(Colors).length + 2 + 5 + 5);
-    // The later value of a name counts.
-    compare(`${root};${MORE_CONTRAST.join(";")}`, `${rootOf(after).slice(0, -1)};${contrastOf(after).slice(6)}`, Object.keys(Colors).length + 12);
+    compare(root, rootOf(after), VARIABLES.length);
+    // The later value of a name counts. The line around controls is stronger now for people who asked for more contrast.
+    compare(`${root};${MORE_CONTRAST.join(";")}`, `${rootOf(after).slice(0, -1)};${contrastOf(after).slice(6)}`, VARIABLES.length, "--k-control-outline");
     expect(themeDataOf(theme) satisfies ThemeData | undefined).toBeDefined();
   });
 
   it("has the text styles of 0.1", () => {
     const values = valuesOf(rootOf(renderToString(() => {}, theme).css), 0);
-    const written = Object.fromEntries(Object.entries(Typography).map(([name, style]) =>
-      [name, Object.fromEntries(Object.entries(style).map(([part, css]) => [part, values.get(css.slice("var(".length, -1))]))]));
+    // The words on keys had no name of their own then, and "normal" is what a style without letter spacing has.
+    const written = Object.fromEntries(Object.entries(Typography).filter(([name]) => name !== "labelLarge").map(([name, style]) =>
+      [name, Object.fromEntries(Object.entries(style).map(([part, css]) => [part, values.get(css.slice("var(".length, -1))]).filter(([, v]) => v !== "normal"))]));
     expect(written).toEqual(Object.fromEntries(Object.entries(TEXT_STYLES).map(([name, style]) =>
       [name, Object.fromEntries(Object.entries(style).map(([part, v]) => [part, part === "fontFamily" ? "system-ui,sans-serif" : String(v)]))])));
   });

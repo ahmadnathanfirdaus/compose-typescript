@@ -5,6 +5,7 @@ import {
 import {
   Accordion, Button, Colors, composeUiTheme, ComposeUiTheme, Divider, Elevation, Motion, NumberedList, RichText, Shapes, Spacing, Text, Typography,
 } from "../src/ui/index.ts";
+import { strongTintOf } from "../src/ui/theme/color-from-accent.ts";
 import { currentRegistry, setRegistry, StyleRegistry } from "../src/style/css-registry.ts";
 import { createRegistry } from "../src/style/page-css.ts";
 import { inheritedTokens } from "../src/style/theme/inherited-tokens.ts";
@@ -13,7 +14,7 @@ let app: Composition | undefined;
 afterEach(() => app?.dispose());
 
 const PAGE_LOOK = "body{background:var(--ui-colors-background);color:var(--ui-colors-onSurface);font-family:var(--ui-text-page-font);line-height:var(--ui-text-page-line);" +
-  "--k-ring:var(--ui-colors-primary);--k-placeholder:var(--ui-colors-muted);--k-link:var(--ui-colors-primary)}";
+  "--k-ring:var(--ui-colors-onSurface);--k-placeholder:var(--ui-colors-muted);--k-link:var(--ui-colors-primaryText)}";
 const count = (css: string, part: string) => css.split(part).length - 1;
 
 describe("the theme of Compose UI", () => {
@@ -21,7 +22,7 @@ describe("the theme of Compose UI", () => {
     expect([Colors.primary, Shapes.medium, Motion.fast, Spacing.large, Elevation.level2, Typography.title.fontSize]).toEqual([
       "var(--ui-colors-primary)", "var(--ui-corners-medium)", "var(--ui-motion-fast)", "var(--ui-space-large)", "var(--ui-shadows-level2)", "var(--ui-text-title-size)",
     ]);
-    expect([Shapes.none, Shapes.full, Object.keys(Typography).length]).toEqual(["0", "999px", 12]);
+    expect([Shapes.none, Shapes.full, Object.keys(Typography).length]).toEqual(["0", "999px", 13]);
   });
 
   it.each<[string, () => void]>([
@@ -32,7 +33,7 @@ describe("the theme of Compose UI", () => {
   ])("comes along with %s, once, together with the look of the page", (_name, content) => {
     const { css } = renderToString(() => { content(); content(); });
     expect(count(css, "--k-css-theme-ui:1")).toBe(1);
-    expect(count(css, "--ui-colors-primary:light-dark(#1f5fd0,#8db5ff)")).toBe(1);
+    expect(count(css, "--ui-colors-primary:light-dark(#ff7a1a,#ff8a36)")).toBe(1);
     expect(count(css, PAGE_LOOK)).toBe(1);
   });
 
@@ -53,7 +54,7 @@ describe("the theme of Compose UI", () => {
   it("takes other values for the whole app, and is then there once", () => {
     const { css } = renderToString(() => Button({}, () => {}), composeUiTheme({ colors: { primary: "teal" }, corners: { small: 0 }, fonts: { heading: "serif" } }));
     for (const part of ["--ui-colors-primary:teal", "--ui-corners-small:0px", "--ui-fonts-heading:serif", PAGE_LOOK, "--k-css-theme-ui:1"]) expect([part, count(css, part)]).toEqual([part, 1]);
-    expect(css).not.toContain("#1f5fd0");
+    expect(css).not.toContain("#ff7a1a");
   });
 });
 
@@ -97,15 +98,15 @@ describe("in the browser", () => {
 });
 
 describe("ComposeUiTheme", () => {
-  it("changes a part, with everything that is made from it, and the ring, links, and empty fields of that part", () => {
+  it("changes a part, with everything that is made from it, and the ring, links, and empty fields of that part when they use it", () => {
     const { html, css } = renderToString(() => ComposeUiTheme({ colors: { primary: "gold" }, text: { title: { size: 30 } } }, () => Text("a")));
     expect(html).toContain("--ui-colors-primary:gold");
-    expect(html).toContain("--ui-colors-primaryContainer:color-mix(");
+    expect(html).toContain("--ui-colors-primaryContainer:light-dark(oklch(");
     expect(html).toContain("--ui-text-title-size:30px");
     expect(html).not.toContain("--ui-colors-surface:");
     const atomic = css.split("@layer k.base{").slice(1).join("");
-    for (const part of ["--k-ring:var(--ui-colors-primary)", "--k-link:var(--ui-colors-primary)"]) expect(atomic).toContain(part);
-    expect(atomic).not.toContain("--k-placeholder");
+    expect(atomic).toContain("--k-link:var(--ui-colors-primaryText)");
+    expect(atomic).not.toMatch(/--k-(placeholder|ring)/);
   });
   it("with a mode it also writes the color of the text again", () => {
     const { html, css } = renderToString(() => ComposeUiTheme({ mode: "dark" }, () => Text("a")));
@@ -124,14 +125,14 @@ describe("what 0.1 took as theme", () => {
   it("gives the same page as the new way, and keeps what is not there", () => {
     const now = composeUiTheme({
       colors: {
-        primary: { light: "#0b6b4a", dark: "#74d3a8" }, surface: { light: "#fff", dark: "#111" },
-        primaryContainer: { light: "#dff", dark: "color-mix(in oklab, var(--ui-colors-primary) 14%, var(--ui-colors-surface))" },
+        primary: { light: "#0b6b4a", dark: "#74d3a8" }, surface: { light: "#f5f6f7", dark: "#111" },
+        primaryContainer: { light: "#dff", dark: (t) => strongTintOf(t.colors.primary) },
       },
       fonts: { body: "Charter, serif", heading: "Futura" }, corners: { medium: 6 }, motion: { fast: 90 },
     });
     const [before, after] = [renderToString(() => Text("a"), old), renderToString(() => Text("a"), now)];
     expect(variables(before.css)).toEqual(variables(after.css));
-    expect(before.css).toContain("--ui-colors-surface:light-dark(#fff,#111)");
+    expect(before.css).toContain("--ui-colors-surface:light-dark(#f5f6f7,#111)");
     expect(before.css).toContain("--ui-fonts-heading:Futura");
     expect(before.css).toContain(PAGE_LOOK);
   });

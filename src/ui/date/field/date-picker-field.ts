@@ -2,9 +2,15 @@ import { rememberLocale, remember, Modifier } from "../../../framework.ts";
 import {
   dateProblem, formatDate, datePartsOf, readTypedDate, DatePickerState, rememberToday, type DateFormat, type LocalDate,
 } from "../../../date/index.ts";
-import { Calendar, type CalendarOptions } from "../calendar/calendar.ts";
+import type { FieldLook } from "../../form/field-look.ts";
+import { lookFor } from "../../look/customize.ts";
+import { Calendar, type CalendarLook, type CalendarOptions } from "../calendar/calendar.ts";
 import { rememberDateLabels } from "../labels.ts";
 import { PickerField, type Choose, type PickerFieldOptions } from "./picker-field.ts";
+
+declare module "../../look/customize.ts" {
+  interface ComponentLooks { datePickerField: FieldLook }
+}
 
 export interface DatePickerFieldProps extends PickerFieldOptions, CalendarOptions {
   /** From rememberDatePickerState(). Or keep the date yourself, with `value` and `onValueChange`. */
@@ -17,6 +23,8 @@ export interface DatePickerFieldProps extends PickerFieldOptions, CalendarOption
   /** The month the calendar opens at while there is no date. */
   initialMonth?: LocalDate;
   today?: LocalDate;
+  /** The look of the calendar that opens. `shape`, `colors`, and so on are those of the field. */
+  picker?: CalendarLook;
 }
 
 const CALENDAR_ICON = ["M4 6h16v15H4z", "M4 11h16", "M8 3v5", "M16 3v5"];
@@ -28,7 +36,8 @@ const inPopup = Modifier.width("min(328px, calc(100vw - 42px))");
  * next to the field, and on phones from the bottom. A year of two digits is never later than `max`, so "95" is a birth
  * year when `max` is today.
  */
-export const DatePickerField = (p: DatePickerFieldProps): void => {
+export const DatePickerField = (props: DatePickerFieldProps): void => {
+  const p: DatePickerFieldProps = { ...props, ...lookFor("datePickerField", props) };
   const own = remember(() => new DatePickerState());
   const state = p.state ?? own;
   const locale = p.locale ?? rememberLocale();
@@ -65,7 +74,7 @@ export const DatePickerField = (p: DatePickerFieldProps): void => {
 const PopupCalendar = (p: Omit<DatePickerFieldProps, "value" | "today"> & { value: LocalDate | null; today: LocalDate | null }, choose: Choose<LocalDate>): void => {
   const display = remember(() => new DatePickerState({ initialDate: p.value, initialMonth: p.value ?? p.initialMonth }));
   Calendar({
-    ...p, modifier: inPopup, component: "DatePickerField", display, marks: { selected: p.value ? [p.value] : [] }, autofocus: true,
+    ...p, shape: undefined, textStyle: undefined, contentPadding: undefined, colors: p.picker?.colors, parts: p.picker?.parts, ...p.picker, isBare: true, modifier: inPopup, component: "DatePickerField", display, marks: { selected: p.value ? [p.value] : [] }, autofocus: true,
     onPick: (date) => choose(date, true),
   });
 };

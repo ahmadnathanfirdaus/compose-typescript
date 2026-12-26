@@ -1,4 +1,4 @@
-import type { LazyItemKey, SortOrder } from "../../framework.ts";
+import type { LazyItemKey, ModifierChain, SortOrder } from "../../framework.ts";
 import type { LazyLayout } from "../../building-blocks/index.ts";
 import type { DataTableLabels } from "./data-table-labels.ts";
 import type { DataTableState } from "./data-table-state.ts";
@@ -28,6 +28,8 @@ export interface TableContext<T> {
   onSort: (sort: readonly SortOrder[]) => void;
   tools: readonly string[];
   nameOf: (row: T) => string;
+  /** `contentPadding`, for every cell. */
+  padding: ModifierChain | undefined;
 }
 
 export const isHidden = <T>(state: DataTableState, column: DataColumn<T>): boolean => state.hidden[column.id] ?? column.initiallyHidden ?? false;

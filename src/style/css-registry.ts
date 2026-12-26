@@ -1,6 +1,7 @@
 /** Turns CSS declarations into atomic classes: one declaration, one class. */
 import { screenFrom, type Breakpoint } from "./breakpoints.ts";
 import { isSingleValue } from "./css-value.ts";
+import { depthOf } from "./shorthands.ts";
 import { byMode } from "./theme/modes.ts";
 import { knownThemes } from "./theme/known-themes.ts";
 import type { ThemeData } from "./theme/theme-data.ts";
@@ -119,7 +120,7 @@ export class StyleRegistry {
       if (/[{}<]/.test(value) || !isSingleValue(value)) throw new Error(`Invalid CSS value for ${property}: ${value}`);
       this.seen.add(name);
       this.addThemesOf(value);
-      this.insert(`@layer k.${condition}{${wrap(`.${name}`, property, value)}}`);
+      this.insert(`@layer k.${condition}{${wrap(`.${name}`.repeat(1 + depthOf(property)), property, value)}}`);
       if (!this.sheet) this.declarations.set(name, [condition, property, value]);
     }
     return name;

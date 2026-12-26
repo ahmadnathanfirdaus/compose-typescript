@@ -1,7 +1,8 @@
 import { remember, mutableStateOf, animatedStyle, Modifier, Element, type ModifierChain, type WithModifier } from "../../framework.ts";
 import { formatMediaTime, seekable } from "../../video/index.ts";
 import type { AudioPlayerState } from "../../audio/index.ts";
-import { Colors } from "../theme/theme.ts";
+import { lookFor, type Look } from "../look/customize.ts";
+import { Colors, Sizes } from "../theme/theme.ts";
 import { rememberPositionSeconds } from "../player/seek-bar.ts";
 
 /** Units of the drawing. It is stretched to the size on the page, while the lines keep their thickness. */
@@ -22,28 +23,35 @@ const Bars = (d: string, width: number, color: string, modifier?: ModifierChain)
 export interface WaveformProps extends WithModifier {
   /** 0..1 per bar, from computeWaveform() or a recording. */
   peaks: readonly number[];
-  /** Default: Colors.primary */
+  /** Default: Colors.primaryText */
   color?: string;
 }
 /** Only the picture, for example of a recording that is still going on. */
 export const Waveform = (p: WaveformProps): void => {
-  Element("div", { modifier: Modifier.css({ position: "relative", "flex-grow": "1", "min-width": "0" }).height(32).then(p.modifier) }, () => {
-    Bars(outline(p.peaks), Math.max(1, p.peaks.length) * STEP, p.color ?? Colors.primary);
+  Element("div", { modifier: Modifier.css({ position: "relative", "flex-grow": "1", "min-width": "0" }).height(32).overrideWith(p.modifier) }, () => {
+    Bars(outline(p.peaks), Math.max(1, p.peaks.length) * STEP, p.color ?? Colors.primaryText);
   });
 };
 
-export interface WaveformBarProps extends WaveformProps {
+/** `indicator` is the part that was played, the same as `color`, and `track` the rest, the same as `restColor`. */
+export interface WaveformBarLook extends Pick<Look<"indicator" | "track">, "colors"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { waveformBar: WaveformBarLook }
+}
+
+export interface WaveformBarProps extends WaveformProps, WaveformBarLook {
   player: AudioPlayerState;
   /** Used until the file itself tells how long it is. */
   durationMs?: number | null;
   label: string;
   /** "1:05 of 3:20" in the language of the page. */
   positionText: (position: string, duration: string) => string;
-  /** The part that still has to come. Default: Colors.outline */
+  /** The part that still has to come. Default: Colors.controlOutline */
   restColor?: string;
 }
 /** A seek bar that shows how loud the audio is. Works with a pointer and with the keyboard. */
 export const WaveformBar = (p: WaveformBarProps): void => {
+  const { colors = {} } = lookFor("waveformBar", p);
   const { player, peaks } = p;
   const durationMs = player.durationMs ?? p.durationMs ?? null;
   const scrub = remember(() => mutableStateOf<number | null>(null));
@@ -52,14 +60,14 @@ export const WaveformBar = (p: WaveformBarProps): void => {
   const [d, width] = [outline(peaks), Math.max(1, peaks.length) * STEP];
 
   Element("div", {
-    modifier: Modifier.css({ display: "flex", "align-items": "center", "flex-grow": "1", "min-width": "0" }).height(44).then(p.modifier).then(seekable({
+    modifier: Modifier.css({ display: "flex", "align-items": "center", "flex-grow": "1", "min-width": "0" }).height(Sizes.row).overrideWith(p.modifier).then(seekable({
       durationMs, positionMs, label: p.label, valueText: p.positionText(formatMediaTime(positionMs), formatMediaTime(durationMs)),
       onSeek: player.seekTo, onScrub: (v) => (scrub.value = v),
     })),
   }, () => {
     Element("div", { modifier: Modifier.css({ position: "relative", flex: "1" }).height(32) }, () => {
-      Bars(d, width, p.restColor ?? Colors.outline);
-      Bars(d, width, p.color ?? Colors.primary, animatedStyle(() => ({ "clip-path": `inset(0 ${rest() * 100}% 0 0)` })));
+      Bars(d, width, p.restColor ?? colors.track ?? Colors.controlOutline);
+      Bars(d, width, p.color ?? colors.indicator ?? Colors.primaryText, animatedStyle(() => ({ "clip-path": `inset(0 ${rest() * 100}% 0 0)` })));
     });
   });
 };

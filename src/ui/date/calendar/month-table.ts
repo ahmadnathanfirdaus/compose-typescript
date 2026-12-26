@@ -1,7 +1,18 @@
-import { visuallyHidden, key, Modifier, Element, type Content } from "../../../framework.ts";
+import { visuallyHidden, key, Modifier, Element, type Content, type ModifierChain } from "../../../framework.ts";
 import { weekdayNames, formatDate, datePartsOf, dayOfWeek, isoWeekOf, plainNumber, type LocalDate, type Weekday } from "../../../date/index.ts";
 import type { CalendarController } from "./calendar-controller.ts";
 import { lookOf, weeksOf, type CalendarDay, type CalendarMarks } from "./calendar-math.ts";
+
+/** What is known about a day when it is drawn. */
+export interface CalendarDayState {
+  isSelected: boolean;
+  /** Between the first and the last day of a range, or one of them. */
+  isInRange: boolean;
+  isToday: boolean;
+  /** Belongs to the month before or after. */
+  isOutside: boolean;
+  isEnabled: boolean;
+}
 
 export interface MonthTableProps {
   controller: CalendarController;
@@ -21,6 +32,8 @@ export interface MonthTableProps {
   /** Words after the date for screen readers. */
   describe?: (date: LocalDate) => string | undefined;
   dayContent?: (date: LocalDate) => void;
+  dayModifier?: (date: LocalDate, state: CalendarDayState) => ModifierChain | undefined;
+  parts?: { readonly weekday?: ModifierChain; readonly day?: ModifierChain };
 }
 
 export const MonthTable = (p: MonthTableProps): void => {
@@ -37,7 +50,7 @@ export const MonthTable = (p: MonthTableProps): void => {
     attrs: { role: "grid", "aria-label": p.title, "aria-multiselectable": p.isMultiple ? "true" : null, "aria-busy": month ? null : "true" },
     on: controller.tableEvents,
   }, () => {
-    Element("thead", {}, () => WeekdayRow(locale, firstDay, p.weekLabel));
+    Element("thead", {}, () => WeekdayRow(locale, firstDay, p.weekLabel, p.parts?.weekday));
     // New cells for another month: a screen reader then also reads the day when it is in the same place as the one before.
     key(month ?? "", () => Element("tbody", {}, () => {
       for (const week of weeks) {
@@ -47,10 +60,12 @@ export const MonthTable = (p: MonthTableProps): void => {
             key(date, () => {
               if (!month || (isOutside && !p.showOutsideDates)) return Element("td");
               const isStop = !isOutside && date === stop;
+              const look = isOutside ? "" : lookOf(date, p.marks, pointed);
+              const [isToday, enabled] = [date === p.today, p.canPick(date)];
+              const own = p.dayModifier?.(date, { isSelected: look.includes("selected"), isInRange: /start|between|end/.test(look), isToday, isOutside, isEnabled: enabled });
               Day({
                 date, isOutside, isStop, locale,
-                look: isOutside ? "" : lookOf(date, p.marks, pointed),
-                isToday: date === p.today, enabled: p.canPick(date), description: p.describe?.(date),
+                look, isToday, enabled, modifier: (p.parts?.day ?? Modifier).overrideWith(own), description: p.describe?.(date),
                 autofocus: Boolean(p.autofocus && isStop),
               }, p.dayContent);
             });
@@ -62,12 +77,12 @@ export const MonthTable = (p: MonthTableProps): void => {
 };
 
 const weekColumn = Modifier.width(32);
-const WeekdayRow = (locale: string, firstDay: Weekday, weekLabel: string | undefined): void => {
+const WeekdayRow = (locale: string, firstDay: Weekday, weekLabel: string | undefined, modifier: ModifierChain | undefined): void => {
   const [short, long] = [weekdayNames(locale, "short", firstDay), weekdayNames(locale, "long", firstDay)];
   Element("tr", {}, () => {
     if (weekLabel !== undefined) Element("th", { modifier: weekColumn, attrs: { scope: "col" } }, () => Element("span", { modifier: visuallyHidden, text: weekLabel }));
     short.forEach((name, i) => key(i, () => {
-      Element("th", { attrs: { scope: "col", "aria-label": long[i] }, text: name });
+      Element("th", { modifier, attrs: { scope: "col", "aria-label": long[i] }, text: name });
     }));
   });
 };
@@ -90,6 +105,7 @@ interface DayProps {
   locale: string;
   description?: string;
   autofocus: boolean;
+  modifier: ModifierChain;
 }
 const autofocused = Modifier.attr("autofocus", true);
 const Day = (p: DayProps, content?: (date: LocalDate) => void): void => {
@@ -104,7 +120,7 @@ const Day = (p: DayProps, content?: (date: LocalDate) => void): void => {
       "aria-current": p.isToday ? "date" : null, "aria-disabled": p.enabled ? null : "true",
     },
   }, () => {
-    Element("span", { attrs: { "data-k-day": "" }, text: plainNumber(datePartsOf(date).day, locale) });
+    Element("span", { modifier: p.modifier, attrs: { "data-k-day": "" }, text: plainNumber(datePartsOf(date).day, locale) });
     if (extra) Element("span", { attrs: { "data-k-day-extra": "", "aria-hidden": "true" } }, extra);
   });
 };

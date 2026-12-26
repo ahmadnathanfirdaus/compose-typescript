@@ -1,13 +1,18 @@
 import {
-  animatedStyle, prefersReducedMotion, key, DisposableEffect, remember, mutableStateOf, Alignment, Arrangement, Modifier, onSizeChanged,
-  detectDragGestures, pointerInput, detectTapGestures, detectTransformGestures, Element, Box, Column, Row, Icon, type MutableState,
+  BasicSlider, mix, animatedStyle, prefersReducedMotion, key, DisposableEffect, remember, mutableStateOf, Alignment, Arrangement, Modifier, onSizeChanged,
+  detectDragGestures, pointerInput, detectTapGestures, detectTransformGestures, Element, Box, Column, Row, Icon, type ModifierChain, type MutableState,
   type PointerInputScope, type WithModifier,
 } from "../../framework.ts";
 import { rememberObjectUrl } from "../../files/index.ts";
 import {
   fitView, pictureTransform, type ImageSize, type CropView, type CropHandle as Handle, type CropPoint as Point, type ImageCropperState,
 } from "../../image/index.ts";
-import { Colors, Motion } from "../theme/theme.ts";
+import { sliderPlace, sliderSlots, sliderThumb } from "../form/slider-parts.ts";
+import { thumbLook } from "../form/thumb.ts";
+import { lookFor, type Look } from "../look/customize.ts";
+import { sunken } from "../look/relief.ts";
+import { Colors, Motion, Shapes, Sizes, Spacing } from "../theme/theme.ts";
+import { onPicture } from "../player/on-picture.ts";
 import { Button, IconButton } from "../button/button.ts";
 import { Text } from "../text/text.ts";
 import { wheelZoom } from "./wheel-zoom.ts";
@@ -28,7 +33,15 @@ export interface ImageCropperLabels {
 }
 export type CornerName = "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
 
-export interface ImageCropperProps extends WithModifier {
+/** `container` is behind the picture, `border` the frame and its lines, and `scrim` what darkens the rest. */
+export type ImageCropperColors = "container" | "border" | "scrim" | "handle" | "edge";
+/** `area` is the well with the picture, `handle` a corner that can be dragged, and `controls` the row below. */
+export interface ImageCropperLook extends Pick<Look<ImageCropperColors, "area" | "frame" | "handle" | "controls">, "colors" | "parts"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { imageCropper: ImageCropperLook }
+}
+
+export interface ImageCropperProps extends WithModifier, ImageCropperLook {
   /** From rememberImageCropper(). Ask it for toOptions() when saving. */
   state: ImageCropperState;
   /** A file from this device, or an address. */
@@ -60,7 +73,8 @@ const viewOf = ({ state, area, held }: Stage): CropView | null =>
   held.value ?? (state.crop && area.value.width ? fitView(state.crop.rect, area.value, PADDING) : null);
 
 /** Choose a part of a picture: drag, pinch, wheel, keyboard, a press on what belongs in the middle, or the slider below it. */
-export const ImageCropper = (p: ImageCropperProps): void => {
+export const ImageCropper = (props: ImageCropperProps): void => {
+  const p: ImageCropperProps = { ...props, ...lookFor("imageCropper", props) };
   const { state, src } = p;
   const objectUrl = rememberObjectUrl(typeof src === "string" ? null : src);
   const url = typeof src === "string" ? src : objectUrl;
@@ -71,20 +85,22 @@ export const ImageCropper = (p: ImageCropperProps): void => {
   DisposableEffect(state, src, () => state.onPictureChanged(src));
   const hasFailed = failedFor.value === src;
 
-  Column({ modifier: Modifier.fillMaxWidth().then(p.modifier), verticalArrangement: Arrangement.spacedBy(12) }, () => {
+  Column({ modifier: Modifier.fillMaxWidth().overrideWith(p.modifier), verticalArrangement: Arrangement.spacedBy(12) }, () => {
     if (hasFailed) {
-      Box({ modifier: AREA.height(p.height ?? DEFAULT_HEIGHT), contentAlignment: Alignment.Center }, () => {
+      Box({ modifier: areaLook(p), contentAlignment: Alignment.Center }, () => {
         Text(p.labels.failed, { textAlign: "center", modifier: Modifier.padding(16).attr("role", "alert") });
       });
       return;
     }
     CropArea(p, stage, url, () => { failedFor.value = src; });
-    if (p.controls !== false) Controls(state, p.labels);
+    if (p.controls !== false) Controls(state, p.labels, p.parts?.controls);
   });
 };
 
 const DEFAULT_HEIGHT = "min(60dvh, 420px)";
-const AREA = Modifier.fillMaxWidth().clip(12).background(Colors.surfaceVariant);
+/** It takes the hand and the wheel, so it is a well. */
+const areaLook = (p: ImageCropperProps): ModifierChain =>
+  sunken(p.colors?.container ?? Colors.tray, Shapes.medium).fillMaxWidth().css({ overflow: "hidden" }).height(p.height ?? DEFAULT_HEIGHT).overrideWith(p.parts?.area);
 
 const CropArea = (p: ImageCropperProps, stage: Stage, url: string | null, onFailed: () => void): void => {
   const { state, src, labels } = p;
@@ -96,8 +112,8 @@ const CropArea = (p: ImageCropperProps, stage: Stage, url: string | null, onFail
   const settling = stage.isSettling.value ? `all ${Motion.medium} ${Motion.standard}` : "none";
 
   Element("div", {
-    modifier: AREA.height(p.height ?? DEFAULT_HEIGHT).position("relative").focusable()
-      .css({ "touch-action": "none", "user-select": "none", "-webkit-user-select": "none", cursor: "move", "overscroll-behavior": "contain", "outline-offset": "-2px" })
+    modifier: areaLook(p).position("relative").focusable()
+      .css({ "touch-action": "none", "user-select": "none", "-webkit-user-select": "none", cursor: "move", "overscroll-behavior": "contain", "outline-offset": "2px" })
       .then(onSizeChanged((size) => { area.value = size; }))
       .then(pointerInput(stage, (scope) => listenToGestures(scope, stage))),
     attrs: { role: "group", "aria-label": labels.area, "aria-description": labels.hint, "aria-busy": state.isReady ? null : "true" },
@@ -127,10 +143,9 @@ const CropArea = (p: ImageCropperProps, stage: Stage, url: string | null, onFail
   });
 };
 
-const LINE = "rgb(255 255 255 / 0.6)";
 /** At one and two thirds, in both directions. */
-const GRID = ["to right", "to bottom"].flatMap((side) => ["33.33%", "66.66%"].map((at) =>
-  `linear-gradient(${side}, transparent calc(${at} - 0.5px), ${LINE} calc(${at} - 0.5px), ${LINE} calc(${at} + 0.5px), transparent calc(${at} + 0.5px))`)).join(",");
+const gridOf = (color: string): string => ["to right", "to bottom"].flatMap((side) => ["33.33%", "66.66%"].map((at) =>
+  `linear-gradient(${side}, transparent calc(${at} - 0.5px), ${color} calc(${at} - 0.5px), ${color} calc(${at} + 0.5px), transparent calc(${at} + 0.5px))`)).join(",");
 
 const CORNERS: Record<CornerName, Handle> = {
   topLeft: { x: -1, y: -1 }, topRight: { x: 1, y: -1 }, bottomLeft: { x: -1, y: 1 }, bottomRight: { x: 1, y: 1 },
@@ -138,11 +153,14 @@ const CORNERS: Record<CornerName, Handle> = {
 
 const Frame = (p: ImageCropperProps, stage: Stage, settling: string): void => {
   const { state } = stage;
+  const { colors = {}, parts = {} } = p;
+  // Light on dark in both color modes, because it lies on a picture.
+  const line = colors.border ?? Colors.onSurface;
   Element("div", {
-    modifier: Modifier.position("absolute", { top: 0, left: 0 }).css({ "pointer-events": "none", transition: settling })
+    modifier: onPicture.position("absolute", { top: 0, left: 0 }).css({ "pointer-events": "none", transition: settling })
       // The shadow is what darkens everything around the frame.
-      .border(2, "#fff").shadow(`0 0 0 9999px ${Colors.scrim}`).borderRadius(p.shape === "circle" ? "50%" : 0)
-      .css({ background: p.grid === false ? "none" : GRID })
+      .border(2, line).shadow(`0 0 0 9999px ${colors.scrim ?? Colors.scrim}`).borderRadius(p.shape === "circle" ? "50%" : 0)
+      .css({ background: p.grid === false ? "none" : gridOf(mix(line, 60, "transparent")) }).overrideWith(parts.frame)
       .then(animatedStyle(() => {
         const [view, crop] = [viewOf(stage), state.crop];
         if (!view || !crop) return { width: "0px", height: "0px", translate: "0px 0px" };
@@ -155,11 +173,11 @@ const Frame = (p: ImageCropperProps, stage: Stage, settling: string): void => {
     attrs: { "aria-hidden": "true" },
   });
   if (state.aspectRatio !== null) return;
-  for (const name of Object.keys(CORNERS) as CornerName[]) key(name, () => Corner(stage, CORNERS[name], p.labels.corners?.[name] ?? "", settling));
+  for (const name of Object.keys(CORNERS) as CornerName[]) key(name, () => Corner(stage, CORNERS[name], p.labels.corners?.[name] ?? "", settling, p));
 };
 
 /** Large enough for a finger, with a small mark in the middle that lies on the corner of the frame. */
-const Corner = (stage: Stage, handle: Handle, label: string, settling: string): void => {
+const Corner = (stage: Stage, handle: Handle, label: string, settling: string, { colors, parts }: ImageCropperLook): void => {
   const { state } = stage;
   const resize = (by: Point) => {
     const view = viewOf(stage);
@@ -198,7 +216,7 @@ const Corner = (stage: Stage, handle: Handle, label: string, settling: string): 
         resize(step);
       },
     },
-  }, () => Element("span", { modifier: Modifier.size(16).borderRadius("50%").background("#fff").border(2, Colors.primary) }));
+  }, () => Element("span", { modifier: thumbLook({ color: colors?.handle, edge: colors?.edge, shape: Shapes.extraSmall, height: Sizes.edgeSmall }).size(18).overrideWith(parts?.handle) }));
 };
 
 const SETTLE_MS = 300;
@@ -265,22 +283,19 @@ const ROTATE_LEFT = ["M4 11a8 8 0 1 1 2.3 6.7", "M4 5v6h6"];
 const ROTATE_RIGHT = ["M20 11a8 8 0 1 0-2.3 6.7", "M20 5v6h-6"];
 const SLIDER_STEPS = 100;
 
-const Controls = (state: ImageCropperState, labels: ImageCropperLabels): void => {
+const Controls = (state: ImageCropperState, labels: ImageCropperLabels, modifier?: ModifierChain): void => {
   const { zoom, maxZoom, isReady } = state;
   // Every step on the slider makes the picture larger by the same factor, which feels even.
   const position = maxZoom > 1 ? Math.round((Math.log(zoom) / Math.log(maxZoom)) * SLIDER_STEPS) : 0;
-  Row({ modifier: Modifier.fillMaxWidth(), verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(4) }, () => {
+  Row({ modifier: Modifier.fillMaxWidth().overrideWith(modifier), verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(Spacing.small) }, () => {
     IconButton({ contentDescription: labels.rotateLeft, enabled: isReady, onClick: state.rotateLeft }, () => Icon(ROTATE_LEFT));
     IconButton({ contentDescription: labels.rotateRight, enabled: isReady, onClick: state.rotateRight }, () => Icon(ROTATE_RIGHT));
-    Element("input", {
-      modifier: Modifier.weight(1).height(44).margin(0).css({ "accent-color": Colors.primary, cursor: "pointer" }),
-      attrs: {
-        type: "range", min: 0, max: SLIDER_STEPS, step: 1, disabled: !isReady || maxZoom <= 1,
-        "aria-label": labels.zoom, "aria-valuetext": `${Math.round(zoom * 100)}%`,
-      },
-      value: String(position),
-      on: { input: (e) => state.zoomTo(maxZoom ** (Number(e.currentTarget.value) / SLIDER_STEPS)) },
+    const isOn = isReady && maxZoom > 1;
+    BasicSlider({
+      value: position, min: 0, max: SLIDER_STEPS, step: 1, enabled: isOn, contentDescription: labels.zoom, valueText: () => `${Math.round(zoom * 100)}%`,
+      onValueChange: (value) => state.zoomTo(maxZoom ** (value / SLIDER_STEPS)),
+      modifier: sliderPlace(isOn).weight(1).alpha(isOn ? 1 : 0.5), ...sliderSlots({}), thumb: ({ isDragging }) => sliderThumb({}, isDragging),
     });
-    Button({ variant: "text", enabled: isReady, onClick: state.reset, modifier: Modifier.padding({ horizontal: 12 }) }, () => Text(labels.reset));
+    Button({ variant: "text", enabled: isReady, onClick: state.reset, contentPadding: { horizontal: 12, vertical: 4 } }, () => Text(labels.reset));
   });
 };

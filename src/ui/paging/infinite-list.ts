@@ -4,7 +4,8 @@ import {
   type WithModifier, type GridProps, type ItemKey, type Pager,
 } from "../../framework.ts";
 import { collectItems, lazyAttachment, flowPlacer, LazyRows, type LazyConfig, type LazyLayout } from "../../building-blocks/index.ts";
-import { Colors, Typography } from "../theme/theme.ts";
+import { lookFor, type Look } from "../look/customize.ts";
+import { Colors, Spacing, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
 import { rememberLabels, type LoadingLabels } from "../loading/loading-labels.ts";
@@ -19,7 +20,13 @@ export interface InfiniteListLabels extends LoadingLabels {
   loadedMore?: (count: number) => string;
 }
 
-export interface InfiniteListProps<T> extends WithModifier, Pick<GridProps, "columns" | "minColumnWidth"> {
+/** `more` is the button for the next page, `footer` the place it is in, and `end` the text after the last item. */
+export interface InfiniteListLook extends Pick<Look<never, "list" | "footer" | "more" | "end">, "parts"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { infiniteList: InfiniteListLook }
+}
+
+export interface InfiniteListProps<T> extends WithModifier, InfiniteListLook, Pick<GridProps, "columns" | "minColumnWidth"> {
   pager: Pager<T>;
   /** Defaults to the key of the pager. */
   itemKey?: (item: T) => ItemKey;
@@ -70,7 +77,8 @@ const uiStateOf = <T>(pager: Pager<T>): UiState<readonly T[]> => {
  *
  *   InfiniteList({ pager: vm.posts, labels: { loadMore: stringResource("load_more") } }, (post) => PostCard(post));
  */
-export const InfiniteList = <T>(p: InfiniteListProps<T>, itemContent: (item: T) => void): void => {
+export const InfiniteList = <T>(props: InfiniteListProps<T>, itemContent: (item: T) => void): void => {
+  const p: InfiniteListProps<T> = { ...props, ...lookFor("infiniteList", props) };
   const { pager } = p;
   UiStateContent({
     state: uiStateOf(pager), isEmpty: () => pager.isEmpty, onRetry: pager.retry,
@@ -96,7 +104,7 @@ const Items = <T>(p: InfiniteListProps<T>, items: readonly T[], itemContent: (it
   Grid({
     // Safari drops the list role from lists without markers.
     as: "ul", modifier: Modifier.attr("role", "list").semantics({ label: p.label }).attach(lazyAttachment(layout))
-      .css(isLazy ? { "overflow-anchor": "none" } : {}),
+      .css(isLazy ? { "overflow-anchor": "none" } : {}).overrideWith(p.parts?.list),
     columns: p.columns, minColumnWidth: p.minColumnWidth, gap: p.gap,
   }, () => LazyRows({
     layout, config, holder, setSize,
@@ -134,7 +142,7 @@ const NextPage = <T>(p: InfiniteListProps<T>, items: readonly T[], list: LazyLay
   if (!pager.hasMore) {
     if (p.end) p.end();
     else if (labels.end && items.length) {
-      Text(labels.end, { as: "p", style: Typography.bodySmall, color: Colors.muted, textAlign: "center", modifier: Modifier.padding(16) });
+      Text(labels.end, { as: "p", style: Typography.bodySmall, color: Colors.muted, textAlign: "center", modifier: Modifier.padding(Spacing.large).overrideWith(p.parts?.end) });
     }
     return;
   }
@@ -146,12 +154,12 @@ const NextPage = <T>(p: InfiniteListProps<T>, items: readonly T[], list: LazyLay
     action();
   };
   Column({
-    modifier: Modifier.fillMaxWidth().padding({ vertical: 16 }), horizontalAlignment: Alignment.CenterHorizontally,
+    modifier: Modifier.fillMaxWidth().padding({ vertical: Spacing.large }).overrideWith(p.parts?.footer), horizontalAlignment: Alignment.CenterHorizontally,
     verticalArrangement: Arrangement.spacedBy(12),
   }, () => {
     if (appendState.status === "error") {
       if (p.failed) return p.failed(appendState.error, () => load(pager.retry), true);
-      Text(labels.failed, { as: "p" });
+      Text(labels.failed, { as: "p", color: Colors.error });
     }
     if (isLoading) {
       if (p.loadingMore) p.loadingMore();
@@ -161,7 +169,7 @@ const NextPage = <T>(p: InfiniteListProps<T>, items: readonly T[], list: LazyLay
     // Out of sight while loading, but still there: a button that is taken away takes the focus with it.
     Button({
       variant: "outlined", onClick: () => load(isFailed ? pager.retry : pager.loadMore),
-      modifier: isLoading ? visuallyHidden.css({ "min-height": "0" }).attr("aria-disabled", "true") : Modifier,
+      modifier: isLoading ? visuallyHidden.css({ "min-height": "0" }).attr("aria-disabled", "true") : p.parts?.more,
     }, () => Text(isFailed ? labels.retry : labels.loadMore));
   });
 };

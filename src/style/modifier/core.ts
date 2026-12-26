@@ -1,6 +1,7 @@
 import type { Attachment, ElementRef, HostProps } from "../../host/types.ts";
 import { withObserver } from "../../runtime/state.ts";
 import { currentRegistry, type Condition } from "../css-registry.ts";
+import { includesProperty, isShorthand } from "../shorthands.ts";
 
 type Handler = (event: any) => void;
 
@@ -35,6 +36,18 @@ const addAttachment = (to: Map<string, Attachment>, attachment: Attachment): Map
   return to.set(name, name === attachment.name ? attachment : { ...attachment, name });
 };
 
+/** Adds declarations. A short property takes the parts away that were there before, so the later one always wins. */
+const merge = (before: ReadonlyMap<string, string>, added: Iterable<readonly [string, string]>): Map<string, string> => {
+  const next = new Map(before);
+  for (const [k, value] of added) {
+    const at = k.indexOf("|") + 1;
+    const property = k.slice(at);
+    if (isShorthand(property)) for (const other of next.keys()) if (other.startsWith(k) && includesProperty(property, other.slice(at))) next.delete(other);
+    next.set(k, value);
+  }
+  return next;
+};
+
 const NESTED = "Modifier conditions (hover, md, ...) cannot be nested.";
 
 /** What every modifier is built from: CSS, attributes, events, and attached behavior. Layers add the named methods. */
@@ -47,9 +60,7 @@ export class ModifierCore {
 
   /** Escape hatch for any CSS property. */
   css(declarations: Record<string, string>): this {
-    const next = new Map(this.data.decls);
-    for (const [p, v] of Object.entries(declarations)) next.set(`${this.data.condition}|${p}`, v);
-    return this.copy({ decls: next });
+    return this.copy({ decls: merge(this.data.decls, Object.entries(declarations).map(([p, v]) => [`${this.data.condition}|${p}`, v] as const)) });
   }
 
   private when(condition: Condition, block: (m: this) => this): this {
@@ -142,7 +153,7 @@ export class ModifierCore {
     if (!other) return this;
     const { data } = other;
     return this.copy({
-      decls: new Map([...this.data.decls, ...this.declsOf(data)]),
+      decls: merge(this.data.decls, this.declsOf(data)),
       inline: new Map([...this.data.inline, ...data.inline]),
       live: new Map([...this.data.live, ...data.live]),
       attributes: new Map([...this.data.attributes, ...data.attributes]),
@@ -150,6 +161,25 @@ export class ModifierCore {
       attachments: [...data.attachments.values()].reduce(addAttachment, new Map(this.data.attachments)),
       ref: data.ref ?? this.data.ref,
     });
+  }
+
+  /** What this chain says about a CSS property when no state or screen size applies, for components that follow it. */
+  declared(property: string): string | undefined {
+    return this.data.decls.get(`base|${property}`);
+  }
+
+  /**
+   * Like then(), for components with a look of their own: what `other` sets counts in every state and on every screen, unless it
+   * says more itself. So a red background stays red while hovering, although the component has another color for that.
+   */
+  overrideWith(other?: ModifierCore): this {
+    if (!other) return this;
+    const own = [...other.data.decls.keys()].filter((k) => k.startsWith("base|")).map((k) => k.slice("base|".length));
+    const isReplaced = (k: string): boolean => {
+      const [condition, property] = k.split("|") as [Condition, string];
+      return condition !== "base" && own.some((p) => p === property || includesProperty(p, property) || includesProperty(property, p));
+    };
+    return this.copy({ decls: new Map([...this.data.decls].filter(([k]) => !isReplaced(k))) }).then(other);
   }
 
   equals(other: unknown): boolean {

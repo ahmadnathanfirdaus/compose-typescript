@@ -1,9 +1,8 @@
-import { fadeIn, fadeOut, Modifier } from "../../framework.ts";
-import type { ModalParts } from "../../building-blocks/index.ts";
+import { fadeIn, fadeOut, Modifier, type BasicDialogProps, type ModifierChain } from "../../framework.ts";
 import { Colors } from "../theme/theme.ts";
 import { themeSpeed, type Speed } from "./theme-speed.ts";
 
 /** The shade behind everything that blocks the page, and how fast the whole of it moves. */
-export const shaded = (speed: Speed) => ({
-  scrim: Modifier.background(Colors.scrim), scrimEnter: fadeIn(), scrimExit: fadeOut(), animationSpec: themeSpeed(speed),
-}) satisfies Partial<ModalParts>;
+export const shaded = (speed: Speed, own?: ModifierChain) => ({
+  scrimModifier: Modifier.background(Colors.scrim).overrideWith(own), scrimEnter: fadeIn(), scrimExit: fadeOut(), animationSpec: themeSpeed(speed),
+}) satisfies Partial<BasicDialogProps>;

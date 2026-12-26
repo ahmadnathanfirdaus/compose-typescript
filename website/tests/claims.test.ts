@@ -38,8 +38,8 @@ test("docs/files: the presets exist by the names that are used", () => {
   expect(Object.keys(IMAGE_PRESETS)).toEqual(["original", "high", "medium", "small"]);
 });
 
-test("components/text: twelve styles", () => {
-  expect(Object.keys(Typography)).toHaveLength(12);
+test("components/text: thirteen styles", () => {
+  expect(Object.keys(Typography)).toHaveLength(13);
   expect(Object.keys(Typography)[0]).toBe("displayLarge");
   expect(Object.keys(Typography).at(-1)).toBe("labelSmall");
 });

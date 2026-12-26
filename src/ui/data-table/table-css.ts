@@ -1,51 +1,87 @@
-import { widgetCss } from "../../framework.ts";
-import { Colors, Motion, Shapes } from "../theme/theme.ts";
+import { mix, widgetCss } from "../../framework.ts";
+import { keyRule } from "../table/key-rule.ts";
+import { CELL, HEAD_CELL, ROW, TABLE, tableColor, textRule } from "../table/table-css.ts";
+import { Colors, Motion, Shapes, Sizes, Typography } from "../theme/theme.ts";
 
-const CELL = ":is(td,th)";
 const HEADER_TOP = "calc(var(--k-top-bar-height,0px) + env(safe-area-inset-top,0px))";
+/** The frame of a DataTable, which is also that of a plain Table. */
+const FRAME = "[data-k-dt-box]";
+const only = (selector: string) => selector.replace("[data-k-table]", FRAME);
+const [OWN_TABLE, OWN_ROW, OWN_CELL, OWN_HEAD] = [TABLE, ROW, CELL, HEAD_CELL].map(only);
+const LINE = tableColor("border");
+/** ComposeUiTheme({ density: "compact" }) for the frame only, without an element of its own: changing the density keeps the rows and the place in them. */
+const COMPACT_RULE = "--ui-sizes-control:34px;--ui-sizes-small:28px;--ui-sizes-large:44px;--ui-sizes-edge:2px;--ui-sizes-edgeLarge:3px;--ui-sizes-row:max(34px,var(--ui-sizes-touch))";
+/** What the button in a head does not have on its own: the way it is sorted, as a small key. */
+const SORT = "[data-k-dt-sort]";
 
 /** Written as rules, because container queries, pinned columns, and the change to cards cannot be atomic classes. */
 export const useTableCss = widgetCss("data-table", [
-  "[data-k-dt]{container:k-dt/inline-size;--k-dt-surface:var(--ui-colors-surface);--k-dt-pad:12px}[data-k-dt=compact]{--k-dt-pad:4px}",
+  "[data-k-dt]{container:k-dt/inline-size}",
+  // Everything in the frame gets smaller, checkboxes and buttons included, and the tools above it stay as they are.
+  `[data-k-dt=compact] ${FRAME}{${COMPACT_RULE};${textRule(Typography.bodySmall)}}`,
   "[data-k-dt-card-only]{display:none}",
   // Without its own height only the sideways direction scrolls. The other one has to say so, or it counts as scrolling too.
-  "[data-k-dt-box]{overflow:auto hidden;overscroll-behavior-x:contain;border-radius:inherit}[data-k-dt-box=tall]{overflow:auto;overscroll-behavior:contain;scroll-padding-top:52px}",
+  `${FRAME}{overflow:auto hidden}${FRAME}[data-k-dt-box=tall]{overflow:auto;overscroll-behavior:contain;scroll-padding-top:52px}`,
   // All columns fit: without a box that scrolls in between, the header can stick to the screen.
-  "[data-k-dt-box=wide][data-k-fits]{overflow:clip}",
-  "[data-k-dt] table{table-layout:fixed;border-collapse:separate;border-spacing:0}",
-  `[data-k-dt] table ${CELL}{padding:var(--k-dt-pad) 12px;border-bottom:1px solid ${Colors.outline};background:inherit;overflow-wrap:break-word;font-weight:400}`,
-  `[data-k-dt] tr{background:var(--k-dt-surface)}[data-k-dt] tr[data-k-selected]{background:${Colors.primaryContainer}}`,
-  `@media (hover:hover){[data-k-dt] tbody tr[data-k-row]:not([data-k-selected]):hover{background:${Colors.surfaceContainer}}}`,
-  "[data-k-dt] thead th{position:sticky;top:0;z-index:2;font-weight:600;padding-block:0;height:48px;vertical-align:middle}",
-  `[data-k-dt-box=wide] thead th{top:${HEADER_TOP}}`,
-  `[data-k-dt] tbody ${CELL}{scroll-margin-block:calc(${HEADER_TOP} + 56px) 16px}`,
-  "[data-k-dt] th[scope=row]{font-weight:600}[data-k-dt] tfoot :is(td,th){font-weight:600;border-bottom:0}",
-  `[data-k-dt] ${CELL}[data-k-pin]{position:sticky;z-index:1}[data-k-dt] thead th[data-k-pin]{z-index:3}`,
-  `[data-k-dt] ${CELL}[data-k-pin=end]{box-shadow:-1px 0 ${Colors.outline}}[data-k-dt] ${CELL}[data-k-pin=start]{box-shadow:1px 0 ${Colors.outline}}`,
-  "[data-k-dt] [data-k-tool]{padding:0!important;text-align:center}",
-  "[data-k-dt] tr[data-k-spacer] td{padding:0;border:0}",
-  `[data-k-dt] ${CELL}:focus-visible{outline-offset:-2px}`,
+  `${FRAME}[data-k-dt-box=wide][data-k-fits]{overflow:clip}`,
+  `${OWN_TABLE}{table-layout:fixed}`,
+  `${OWN_CELL}{background:inherit}`,
+  // Something has to be behind the cells that stay while others move below them.
+  `${OWN_TABLE}>:is(tbody,tfoot)>tr{background:${tableColor("container")}}${OWN_ROW}[data-k-selected]{background:${tableColor("selected")}}`,
+  `@media (hover:hover){${OWN_ROW}[data-k-row]:not([data-k-selected]):hover{background:${tableColor("hover")}}}`,
+  `${OWN_HEAD}{position:sticky;top:0;z-index:2}`,
+  `${FRAME}[data-k-dt-box=wide]>table>thead>tr>th{top:${HEADER_TOP}}`,
+  `${OWN_TABLE}>tbody>tr>*{scroll-margin-block:calc(${HEADER_TOP} + 56px) 16px}`,
+  `${OWN_CELL}[data-k-pin]{position:sticky;z-index:1}${OWN_HEAD}[data-k-pin]{z-index:3}`,
+  // A line where the columns that stay end.
+  `${OWN_CELL}[data-k-pin=start]:where(:not(:has(+[data-k-pin=start]))){border-inline-end:1px solid ${LINE}}` +
+    `${OWN_CELL}[data-k-pin=end]:where(:not([data-k-pin=end]+*)){border-inline-start:1px solid ${LINE}}`,
+  // On the line of the text they would make the row a little higher, and by parts of a pixel.
+  `${OWN_CELL}[data-k-tool]{padding:0;text-align:center}${OWN_CELL}[data-k-tool]>*{vertical-align:top}`,
+  `${OWN_ROW}[data-k-spacer]>td{padding:0;border:0}${OWN_ROW}[data-k-details]>td{border:0;white-space:normal}`,
+  `${OWN_CELL}:focus-visible{outline-offset:-2px}`,
+  // The chosen row is also marked at its beginning, for people who do not see the color.
+  `${OWN_ROW}[data-k-selected]>:where(:first-child:not([data-k-pin])){position:relative}` +
+    `${OWN_ROW}[data-k-selected]>:first-child::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:${tableColor("indicator")}}` +
+    `@media (forced-colors:active){${OWN_ROW}[data-k-selected]>:first-child::after{forced-color-adjust:none;background:Highlight}}`,
+  // Heads that sort lie flat, because a row of raised ones would be louder than the rows. The arrows say that they can be pressed.
+  `${OWN_HEAD}:has(>${SORT}){padding:0}` +
+    `${SORT}{display:flex;align-items:center;gap:6px;width:100%;height:100%;min-height:${Sizes.control};padding:4px 12px;border:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer;transition:background-color ${Motion.fast} ease-out}` +
+    `th[data-k-align=center]>${SORT}{justify-content:center}` +
+    // The arrow goes to the other side, so the name lines up with the numbers below it.
+    `th[data-k-align=end]>${SORT}{flex-direction:row-reverse}`,
+  `@media (hover:hover){${SORT}:hover{background:${mix(tableColor("content"), 8, tableColor("headerContainer"))};color:${tableColor("content")}}}` +
+    `${SORT}:active{background:${mix(tableColor("content"), 14, tableColor("headerContainer"))}}${SORT}:focus-visible{outline-offset:-3px}` +
+    `:is([aria-sort=ascending],[aria-sort=descending])>${SORT}{color:${tableColor("content")}}`,
+  `[data-k-dt-arrow]{display:grid;place-items:center;flex-shrink:0;width:18px;height:18px;border-radius:${Shapes.extraSmall};color:${Colors.controlOutline}}` +
+    `[aria-sort=descending]>${SORT}>[data-k-dt-arrow]>svg{rotate:180deg}` +
+    `:is([aria-sort=ascending],[aria-sort=descending])>${SORT}>[data-k-dt-arrow]{${keyRule({ color: Colors.key, contentColor: Colors.primaryText, edge: Colors.keyEdge })}}`,
   `[data-k-resize]{position:absolute;inset-block:0;inset-inline-end:0;width:16px;cursor:col-resize;touch-action:none;border-radius:${Shapes.extraSmall}}` +
-    `[data-k-resize]::after{content:"";position:absolute;inset-block:12px;inset-inline-end:0;width:1px;background:${Colors.outline};transition:width ${Motion.fast},background ${Motion.fast}}` +
-    `[data-k-resize]:is(:hover,:focus-visible,[data-k-active])::after{width:3px;background:${Colors.primary}}`,
+    `[data-k-resize]::after{content:"";position:absolute;inset-block:12px;inset-inline-end:0;width:1px;background:${LINE};transition:width ${Motion.fast},background ${Motion.fast}}` +
+    `[data-k-resize]:is(:hover,:focus-visible,[data-k-active])::after{width:3px;background:${tableColor("indicator")}}[data-k-resize]:focus-visible{outline-offset:-3px}` +
+    // At the end of the table, and next to the line of a column that stays, one line is enough.
+    `:is(${OWN_HEAD}[data-k-pin],${OWN_HEAD}:last-child)>[data-k-resize]:not(:hover,:focus-visible,[data-k-active])::after{background:none}`,
   // Fingers need more room than the line has.
   "@media (pointer:coarse){[data-k-resize]{width:28px}}",
 ]);
 
 const cardRules = (width: number): string => {
   const at = `[data-k-dt-cards="${width}"]`;
+  const table = `${at}>*>${FRAME}>table`;
+  const cell = `${table}>:is(tbody,tfoot)>tr>:is(td,th)`;
   return `@container k-dt (max-width:${width}px){` + [
     `${at} [data-k-dt-card-only]{display:block}`,
-    `${at} [data-k-dt-box=wide]{overflow:clip}`,
-    `${at} table{display:block;width:100%!important;min-width:0!important}`,
-    `${at} :is(colgroup,thead){display:none}${at} :is(tbody,tfoot,caption){display:block}`,
-    `${at} tr{display:flex;flex-wrap:wrap;align-items:center;padding:12px 0;border-bottom:1px solid ${Colors.outline}}`,
-    `${at} table ${CELL}{display:grid;grid-template-columns:minmax(6rem,38%) minmax(0,1fr);gap:12px;align-items:center;flex:1 0 100%;padding:4px;border:0;text-align:start!important;position:static;box-shadow:none}`,
-    `${at} ${CELL}[data-label]::before{content:attr(data-label);color:${Colors.muted};font-weight:500;font-size:.875rem}`,
+    `${at}>*>${FRAME}[data-k-dt-box=wide]{overflow:clip}`,
+    `${table}{display:block;width:100%!important;min-width:0!important}`,
+    `${table}>:is(colgroup,thead){display:none}${table}>:is(tbody,tfoot,caption){display:block}`,
+    `${table}>:is(tbody,tfoot)>tr{position:relative;display:flex;flex-wrap:wrap;align-items:center;padding:8px 4px}${table}>tbody>tr+tr,${table}>tfoot>tr{border-top:1px solid ${LINE}}`,
+    `${cell},${cell}[data-k-pin]{display:grid;grid-template-columns:minmax(min(6rem,38%),38%) minmax(0,1fr);gap:12px;align-items:center;flex:1 0 100%;padding:4px 12px;border:0;text-align:start;position:static}`,
+    `${cell}[data-label]::before{content:attr(data-label);${textRule(Typography.bodySmall)};color:${tableColor("label")}}`,
     // The name of the row is the title of the card, next to the checkbox and the button for details.
-    `${at} table th[scope=row]{display:block;flex:1 1 0;min-width:0;font-size:1rem}${at} th[scope=row]::before{content:none!important}`,
-    `${at} table [data-k-tool]{display:block;flex:0 0 44px}`,
-    `${at} table :is(td,th)[colspan]{display:block}${at} tr[data-k-spacer]{padding:0;border:0}`,
+    `${cell}[scope=row]{display:block;flex:1 1 0;min-width:0;font-weight:600}${cell}[scope=row]::before{content:none}`,
+    `${cell}[data-k-tool]{display:block;flex:0 0 ${Sizes.control};padding:0}${cell}[data-k-tool]+[scope=row]{padding-inline-start:4px}`,
+    `${cell}[colspan]{display:block}${table}>tbody>tr[data-k-spacer]{padding:0;border:0}${table}>tbody>tr[data-k-details]{border:0;padding-top:0}`,
+    `${table}>tfoot>tr>:is(:empty,[data-k-tool]){display:none}`,
   ].join("") + "}";
 };
 

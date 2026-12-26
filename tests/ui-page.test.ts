@@ -286,8 +286,8 @@ describe("Tabs", () => {
 
   it("have a primary look, and icons without labels that keep a name", () => {
     const look = (more: object) => html(() => Tabs({ label: "T", tabs, selected: "a", onSelect: () => {}, ...more }, () => {}));
-    expect(look({ variant: "primary" }).css).toContain("border-bottom:3px solid var(--ui-colors-primary)");
-    expect(look({}).css).toContain("border-bottom:2px solid var(--ui-colors-primary)");
+    expect(look({ variant: "primary" }).css).toContain("background:var(--ui-colors-primary)");
+    expect(look({}).css).toContain("background:var(--ui-colors-key)");
     expect(look({ hideLabels: true }).html).toMatch(/aria-label="C"/);
   });
 });

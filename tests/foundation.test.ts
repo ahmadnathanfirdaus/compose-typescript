@@ -90,7 +90,7 @@ describe("MaterialTheme", () => {
       Text("x", { color: Colors.primary })));
     expect(html).toMatch(/^<div class="[^"]+"[^>]*><span/);
     expect(html).toContain("--ui-colors-primary:light-dark(#a00,#f88)");
-    expect(html).toContain("--ui-colors-primaryContainer:color-mix(");
+    expect(html).toContain("--ui-colors-primaryContainer:light-dark(oklch(from var(--ui-colors-primary)");
     expect(html).toContain("--ui-corners-medium:2px");
     expect(html).not.toContain("--ui-fonts-body");
     expect(html).not.toContain("--ui-colors-surface:");

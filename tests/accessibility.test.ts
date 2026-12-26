@@ -258,8 +258,8 @@ it("a dialog that was opened from a menu goes back to the button of that menu", 
 
 it("a badge grows with the text of the browser", () => {
   const { css } = renderToString(() => Badge({ count: 12 }));
-  expect(css).toContain("height:1.125rem");
-  expect(css).not.toContain("height:18px");
+  expect(css).toContain("height:1.25rem");
+  expect(css).not.toContain("height:20px");
 });
 
 it("selected things and shapes without text stay visible with forced colors", () => {

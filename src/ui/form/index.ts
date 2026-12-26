@@ -1,12 +1,13 @@
 export { TextArea, TextField, type TextAreaProps, type TextFieldProps } from "./text-field.ts";
 export { SecureTextField, type SecureTextFieldProps } from "./secure-text-field.ts";
-export { FieldIconButton, type FieldDecoration, type FieldIconButtonProps } from "./field-box.ts";
+export { FieldIconButton, type FieldDecoration, type FieldIconButtonLook, type FieldIconButtonProps } from "./field-box.ts";
+export { TextFieldDefaults, type FieldColors, type FieldLook, type FieldParts, type FieldState, type FieldVariant, type KeyFieldLook } from "./field-look.ts";
 export * from "./choice.ts";
-export { TriStateCheckbox, type TriStateCheckboxProps } from "./tri-state-checkbox.ts";
+export { Slider, VerticalSlider, type SliderProps, type VerticalSliderProps } from "./slider.ts";
 export { RangeSlider, type RangeSliderProps } from "./range-slider.ts";
-export { VerticalSlider, type VerticalSliderProps } from "./vertical-slider.ts";
-export { Autocomplete, type AutocompleteProps } from "./autocomplete.ts";
-export { HighlightedText, type HighlightedTextProps } from "./highlighted-text.ts";
+export type { SliderColors, SliderLook, SliderMarks } from "./slider-parts.ts";
+export { Autocomplete, type AutocompleteLook, type AutocompleteProps } from "./autocomplete.ts";
+export { HighlightedText, type HighlightedTextLook, type HighlightedTextProps } from "./highlighted-text.ts";
 export {
-  SearchBar, SearchSuggestion, SearchSuggestionList, type SearchBarProps, type SearchSuggestionProps,
+  SearchBar, SearchSuggestion, SearchSuggestionList, type SearchBarLook, type SearchBarProps, type SearchSuggestionLook, type SearchSuggestionProps,
 } from "./search-bar.ts";

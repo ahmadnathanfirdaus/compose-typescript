@@ -1,14 +1,21 @@
-import { rememberLocale, remember, Alignment, Arrangement, Modifier, Column, Row } from "../../../framework.ts";
-import { ModalSurface, type ModalProps } from "../../../building-blocks/index.ts";
+import { BasicDialog, rememberLocale, remember, Alignment, Arrangement, Modifier, Column, Row } from "../../../framework.ts";
+import type { ModalProps } from "../../../building-blocks/index.ts";
 import { formatDate, DatePickerState, rememberToday, type LocalDate } from "../../../date/index.ts";
-import { Colors, Typography } from "../../theme/theme.ts";
+import { lookFor, type Look } from "../../look/customize.ts";
+import { Colors, Spacing, Typography } from "../../theme/theme.ts";
 import { Button } from "../../button/button.ts";
-import { centered } from "../../overlay/dialog.ts";
+import { inTheMiddle, modalOf } from "../../overlay/dialog.ts";
 import { Text } from "../../text/text.ts";
 import { rememberDateLabels } from "../labels.ts";
-import { Calendar, type CalendarOptions } from "./calendar.ts";
+import { Calendar, type CalendarColors, type CalendarOptions, type CalendarParts } from "./calendar.ts";
 
-export interface DatePickerDialogProps extends CalendarOptions, ModalProps {
+/** `shape`, `contentPadding`, and the color `container` are for the dialog, and everything else for the calendar in it. */
+export interface DatePickerDialogLook extends Look<CalendarColors, CalendarParts | "scrim" | "heading" | "actions"> {}
+declare module "../../look/customize.ts" {
+  interface ComponentLooks { datePickerDialog: DatePickerDialogLook }
+}
+
+export interface DatePickerDialogProps extends CalendarOptions, ModalProps, DatePickerDialogLook {
   /** What the date is for, e.g. "Birthday". Shown above the calendar. */
   label: string;
   /** The date to begin with. */
@@ -20,13 +27,13 @@ export interface DatePickerDialogProps extends CalendarOptions, ModalProps {
   onConfirm: (date: LocalDate) => void;
 }
 
-const panel = centered.panel.css({ width: "min(376px, calc(100vw - 32px))" });
-const surface = Modifier.background(Colors.surface).padding(12).borderRadius(12);
-
 /** Asks for a date. Nothing changes until the button that confirms is pressed. */
-export const DatePickerDialog = (p: DatePickerDialogProps): void => {
+export const DatePickerDialog = (props: DatePickerDialogProps): void => {
+  const p: DatePickerDialogProps = { ...props, ...lookFor("datePickerDialog", props) };
   const today = p.today ?? rememberToday(p.timeZone).value;
-  ModalSurface(p, { ...centered, panel, surface, aria: { "aria-label": p.label } }, () => DialogContent({ ...p, today }));
+  const { shape, contentPadding = Spacing.medium, colors, parts, modifier } = p;
+  const dialog = inTheMiddle({ shape, contentPadding, modifier, colors: { container: colors?.container }, parts: { scrim: parts?.scrim } }, "min(376px, calc(100vw - 32px))");
+  BasicDialog({ ...modalOf(p), label: p.label, ...dialog }, () => DialogContent({ ...p, today }));
 };
 
 const DialogContent = (p: Omit<DatePickerDialogProps, "today"> & { today: LocalDate | null }): void => {
@@ -34,18 +41,19 @@ const DialogContent = (p: Omit<DatePickerDialogProps, "today"> & { today: LocalD
   const locale = p.locale ?? rememberLocale();
   const state = remember(() => new DatePickerState({ initialDate: p.value, initialMonth: p.initialMonth }));
   const date = state.selectedDate;
+  const { parts = {} } = p;
   Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(8), horizontalAlignment: Alignment.CenterHorizontally }, () => {
-    Column({ modifier: Modifier.fillMaxWidth().padding({ horizontal: 12, top: 8 }) }, () => {
+    Column({ modifier: Modifier.fillMaxWidth().padding({ horizontal: 12, top: 8 }).overrideWith(parts.heading) }, () => {
       Text(p.label, { as: "h2", style: Typography.label, color: Colors.muted });
       Text(date ? formatDate(date, locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "–", {
         style: Typography.headlineSmall, modifier: Modifier.attr("aria-live", "polite"),
       });
     });
     Calendar({
-      ...p, modifier: undefined, component: "DatePickerDialog", display: state, marks: { selected: date ? [date] : [] }, autofocus: true,
+      ...p, modifier: undefined, component: "DatePickerDialog", display: state, marks: { selected: date ? [date] : [] }, autofocus: true, isBare: true,
       onPick: (picked) => state.select(picked),
     });
-    Row({ modifier: Modifier.fillMaxWidth(), horizontalArrangement: Arrangement.spacedBy(8, Arrangement.End) }, () => {
+    Row({ modifier: Modifier.fillMaxWidth().overrideWith(parts.actions), horizontalArrangement: Arrangement.spacedBy(8, Arrangement.End) }, () => {
       Button({ variant: "text", onClick: p.onDismissRequest }, () => Text(labels.cancel));
       Button({ enabled: date !== null, onClick: () => { if (date) p.onConfirm(date); } }, () => Text(labels.confirm));
     });

@@ -1,10 +1,13 @@
 import { rememberCoroutineScope, remember, mutableStateOf, Alignment, Arrangement, Modifier, Row, Announcement } from "../../framework.ts";
 import { copyText } from "../../device/index.ts";
-import { Colors, Shapes, Typography } from "../theme/theme.ts";
+import { Colors, Shapes, Sizes, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
 import { Text } from "../text/text.ts";
 import { toClipboardText } from "./csv.ts";
 import { selectionOf, visibleColumns, type TableContext } from "./table-context.ts";
+
+/** The color of the rows it is about. */
+const bar = Modifier.fillMaxWidth().color(Colors.onSurface).borderRadius(Shapes.medium).heightIn({ min: Sizes.control }).padding({ horizontal: 12, vertical: 4 });
 
 /** What can be done with the selected rows. */
 export const SelectionBar = <T>(c: TableContext<T>): void => {
@@ -19,8 +22,8 @@ export const SelectionBar = <T>(c: TableContext<T>): void => {
   if (!hasSelection) return;
   const all = selectionOf(c);
   Row({
-    modifier: Modifier.fillMaxWidth().background(Colors.primaryContainer).color(Colors.onPrimaryContainer).borderRadius(Shapes.small).padding({ horizontal: 12, vertical: 4 }),
-    wrap: true, verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(8),
+    modifier: bar.background(p.colors?.selected ?? Colors.selected).overrideWith(p.parts?.selectionBar),
+    wrap: true, verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(8, Arrangement.End),
   }, () => {
     Text(labels.selected(count), { style: Typography.label, modifier: Modifier.css({ "margin-inline-end": "auto" }) });
     if (count < c.totalItems) {

@@ -1,8 +1,11 @@
 import { keepFocusInside, key, DisposableEffect, remember, mutableStateOf, Modifier, Element, type WithModifier } from "../../framework.ts";
 import { MediaSessionControls, formatMediaTime, type MediaInfo } from "../../video/index.ts";
 import { rememberAudioPlayerState, type AudioPlayerState, type PlaylistState } from "../../audio/index.ts";
+import { lookFor, lookModifier, type Look } from "../look/customize.ts";
+import { fittingColors } from "../table/fitting-colors.ts";
+import { raised } from "../look/relief.ts";
 import { useMotionCss } from "../theme/motion-css.ts";
-import { Colors, Shapes, Typography } from "../theme/theme.ts";
+import { Colors, Shapes, Sizes, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import { MediaButton } from "../player/media-button.ts";
 import { MediaIcons } from "../player/media-icons.ts";
@@ -13,7 +16,17 @@ import { VolumeControl } from "../player/volume-control.ts";
 import { AudioPlayerDefaults, type AudioPlayerLabels } from "./labels.ts";
 import { WaveformBar } from "./waveform-bar.ts";
 
-export interface AudioPlayerProps extends WithModifier {
+/** `label` is the time and the name of the artist, `track` the part that still has to come, and `indicator` the part that was played. */
+export type AudioPlayerColors = "container" | "content" | "label" | "track" | "indicator" | "error";
+/** `button` is every small button, and `controls` the row they are in. */
+export type AudioPlayerParts = "button" | "playButton" | "seekBar" | "time" | "controls" | "artwork" | "title" | "text";
+/** It has no plate of its own, because it often lies on a card or in a chat bubble: give it `colors.container` and `contentPadding`. */
+export interface AudioPlayerLook extends Look<AudioPlayerColors, AudioPlayerParts> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { audioPlayer: AudioPlayerLook }
+}
+
+export interface AudioPlayerProps extends WithModifier, AudioPlayerLook {
   src?: string;
   /** Several formats, best first. */
   sources?: readonly { src: string; type?: string }[];
@@ -61,6 +74,7 @@ interface PartProps {
   player: AudioPlayerState;
   labels: AudioPlayerLabels;
   item: Item;
+  look: AudioPlayerLook;
 }
 
 /**
@@ -68,7 +82,9 @@ interface PartProps {
  *
  *   AudioPlayer({ variant: "compact", src, durationMs, waveform, contentDescription: "Voice message" });
  */
-export const AudioPlayer = (p: AudioPlayerProps): void => {
+export const AudioPlayer = (props: AudioPlayerProps): void => {
+  const p: AudioPlayerProps = { ...props, ...lookFor("audioPlayer", props) };
+  const look: AudioPlayerLook = { colors: fittingColors(p.colors), parts: p.parts };
   const own = rememberAudioPlayerState();
   const player = p.player ?? own;
   const labels = { ...AudioPlayerDefaults.labels, ...p.labels };
@@ -99,13 +115,15 @@ export const AudioPlayer = (p: AudioPlayerProps): void => {
       .css({ display: "flex", "flex-direction": "column", "justify-content": "center" }).heightIn({ min: isCompact ? 54 : 96 })
       // The width decides which buttons fit, so it cannot follow from the content: a bubble needs a lower limit.
       .widthIn({ min: isCompact ? 200 : 260 })
-      .attrs({ "data-k-media-player": "", role: "group", "aria-label": p.contentDescription }).then(keepFocusInside()).then(p.modifier),
+      .attrs({ "data-k-media-player": "", role: "group", "aria-label": p.contentDescription }).then(keepFocusInside())
+      .css({ ...(p.colors?.container && { background: p.colors.container }), ...(look.colors?.content && { color: look.colors.content }) })
+      .overrideWith(lookModifier({ shape: p.shape ?? (p.colors?.container && Shapes.medium), textStyle: p.textStyle, contentPadding: p.contentPadding })).overrideWith(p.modifier),
   }, () => {
     AudioSurface({ player, item, controls: !isOnPage.value, label: p.contentDescription, loop: p.loop, preload: p.preload });
     if (!isOnPage.value) return;
-    if (player.error) return AudioError({ player, labels, item });
-    if (isCompact) CompactControls({ player, labels, item, speeds: p.speeds ?? COMPACT_SPEEDS });
-    else FullControls({ player, labels, item, playlist, onPrevious: previous, speeds: p.speeds ?? DEFAULT_SPEEDS });
+    if (player.error) return AudioError({ player, labels, item, look });
+    if (isCompact) CompactControls({ player, labels, item, look, speeds: p.speeds ?? COMPACT_SPEEDS });
+    else FullControls({ player, labels, item, look, playlist, onPrevious: previous, speeds: p.speeds ?? DEFAULT_SPEEDS });
   });
   if (item.info) {
     MediaSessionControls({ player, info: item.info, onNext: playlist?.hasNext ? () => void playlist.next() : undefined, onPrevious: playlist ? previous : undefined });
@@ -127,94 +145,94 @@ const AudioSurface = (p: { player: AudioPlayerState; item: Item; controls: boole
   });
 };
 
-const PlayButton = ({ player, labels, size }: { player: AudioPlayerState; labels: AudioPlayerLabels; size: number }): void => {
+const playKey = raised({ color: Colors.primary, contentColor: Colors.onPrimary, edge: Colors.primaryEdge });
+const PlayButton = ({ player, labels, look, width }: Omit<PartProps, "item"> & { width: string }): void => {
   const { isPlaying, hasEnded, isLoading } = player;
   MediaButton({
     label: isPlaying ? labels.pause : hasEnded ? labels.replay : labels.play, onClick: player.togglePlaying,
-    modifier: Modifier.size(size).css({ "background-color": Colors.primary }).color(Colors.onPrimary).focus((m) => m.css({ "outline-color": Colors.primary, "outline-offset": "2px" }))
-      .hover((m) => m.css({ "background-color": Colors.primary, filter: "brightness(1.1)" })),
+    modifier: playKey.width(width).height(Sizes.row).overrideWith(look.parts?.playButton),
   }, () => {
     Element("span", { modifier: Modifier.css({ display: "inline-flex" }), attrs: { "data-k-motion": isLoading ? "pulse" : undefined } }, () =>
       (isPlaying ? MediaIcons.pause() : MediaIcons.play()));
   });
 };
 
-const Progress = ({ player, labels, item }: PartProps): void => {
+const Progress = ({ player, labels, item, look: { colors = {}, parts } }: PartProps): void => {
+  const { track, indicator } = colors;
   const shared = { player, durationMs: item.durationMs, label: labels.seek, positionText: labels.position };
-  if (item.waveform?.length) WaveformBar({ ...shared, peaks: item.waveform });
-  else SeekBar({ ...shared, modifier: Modifier.margin({ horizontal: 8 }) });
+  if (item.waveform?.length) WaveformBar({ ...shared, peaks: item.waveform, color: indicator, restColor: track, modifier: parts?.seekBar });
+  else SeekBar({ ...shared, colors: { ...(track && { track }), ...(indicator && { fill: indicator }) }, modifier: Modifier.margin({ horizontal: 10 }).overrideWith(parts?.seekBar) });
 };
 
-const Time = (millis: number | null): void => {
+const Time = (millis: number | null, { colors, parts }: AudioPlayerLook): void => {
   Text(formatMediaTime(millis), {
-    style: Typography.labelSmall, color: Colors.muted, modifier: Modifier.css({ "font-variant-numeric": "tabular-nums", "flex-shrink": "0" }),
+    style: Typography.labelSmall, color: colors?.label ?? Colors.muted, modifier: Modifier.css({ "font-variant-numeric": "tabular-nums", "flex-shrink": "0" }).overrideWith(parts?.time),
   });
 };
 
 const CompactControls = (p: PartProps & { speeds: readonly number[] }): void => {
-  const { player, labels, item, speeds } = p;
+  const { player, labels, item, speeds, look } = p;
   const { rate } = player;
   const positionMs = rememberPositionSeconds(player) * 1000;
   const isStarted = positionMs > 0 || player.isPlaying;
-  Element("div", { modifier: Modifier.css({ display: "flex", "align-items": "center", gap: "8px" }) }, () => {
-    PlayButton({ player, labels, size: 44 });
-    Progress({ player, labels, item });
+  Element("div", { modifier: Modifier.css({ display: "flex", "align-items": "center", gap: "8px" }).overrideWith(look.parts?.controls) }, () => {
+    PlayButton({ player, labels, look, width: Sizes.row });
+    Progress({ player, labels, item, look });
     // How long it is before playing, and how far it is after that: one number is enough in a bubble.
-    Time(isStarted ? positionMs : player.durationMs ?? item.durationMs);
+    Time(isStarted ? positionMs : player.durationMs ?? item.durationMs, look);
     if (speeds.length > 1) {
       const next = speeds[(speeds.indexOf(rate) + 1) % speeds.length];
       Element("div", { attrs: { "data-k-media-tight": "" } }, () => {
-        MediaButton({ label: `${labels.speed}: ${speedText(rate)}`, onClick: () => player.setRate(next) }, () =>
-          Text(speedText(rate), { style: Typography.labelSmall, fontWeight: 600 }));
+        MediaButton({ label: `${labels.speed}: ${speedText(rate)}`, onClick: () => player.setRate(next), modifier: look.parts?.button }, () =>
+          Text(speedText(rate), { style: Typography.labelSmall }));
       });
     }
   });
 };
 
 const FullControls = (p: PartProps & { playlist?: PlaylistState; onPrevious: () => void; speeds: readonly number[] }): void => {
-  const { player, labels, item, playlist, speeds } = p;
+  const { player, labels, item, playlist, speeds, look } = p;
+  const { colors = {}, parts = {} } = look;
+  const { button } = parts;
   const { info } = item;
   if (info) {
     Element("div", { modifier: Modifier.css({ display: "flex", "align-items": "center", gap: "12px" }).padding({ bottom: 8 }) }, () => {
       const artwork = info.artwork?.[0];
       if (artwork) {
-        Element("img", { modifier: Modifier.size(56).borderRadius(Shapes.small).css({ "object-fit": "cover", "flex-shrink": "0" }), attrs: { src: artwork.src, alt: "" } });
+        Element("img", { modifier: Modifier.size(56).borderRadius(Shapes.small).css({ "object-fit": "cover", "flex-shrink": "0" }).overrideWith(parts.artwork), attrs: { src: artwork.src, alt: "" } });
       }
       Element("div", { modifier: Modifier.css({ display: "flex", "flex-direction": "column" }).weight() }, () => {
-        Text(info.title, { style: Typography.titleSmall, maxLines: 1 });
-        if (info.artist) Text(info.artist, { style: Typography.bodySmall, color: Colors.muted, maxLines: 1 });
+        Text(info.title, { style: Typography.titleSmall, maxLines: 1, modifier: parts.title });
+        if (info.artist) Text(info.artist, { style: Typography.bodySmall, color: colors.label ?? Colors.muted, maxLines: 1, modifier: parts.text });
       });
     });
   }
   Element("div", { modifier: Modifier.css({ display: "flex", "align-items": "center", gap: "8px" }) }, () => {
-    Time(rememberPositionSeconds(player) * 1000);
-    Progress({ player, labels, item });
-    Time(player.durationMs ?? item.durationMs);
+    Time(rememberPositionSeconds(player) * 1000, look);
+    Progress({ player, labels, item, look });
+    Time(player.durationMs ?? item.durationMs, look);
   });
-  Element("div", { modifier: Modifier.css({ display: "flex", "align-items": "center", "justify-content": "center", gap: "4px" }) }, () => {
+  Element("div", { modifier: Modifier.css({ display: "flex", "align-items": "center", "justify-content": "center", gap: "4px" }).overrideWith(parts.controls) }, () => {
     if (playlist) {
       const { isShuffled, repeat } = playlist;
-      MediaButton({ label: labels.shuffle, pressed: isShuffled, onClick: () => playlist.setShuffled(!isShuffled) }, MediaIcons.shuffle);
-      MediaButton({ label: labels.previous, onClick: p.onPrevious }, MediaIcons.previous);
-      PlayButton({ player, labels, size: 52 });
-      MediaButton({ label: labels.next, enabled: playlist.hasNext, onClick: () => void playlist.next() }, MediaIcons.next);
-      MediaButton({ label: labels.repeat[repeat], onClick: playlist.cycleRepeat, modifier: repeat === "off" ? undefined : Modifier.color(Colors.primary) }, () => {
-        MediaIcons.repeat();
-        if (repeat === "one") Text("1", { fontSize: "0.625rem", fontWeight: 700, modifier: Modifier.css({ "align-self": "flex-start" }).margin({ top: 8, left: -2 }) });
-      });
+      MediaButton({ label: labels.shuffle, pressed: isShuffled, onClick: () => playlist.setShuffled(!isShuffled), modifier: button }, MediaIcons.shuffle);
+      MediaButton({ label: labels.previous, onClick: p.onPrevious, modifier: button }, MediaIcons.previous);
+      PlayButton({ player, labels, look, width: "64px" });
+      MediaButton({ label: labels.next, enabled: playlist.hasNext, onClick: () => void playlist.next(), modifier: button }, MediaIcons.next);
+      MediaButton({ label: labels.repeat[repeat], onClick: playlist.cycleRepeat, isOn: repeat !== "off", modifier: button }, () => (repeat === "one" ? MediaIcons.repeatOne() : MediaIcons.repeat()));
     } else {
-      PlayButton({ player, labels, size: 52 });
+      PlayButton({ player, labels, look, width: "64px" });
     }
-    if (speeds.length) Element("div", { attrs: { "data-k-media-extra": "" } }, () => SpeedMenu({ player, speeds, label: labels.speed }));
-    Element("div", { attrs: { "data-k-media-extra": "" }, modifier: Modifier.color(Colors.onSurface) }, () => {
-      Element("div", { modifier: Modifier.css({ display: "flex", "align-items": "center" }) }, () => VolumeControl({ player, labels }));
+    if (speeds.length) Element("div", { attrs: { "data-k-media-extra": "" } }, () => SpeedMenu({ player, speeds, label: labels.speed, button }));
+    Element("div", { attrs: { "data-k-media-extra": "" } }, () => {
+      Element("div", { modifier: Modifier.css({ display: "flex", "align-items": "center" }) }, () => VolumeControl({ player, labels, button, look: { colors: { track: colors.track, indicator: colors.indicator } } }));
     });
   });
 };
 
-const AudioError = ({ player, labels }: PartProps): void => {
+const AudioError = ({ player, labels, look: { colors, parts } }: PartProps): void => {
   Element("div", { modifier: Modifier.css({ display: "flex", "align-items": "center", gap: "8px" }), attrs: { role: "alert" } }, () => {
-    Text(labels.error, { style: Typography.bodySmall, color: Colors.error, modifier: Modifier.weight() });
-    MediaButton({ label: labels.retry, onClick: () => void player.play() }, MediaIcons.replay);
+    Text(labels.error, { style: Typography.bodySmall, color: colors?.error ?? Colors.error, modifier: Modifier.weight() });
+    MediaButton({ label: labels.retry, onClick: () => void player.play(), modifier: parts?.button }, MediaIcons.replay);
   });
 };

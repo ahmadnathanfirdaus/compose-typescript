@@ -7,7 +7,7 @@ components: Text, RichText, BulletList, NumberedList, ListItem
 
 ## Styles
 
-`Typography` has twelve styles, from `displayLarge` to `labelSmall`. The large ones shrink on narrow screens by themselves.
+`Typography` has thirteen styles, from `displayLarge` to `labelSmall`. The large ones shrink on narrow screens by themselves.
 
 ::example text/styles
 

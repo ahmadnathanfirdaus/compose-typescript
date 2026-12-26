@@ -1,6 +1,7 @@
 import { key, remember, rememberId, mutableStateOf, Alignment, Arrangement, Modifier, Element, Column, Row, Box, Icon } from "../../framework.ts";
 import { saveBlob } from "../../network/index.ts";
-import { Colors, Shapes, Typography } from "../theme/theme.ts";
+import { plate, PRESSED } from "../look/relief.ts";
+import { Sizes, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
 import { SegmentedButton, SingleChoiceSegmentedButtonRow } from "../button/segmented-button.ts";
 import { Checkbox, Select } from "../form/choice.ts";
@@ -17,6 +18,9 @@ import { canSort } from "./table-query.ts";
 const LENS = ["M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14", "M16 16l4.5 4.5"];
 const ICONS = { filters: "M4 6h16M7 12h10M10 18h4", view: "M4 5h16v14H4zM10 5v14M15 5v14", export: "M12 4v11M7 11l5 5 5-5M5 20h14" };
 
+/** The key stays down while what it opened is there. */
+const whileOpen = (isOpen: boolean) => (isOpen ? Modifier.css(PRESSED) : Modifier);
+
 /** Search, filters, columns, and the file, above the table. Nothing is there when the table has none of these. */
 export const TableToolbar = <T>(c: TableContext<T>): void => {
   const { p, state, labels } = c;
@@ -27,9 +31,9 @@ export const TableToolbar = <T>(c: TableContext<T>): void => {
   const count = state.activeFilterCount;
 
   if (p.searchable || filtered.length || p.hasViewMenu || hasExport || p.toolbar) {
-    Row({ modifier: Modifier.fillMaxWidth(), wrap: true, verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(8) }, () => {
+    Row({ modifier: Modifier.fillMaxWidth().overrideWith(p.parts?.toolbar), wrap: true, verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(8) }, () => {
       if (p.searchable) {
-        Element("search", { modifier: Modifier.css({ flex: "1 1 220px" }) }, () => TextField({
+        Element("search", { modifier: Modifier.css({ flex: "1 1 220px", "min-width": "0", "max-width": "100%" }) }, () => TextField({
           label: labels.search, hideLabel: true, placeholder: labels.search, type: "search", value: state.search, onValueChange: (text) => state.setSearch(text),
           leadingIcon: () => Icon(LENS, { size: 20 }),
         }));
@@ -38,7 +42,7 @@ export const TableToolbar = <T>(c: TableContext<T>): void => {
       if (filtered.length) {
         Button({
           variant: count ? "tonal" : "outlined", onClick: () => { isOpen.value = !isOpen.value; }, leadingIcon: () => Icon(ICONS.filters, { size: 18 }),
-          modifier: Modifier.attrs({ "aria-expanded": String(isOpen.value), "aria-controls": isOpen.value ? panelId : undefined }),
+          modifier: whileOpen(isOpen.value).attrs({ "aria-expanded": String(isOpen.value), "aria-controls": isOpen.value ? panelId : undefined }),
         }, () => Text(count ? `${labels.filters} (${count})` : labels.filters));
       }
       if (p.hasViewMenu) ViewMenu(c);
@@ -55,7 +59,7 @@ export const TableToolbar = <T>(c: TableContext<T>): void => {
   }
   if (isOpen.value) {
     Column({
-      modifier: Modifier.id(panelId).fillMaxWidth().padding(16).background(Colors.surfaceVariant).borderRadius(Shapes.medium).semantics({ role: "group", label: labels.filters }),
+      modifier: plate().id(panelId).fillMaxWidth().padding(16).semantics({ role: "group", label: labels.filters }).overrideWith(p.parts?.filters),
       verticalArrangement: Arrangement.spacedBy(16),
     }, () => {
       Element("div", {
@@ -66,7 +70,7 @@ export const TableToolbar = <T>(c: TableContext<T>): void => {
         }
       });
       // Always there, so it does not take the focus with it once nothing is filtered.
-      Button({ variant: "text", onClick: () => state.clearFilters() }, () => Text(labels.clearFilters));
+      Button({ variant: "text", onClick: () => state.clearFilters(), modifier: Modifier.css({ "margin-inline-start": "-16px" }) }, () => Text(labels.clearFilters));
     });
   }
   if (p.cardsBelow !== false && (p.selectable || p.columns.some(canSort))) {
@@ -80,7 +84,7 @@ const ViewMenu = <T>({ p, state, labels }: TableContext<T>): void => {
   Box(() => {
     Button({
       variant: "outlined", onClick: () => { isOpen.value = !isOpen.value; }, leadingIcon: () => Icon(ICONS.view, { size: 18 }),
-      modifier: Modifier.attrs({ "aria-haspopup": "dialog", "aria-expanded": String(isOpen.value) }),
+      modifier: whileOpen(isOpen.value).attrs({ "aria-haspopup": "dialog", "aria-expanded": String(isOpen.value) }),
     }, () => Text(labels.view));
     Popup({ expanded: isOpen.value, onDismissRequest: () => { isOpen.value = false; }, label: labels.view, align: "end" }, () => {
       Column({ modifier: Modifier.widthIn({ min: 220 }), verticalArrangement: Arrangement.spacedBy(12) }, () => {
@@ -91,7 +95,7 @@ const ViewMenu = <T>({ p, state, labels }: TableContext<T>): void => {
             const isShown = shown.includes(column);
             key(column.id, () => Checkbox({
               label: column.header, checked: isShown, enabled: !isShown || shown.length > 1, onCheckedChange: (on) => state.setHidden(column.id, !on),
-              modifier: Modifier.heightIn({ min: 44 }),
+              modifier: Modifier.heightIn({ min: Sizes.control }),
             }));
           }
         });

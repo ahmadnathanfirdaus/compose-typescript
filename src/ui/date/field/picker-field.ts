@@ -4,12 +4,13 @@ import type { DateProblem } from "../../../date/index.ts";
 import { rememberMounted } from "../../../building-blocks/index.ts";
 import { FieldBox, FieldIconButton, bareInput } from "../../form/field-box.ts";
 import { FieldFrame, fieldAria, type FieldProps } from "../../form/field.ts";
+import type { FieldLook, FieldVariant } from "../../form/field-look.ts";
 import { FormValue } from "../calendar/date-picker.ts";
 import { PickerOverlay, PickerOverlayState } from "./picker-overlay.ts";
 import { TypedText, type TypedTextOptions } from "./typed-text.ts";
 
 /** What the date field and the time field add to an ordinary one. */
-export interface PickerFieldOptions extends FieldProps {
+export interface PickerFieldOptions extends FieldProps, FieldLook {
   /** Sends the value with a form, as "2026-12-26" or "19:30", with and without JavaScript. */
   name?: string;
   placeholder?: string;
@@ -18,7 +19,7 @@ export interface PickerFieldOptions extends FieldProps {
   /** Which keyboard phones show. With "numeric" there are no separators, so people type 26122026 or 1930. */
   inputMode?: "text" | "numeric" | "decimal";
   autofocus?: boolean;
-  variant?: "outlined" | "filled";
+  variant?: FieldVariant;
   /** Marks the field as wrong while the message is somewhere else, such as below a group of fields. */
   invalid?: boolean;
   /** What is wrong with the text that was typed, or null once it is right. Its message is in the labels. */
@@ -51,7 +52,9 @@ export const PickerField = <T extends string>(p: PickerFieldProps<T>, picker: (c
   const typed = remember(() => new TypedText<T>(latest));
   const { draft } = typed;
   const error = p.error || (draft?.problem ? p.problemText(draft.problem) : null);
-  const field = { ...p, error, modifier: undefined };
+  // Large text must not make the field wider than its place.
+  const field = { ...p, error, modifier: Modifier.widthIn({ min: 0 }) };
+  const look: FieldLook = { shape: p.shape, textStyle: p.textStyle, contentPadding: p.contentPadding, colors: p.colors, parts: p.parts };
   const invalid = Boolean(error) || p.invalid === true;
   const enabled = p.enabled !== false;
 
@@ -78,11 +81,11 @@ export const PickerField = <T extends string>(p: PickerFieldProps<T>, picker: (c
       .attrs({ "aria-haspopup": "dialog", "aria-expanded": String(overlay.isOpen.value) }),
   }, () => Icon(p.icon));
 
-  Box({ modifier: Modifier.fillMaxWidth().then(p.modifier) }, () => {
+  Box({ modifier: Modifier.fillMaxWidth().overrideWith(p.modifier) }, () => {
     FieldFrame(field, messageId, () => {
-      FieldBox({ invalid, variant: p.variant, trailingIcon: button }, () => {
+      FieldBox({ invalid, enabled, variant: p.variant, trailingIcon: button, look }, () => {
         TextInput({
-          tag: "input", modifier: bareInput({ trailingIcon: button }), autofocus: p.autofocus,
+          tag: "input", modifier: bareInput({ trailingIcon: button }).overrideWith(p.parts?.input), autofocus: p.autofocus,
           value: mounted ? draft?.text ?? p.shown : p.value ?? "", onValueChange: typed.type,
           onKeyEvent: (e) => {
             if (e.key === "Enter") typed.commit();

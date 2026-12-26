@@ -1,4 +1,4 @@
-/** The variables of a page made with 0.1, which its design system had without any option. Compose UI has to look the same. */
+/** The variables of a page made with 0.1, which its design system had without any option. classicLook has to give the same. */
 export const VARIABLES = [
   "--k-font-body:system-ui,sans-serif",
   "--k-font-heading:system-ui,sans-serif",

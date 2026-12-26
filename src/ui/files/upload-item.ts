@@ -1,5 +1,7 @@
-import { rememberLocale, remember, Alignment, Arrangement, Modifier, Column, Row, Announcement, Icon, type WithModifier } from "../../framework.ts";
+import { rememberLocale, remember, Alignment, Arrangement, Modifier, Column, Row, Announcement, Icon, type ModifierChain, type WithModifier } from "../../framework.ts";
 import { formatBytes, rememberTransferRate, secondsLeft, type UploadHandle } from "../../files/index.ts";
+import { fittingColors } from "../table/fitting-colors.ts";
+import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Colors, Typography } from "../theme/theme.ts";
 import { IconButton } from "../button/button.ts";
 import { LinearProgressIndicator } from "../feedback/progress.ts";
@@ -7,7 +9,15 @@ import { Text } from "../text/text.ts";
 import { FileThumbnail } from "./file-thumbnail.ts";
 import type { UploadLabels } from "./upload-labels.ts";
 
-export interface UploadItemProps<R = unknown> extends WithModifier {
+/** `label` is the text below the name, and `track` and `indicator` are for the progress. */
+export type UploadItemColors = "container" | "content" | "label" | "error" | "track" | "indicator";
+/** It lies flat, and has no plate of its own: give it `colors.container` and `contentPadding`, or put the list on a Card. */
+export interface UploadItemLook extends Look<UploadItemColors, "title" | "text" | "progress" | "button"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { uploadItem: UploadItemLook }
+}
+
+export interface UploadItemProps<R = unknown> extends WithModifier, UploadItemLook {
   upload: UploadHandle<R>;
   labels: UploadLabels;
   /** Takes the upload out of the list, with a button once it is finished or failed. */
@@ -30,7 +40,10 @@ interface Action {
 }
 
 /** One upload: picture, name, how far it is, and its buttons. */
-export const UploadItem = <R>(p: UploadItemProps<R>): void => {
+export const UploadItem = <R>(props: UploadItemProps<R>): void => {
+  const p: UploadItemProps<R> = { ...props, ...lookFor("uploadItem", props) };
+  const { parts = {} } = p;
+  const colors = fittingColors(p.colors);
   const { upload, labels, canPause = true } = p;
   const { file, status } = upload;
   const isOpen = status === "uploading" || status === "waiting" || status === "paused";
@@ -47,27 +60,31 @@ export const UploadItem = <R>(p: UploadItemProps<R>): void => {
   const other: Action | null = isOpen ? { icon: ICONS.close, label: labels.cancel(file.name), onClick: () => upload.cancel() }
     : onRemove ? { icon: ICONS.close, label: labels.remove(file.name), onClick: () => onRemove(upload) } : null;
 
-  Row({ modifier: Modifier.fillMaxWidth().then(p.modifier), verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(12) }, () => {
+  let look = Modifier.fillMaxWidth();
+  if (colors.container) look = look.background(colors.container);
+  if (colors.content) look = look.color(colors.content);
+  look = look.overrideWith(lookModifier(p));
+  Row({ modifier: look.overrideWith(p.modifier), verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(12) }, () => {
     if (p.thumbnail) p.thumbnail(upload);
     else FileThumbnail({ file });
     Column({ modifier: Modifier.weight(1), verticalArrangement: Arrangement.spacedBy(4) }, () => {
-      Text(file.name, { style: Typography.label, maxLines: 1 });
+      Text(file.name, { style: Typography.label, maxLines: 1, modifier: parts.title });
       Text(text, {
-        style: Typography.bodySmall, color: status === "failed" ? Colors.error : Colors.muted,
-        modifier: Modifier.css({ "font-variant-numeric": "tabular-nums" }),
+        style: Typography.bodySmall, color: status === "failed" ? colors.error ?? Colors.error : colors.label ?? Colors.muted,
+        modifier: Modifier.css({ "font-variant-numeric": "tabular-nums" }).overrideWith(parts.text),
       });
       // Everything is sent, and now the server is busy with it for an unknown time.
-      if (isOpen) LinearProgressIndicator({ label: file.name, progress: status === "uploading" && upload.progress >= 1 ? undefined : upload.progress });
+      if (isOpen) LinearProgressIndicator({ label: file.name, colors: { track: colors.track, indicator: colors.indicator }, modifier: parts.progress, progress: status === "uploading" && upload.progress >= 1 ? undefined : upload.progress });
     });
     // One button that changes, so it keeps the focus when pause turns into resume.
-    if (main) ActionButton(main);
-    if (other) ActionButton(other);
+    if (main) ActionButton(main, parts.button);
+    if (other) ActionButton(other, parts.button);
     Announcement(hasNews ? `${file.name}: ${text}` : "");
   });
 };
 
-const ActionButton = ({ icon, label, onClick }: Action): void => {
-  IconButton({ contentDescription: label, onClick, modifier: Modifier.css({ "flex-shrink": "0" }) }, () => Icon(icon));
+const ActionButton = ({ icon, label, onClick }: Action, modifier?: ModifierChain): void => {
+  IconButton({ contentDescription: label, onClick, modifier }, () => Icon(icon));
 };
 
 const rememberStatusText = <R>({ upload, labels, isOffline }: UploadItemProps<R>): string => {

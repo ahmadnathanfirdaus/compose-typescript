@@ -1,11 +1,21 @@
-import { mutableStateOf, remember, Alignment, Arrangement, Modifier, Column, type Content, type WithModifier } from "../../framework.ts";
+import { mutableStateOf, remember, Alignment, Arrangement, Modifier, Column, Element, type Content, type WithModifier } from "../../framework.ts";
 import type { DeviceError } from "../../device/index.ts";
 import type { PermissionState } from "../../permissions/index.ts";
-import { Colors, Typography } from "../theme/theme.ts";
+import { lookFor, lookModifier, type Look } from "../look/customize.ts";
+import { fittingColors } from "../table/fitting-colors.ts";
+import { plate } from "../look/relief.ts";
+import { Colors, Spacing, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
 import { Text } from "../text/text.ts";
 
-export interface PermissionGateProps extends WithModifier {
+/** `label` is the reason below the title. */
+export type PermissionGateColors = "container" | "content" | "label" | "icon" | "error";
+export interface PermissionGateLook extends Look<PermissionGateColors, "icon" | "title" | "text" | "error" | "button"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { permissionGate: PermissionGateLook }
+}
+
+export interface PermissionGateProps extends WithModifier, PermissionGateLook {
   /** From rememberPermissionState(). */
   state: PermissionState;
   icon?: Content;
@@ -32,7 +42,10 @@ export interface PermissionGateProps extends WithModifier {
  *     CameraScreen();
  *   });
  */
-export const PermissionGate = (p: PermissionGateProps, content: Content): void => {
+export const PermissionGate = (props: PermissionGateProps, content: Content): void => {
+  const p: PermissionGateProps = { ...props, ...lookFor("permissionGate", props) };
+  const { parts = {}, icon } = p;
+  const colors = fittingColors(p.colors);
   const { state } = p;
   const isAsking = remember(() => mutableStateOf(false));
   if (state.isGranted) return content();
@@ -49,16 +62,16 @@ export const PermissionGate = (p: PermissionGateProps, content: Content): void =
   };
 
   Column({
-    modifier: Modifier.fillMaxWidth().padding(24).css({ "text-align": "center" }).then(p.modifier),
+    modifier: plate(colors.container).fillMaxWidth().padding(Spacing.extraLarge).color(colors.content ?? Colors.onSurface).css({ "text-align": "center" }).overrideWith(lookModifier(p)).overrideWith(p.modifier),
     horizontalAlignment: Alignment.CenterHorizontally, verticalArrangement: Arrangement.spacedBy(12),
   }, () => {
-    p.icon?.();
-    Text(p.title, { as: "h2", style: Typography.title });
+    if (icon) Element("div", { modifier: Modifier.color(colors.icon ?? Colors.muted).overrideWith(parts.icon) }, icon);
+    Text(p.title, { as: "h2", style: Typography.title, modifier: parts.title });
     Text(canAsk ? p.reason : state.status === "denied" ? p.deniedText : p.unsupportedText, {
-      color: Colors.muted, modifier: Modifier.widthIn({ max: 420 }).attrs({ role: "status" }),
+      color: colors.label ?? Colors.muted, modifier: Modifier.widthIn({ max: 420 }).attrs({ role: "status" }).overrideWith(parts.text),
     });
-    if (state.error) Text(p.failedText?.(state.error) ?? state.error.message, { color: Colors.error, modifier: Modifier.widthIn({ max: 420 }).attrs({ role: "alert" }) });
-    if (canAsk) Button({ onClick: () => void ask(), loading: isAsking.value }, () => Text(p.askLabel));
+    if (state.error) Text(p.failedText?.(state.error) ?? state.error.message, { color: colors.error ?? Colors.error, modifier: Modifier.widthIn({ max: 420 }).attrs({ role: "alert" }).overrideWith(parts.error) });
+    if (canAsk) Button({ onClick: () => void ask(), loading: isAsking.value, modifier: parts.button }, () => Text(p.askLabel));
     p.alternative?.();
   });
 };

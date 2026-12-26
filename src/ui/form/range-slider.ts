@@ -1,14 +1,21 @@
-import {
-  key, Alignment, Arrangement, widgetCss, pointerInput, Modifier, Element, Column, Row, type SliderRange as Range, type WithModifier,
-} from "../../framework.ts";
-import {
-  SLIDER_ENDS as ENDS, rememberRangeControl, turnedArrows, fractionOf, forcedShape, type RangeBehavior, type Scale,
-} from "../../building-blocks/index.ts";
+import { BasicRangeSlider, Column, Element, Modifier, type SliderRange as Range, type WithModifier } from "../../framework.ts";
+import { lookFor } from "../look/customize.ts";
 import { Colors, Shapes, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
+import { SliderHead, sliderPlace, sliderSlots, sliderThumb, type SliderLook, type SliderMarks } from "./slider-parts.ts";
 
-export interface RangeSliderProps extends WithModifier, RangeBehavior {
+declare module "../look/customize.ts" {
+  interface ComponentLooks { rangeSlider: SliderLook }
+}
+
+export interface RangeSliderProps extends WithModifier, SliderLook, SliderMarks {
   label: string;
+  value: Range;
+  onValueChange: (value: Range) => void;
+  /** Once, when the person lets go or uses a key. For work that is too heavy to do while dragging. */
+  onValueChangeFinished?: (value: Range) => void;
+  /** The two ends never come closer than this. */
+  minDistance?: number;
   min?: number;
   max?: number;
   step?: number;
@@ -17,82 +24,29 @@ export interface RangeSliderProps extends WithModifier, RangeBehavior {
   endLabel: string;
   /** A value in words, shown and read aloud, e.g. "Rp 100.000". */
   valueText?: (value: number) => string;
-  /** A mark for every step. */
-  showSteps?: boolean;
   enabled?: boolean;
+  /** Forms send the two values under these names. */
+  startName?: string;
+  endName?: string;
 }
 
-const THUMB = 20;
-const transparentThumb = `appearance:none;-webkit-appearance:none;width:${THUMB}px;height:${THUMB}px;border:0;background:none`;
-// The inputs are only there for the keyboard and for screen readers. What people see is drawn below them.
-const useRangeCss = widgetCss("range", [
-  "[data-k-range]{appearance:none;-webkit-appearance:none;background:none;pointer-events:none;outline:none}",
-  `[data-k-range]::-webkit-slider-thumb{${transparentThumb}}`,
-  `[data-k-range]::-moz-range-thumb{${transparentThumb}}`,
-  "[data-k-range]:focus-visible+[data-k-thumb]{outline:2px solid var(--ui-colors-primary);outline-offset:3px}",
-]);
-
-const line = Modifier.position("absolute", { top: 20 }).height(4).borderRadius(2).css({ "pointer-events": "none" });
-const thumbLook = Modifier.position("absolute", { top: 22 - THUMB / 2 }).size(THUMB).borderRadius(THUMB / 2).background(Colors.primary)
-  .css({ "pointer-events": "none", "margin-inline-start": `${-THUMB / 2}px` });
-const bubble = Modifier.position("absolute", { bottom: THUMB + 6 }).css({ left: "50%", translate: "-50% 0", "white-space": "nowrap", "pointer-events": "none" })
+const bubble = Modifier.position("absolute").css({ bottom: "calc(100% + 6px)", left: "50%", translate: "-50% 0", "white-space": "nowrap" })
   .background(Colors.inverseSurface).color(Colors.onInverseSurface).borderRadius(Shapes.extraSmall).padding({ horizontal: 8, vertical: 3 });
-/** Handles stay inside the track, like those of the browser. */
-const along = (fraction: number) => `calc(${THUMB / 2}px + (100% - ${THUMB}px) * ${Number(fraction.toFixed(4))})`;
 
 /** Chooses a part of a scale, e.g. a price from and to. Every handle works with the arrow keys, Page Up and Down, Home, and End. */
-export const RangeSlider = (p: RangeSliderProps): void => {
-  useRangeCss();
-  const { min = 0, max = 100, step = 1, value, enabled = true, valueText = String } = p;
-  const scale = { min, max, step };
-  const { drag, set } = rememberRangeControl(p, { scale, enabled, thumbSize: THUMB });
-  const [from, to] = [fractionOf(value.start, scale), fractionOf(value.end, scale)];
-
-  Column({
-    modifier: Modifier.fillMaxWidth().alpha(enabled ? 1 : 0.5).attrs({ role: "group", "aria-label": p.label }).then(p.modifier), verticalArrangement: Arrangement.spacedBy(2),
-  }, () => {
-    Row({ modifier: Modifier.fillMaxWidth().attr("aria-hidden", "true"), horizontalArrangement: Arrangement.SpaceBetween, verticalAlignment: Alignment.CenterVertically }, () => {
-      Text(p.label, { style: Typography.label });
-      Text(`${valueText(value.start)} – ${valueText(value.end)}`, { style: Typography.label, modifier: Modifier.css({ "font-variant-numeric": "tabular-nums" }) });
-    });
-    Element("div", {
-      modifier: Modifier.position("relative").fillMaxWidth().height(44).css({ "touch-action": "pan-y pinch-zoom", cursor: enabled ? "pointer" : "not-allowed" })
-        .then(pointerInput(drag, drag.listen)),
-    }, () => {
-      Element("div", { modifier: line.background(Colors.outline).css({ "inset-inline": "0" }).then(forcedShape("rest")) });
-      Element("div", { modifier: line.background(Colors.primary).then(forcedShape("fill")).style({ "inset-inline-start": along(from), "inset-inline-end": along(1 - to) }) });
-      if (p.showSteps) Steps(scale, value);
-      for (const end of ENDS) {
-        key(end, () => {
-          const now = value[end];
-          Element("input", {
-            value: String(now),
-            modifier: turnedArrows.position("absolute", { top: 0, left: 0 }).size("100%").margin(0),
-            attrs: {
-              type: "range", min, max, step, disabled: !enabled, "data-k-range": end,
-              "aria-label": end === "start" ? p.startLabel : p.endLabel, "aria-valuetext": valueText(now),
-            },
-            on: { input: (e) => set(end, Number(e.currentTarget.value)), change: () => drag.finish() },
-          });
-          Element("div", { modifier: thumbLook.then(forcedShape("fill")).style({ "inset-inline-start": along(end === "start" ? from : to) }), attrs: { "data-k-thumb": "" } }, () => {
-            if (drag.active.value === ENDS.indexOf(end)) Text(valueText(now), { style: Typography.labelSmall, modifier: bubble });
-          });
-        });
-      }
+export const RangeSlider = (props: RangeSliderProps): void => {
+  const p = { ...props, ...lookFor("rangeSlider", props) };
+  const { value, enabled = true, valueText = String } = p;
+  Column({ modifier: Modifier.fillMaxWidth().alpha(enabled ? 1 : 0.5).overrideWith(p.modifier) }, () => {
+    // Every handle says its own value.
+    SliderHead(p, `${valueText(value.start)} – ${valueText(value.end)}`, Modifier.attr("aria-hidden", "true"));
+    BasicRangeSlider({
+      value, onValueChange: p.onValueChange, onValueChangeFinished: p.onValueChangeFinished, minDistance: p.minDistance, min: p.min, max: p.max, step: p.step,
+      label: p.label, startLabel: p.startLabel, endLabel: p.endLabel, startName: p.startName, endName: p.endName, valueText, enabled,
+      ...sliderSlots(p), modifier: sliderPlace(enabled, false, true).fillMaxWidth(),
+      thumb: ({ isDragging, value: now }) => sliderThumb(p, isDragging, false, () => {
+        if (isDragging) Element("span", { modifier: bubble }, () => Text(valueText(now), { style: Typography.labelSmall }));
+      }),
     });
   });
-};
-
-const MOST_STEPS = 50;
-const Steps = (scale: Scale, value: Range): void => {
-  const count = Math.round((scale.max - scale.min) / scale.step);
-  if (count > MOST_STEPS) return;
-  for (let i = 0; i <= count; i++) {
-    const at = scale.min + i * scale.step;
-    const inside = at >= value.start && at <= value.end;
-    Element("div", {
-      modifier: Modifier.position("absolute", { top: 21 }).size(2).borderRadius(1).background(inside ? Colors.onPrimary : Colors.muted)
-        .css({ "pointer-events": "none", "margin-inline-start": "-1px" }).style({ "inset-inline-start": along(i / count) }),
-    });
-  }
 };

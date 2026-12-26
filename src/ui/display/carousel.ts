@@ -2,8 +2,9 @@ import {
   prefersReducedMotion, key, DisposableEffect, remember, rememberElementRef, rememberUpdatedState, derivedStateOf, mutableStateOf,
   Alignment, Arrangement, widgetCss, Modifier, px, Element, Column, Row, Icon, type ModifierChain, type Size, type WithModifier,
 } from "../../framework.ts";
-import { forcedShape } from "../../building-blocks/index.ts";
-import { Colors, Motion, Shapes, Typography } from "../theme/theme.ts";
+import { dotButton, dotLook, useDotCss } from "../lazy/pager-indicator.ts";
+import { lookFor, type Look } from "../look/customize.ts";
+import { Colors, Shapes, Spacing, Typography } from "../theme/theme.ts";
 import { IconButton } from "../button/button.ts";
 import { Text } from "../text/text.ts";
 import type { CarouselVariant } from "./carousel-layout.ts";
@@ -17,7 +18,13 @@ export interface CarouselAutoplay {
   playLabel: string;
 }
 
-export interface CarouselProps<T> extends WithModifier {
+/** `indicator` is a dot below the items, and `selected` the one of the item that is shown. */
+export interface CarouselLook extends Pick<Look<"content" | "indicator" | "selected", "track" | "controls" | "indicator">, "colors" | "parts" | "textStyle"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { carousel: CarouselLook }
+}
+
+export interface CarouselProps<T> extends WithModifier, CarouselLook {
   label: string;
   items: T[];
   itemKey: (item: T) => string | number;
@@ -62,22 +69,24 @@ const slotOf = (variant: CarouselVariant, itemWidth: Size): ModifierChain => {
  * Items in a row to swipe through. It is a scrolling list with places to stop, so it works without JavaScript.
  * With the keyboard: the arrow keys, Home, and End.
  */
-export const Carousel = <T>(p: CarouselProps<T>, item: (item: T) => void): void => {
+export const Carousel = <T>(props: CarouselProps<T>, item: (item: T) => void): void => {
+  const p = { ...props, ...lookFor("carousel", props) };
   useCarouselCss();
   const own = rememberCarouselState();
   const { state = own, variant = "uncontained", itemWidth = isContained(variant) ? 240 : 320, items, autoplay } = p;
   const gap = p.gap ?? (variant === "full-screen" ? 0 : isContained(variant) ? 8 : 16);
   const track = rememberElementRef();
-  const latest = rememberUpdatedState({ variant, gap, itemWidth, itemShape: px(p.itemShape ?? Shapes.extraLarge) });
+  const latest = rememberUpdatedState({ variant, gap, itemWidth, itemShape: px(p.itemShape ?? Shapes.medium) });
   const slot = slotOf(variant, itemWidth);
 
-  Column({ modifier: Modifier.fillMaxWidth().then(p.modifier), verticalArrangement: Arrangement.spacedBy(12) }, () => {
+  Column({ modifier: Modifier.fillMaxWidth().then(p.modifier), verticalArrangement: Arrangement.spacedBy(Spacing.medium) }, () => {
     Element("ul", {
       ref: track,
       modifier: Modifier.fillMaxWidth()
-        .css({ display: "flex", gap: px(gap), "overflow-x": "auto", "scroll-snap-type": "x mandatory", "scrollbar-width": variant === "uncontained" ? "thin" : "none" })
+        .css({ display: "flex", gap: px(gap), "overflow-x": "auto", "scroll-snap-type": "x mandatory", "scrollbar-width": variant === "uncontained" ? "thin" : "none" }).borderRadius(Shapes.medium)
         .css(isContained(variant) ? { "padding-inline-end": "var(--k-carousel-end, 0px)" } : {})
-        .attach({ name: "carousel", key: state, value: latest, setup: (element, read) => state.attach(element, () => read().value) }),
+        .attach({ name: "carousel", key: state, value: latest, setup: (element, read) => state.attach(element, () => read().value) })
+        .overrideWith(p.parts?.track),
       attrs: { "aria-label": p.label, tabindex: 0 },
       on: { keydown: (e) => onCarouselKey(e, state) },
     }, () => {
@@ -111,13 +120,13 @@ const NearbyItem = (state: CarouselState, index: number, content: () => void): v
 
 const Controls = <T>(p: CarouselProps<T>, state: CarouselState): void => {
   const { controls = true, autoplay, indicatorLabel } = p;
-  Row({ modifier: Modifier.fillMaxWidth(), horizontalArrangement: Arrangement.spacedBy(4), verticalAlignment: Alignment.CenterVertically }, () => {
+  Row({ modifier: Modifier.fillMaxWidth().then(p.parts?.controls), horizontalArrangement: Arrangement.spacedBy(Spacing.small), verticalAlignment: Alignment.CenterVertically }, () => {
     if (controls) {
-      IconButton({ contentDescription: p.previousLabel, onClick: state.previous }, () => Icon("M15 6l-6 6 6 6", { modifier: flipped }));
-      IconButton({ contentDescription: p.nextLabel, onClick: state.next }, () => Icon("M9 6l6 6-6 6", { modifier: flipped }));
+      IconButton({ variant: "outlined", contentDescription: p.previousLabel, onClick: state.previous }, () => Icon("M15 6l-6 6 6 6", { modifier: flipped }));
+      IconButton({ variant: "outlined", contentDescription: p.nextLabel, onClick: state.next }, () => Icon("M9 6l6 6-6 6", { modifier: flipped }));
     }
     if (autoplay) AutoplayButton(autoplay, state);
-    if (indicatorLabel) Indicators(indicatorLabel, state, state.stopCount || p.items.length);
+    if (indicatorLabel) Indicators(indicatorLabel, state, state.stopCount || p.items.length, p);
   });
 };
 const flipped = Modifier.attr("data-k-carousel-arrow", "");
@@ -136,29 +145,29 @@ const AutoplayButton = ({ intervalMillis = 5000, pauseLabel, playLabel }: Carous
     return () => clearInterval(timer);
   });
   IconButton({
-    contentDescription: isPlaying.value ? pauseLabel : playLabel, onClick: () => { isPlaying.value = !isPlaying.value; },
+    variant: "outlined", contentDescription: isPlaying.value ? pauseLabel : playLabel, onClick: () => { isPlaying.value = !isPlaying.value; },
   }, () => Icon(isPlaying.value ? ["M9 6v12", "M15 6v12"] : "M8 5l11 7-11 7z"));
 };
 
-const Indicators = (label: (position: number, count: number) => string, state: CarouselState, count: number): void => {
+const Indicators = (label: (position: number, count: number) => string, state: CarouselState, count: number, { colors = {}, parts, textStyle }: CarouselLook): void => {
   const { currentItem } = state;
   if (count > MAX_DOTS) {
     Text(`${currentItem + 1} / ${count}`, {
-      style: Typography.label, color: Colors.muted, modifier: Modifier.semantics({ role: "img", label: label(currentItem + 1, count) }).css({ "margin-inline-start": "auto", "font-variant-numeric": "tabular-nums" }).padding({ horizontal: 8 }),
+      style: { ...Typography.label, ...textStyle }, color: colors.content ?? Colors.muted,
+      modifier: Modifier.semantics({ role: "img", label: label(currentItem + 1, count) }).css({ "margin-inline-start": "auto", "font-variant-numeric": "tabular-nums" }).padding({ horizontal: Spacing.small }),
     });
     return;
   }
+  useDotCss();
   Row({ modifier: Modifier.css({ "margin-inline-start": "auto" }) }, () => {
     for (let i = 0; i < count; i++) {
       const index = i;
+      const isCurrent = index === currentItem;
       key(index, () => Element("button", {
-        modifier: Modifier.css({ display: "grid", "place-items": "center", border: "0", background: "none", cursor: "pointer", "min-width": "28px", flex: "0 1 44px" }).height(44).padding(0),
-        attrs: { type: "button", "aria-label": label(index + 1, count), "aria-current": index === currentItem ? "true" : null },
+        modifier: dotButton.width("auto").css({ "min-width": "28px", flex: "0 1 44px" }),
+        attrs: { type: "button", "aria-label": label(index + 1, count), "aria-current": isCurrent ? "true" : null },
         on: { click: () => state.scrollToItem(index) },
-      }, () => Element("span", {
-        modifier: Modifier.height(8).width(index === currentItem ? 20 : 8).borderRadius(Shapes.full).background(index === currentItem ? Colors.primary : Colors.controlOutline).then(forcedShape(index === currentItem ? "fill" : "rest"))
-          .transition(`width ${Motion.fast} ${Motion.standard}, background ${Motion.fast}`),
-      })));
+      }, () => Element("span", { modifier: dotLook({ isCurrent, color: colors.indicator, currentColor: colors.selected }).overrideWith(parts?.indicator) })));
     }
   });
 };

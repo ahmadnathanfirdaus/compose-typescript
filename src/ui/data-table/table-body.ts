@@ -3,12 +3,13 @@ import {
   type ElementRef, type LazyItemKey, type SaveableStateHolder,
 } from "../../framework.ts";
 import { collectItems, lazyAttachment, rowPlacer, type LazyConfig } from "../../building-blocks/index.ts";
-import { Colors } from "../theme/theme.ts";
-import { choiceInput, choiceRow } from "../form/choice.ts";
+import { IconButton } from "../button/button.ts";
+import { Checkbox } from "../form/choice.ts";
+import { Motion } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import type { PlacedColumn } from "./column-layout.ts";
 import { isSelected } from "./selection.ts";
-import { alignOf, pinOf } from "./table-head.ts";
+import { cellBase, tool } from "./table-head.ts";
 import { SELECT, type TableContext } from "./table-context.ts";
 import { textOf } from "./table-query.ts";
 
@@ -71,13 +72,16 @@ const TableRow = <T>(r: TableRowProps<T>): void => {
   const detailsId = rememberId("details");
   const title = columns.find((x) => x.column)?.id;
 
+  const { parts = {}, rowModifier } = p;
+
   Element("tr", {
-    ref: r.element,
+    ref: r.element, modifier: rowModifier ? (parts.row ?? Modifier).overrideWith(rowModifier(row, { isSelected: chosen })) : parts.row,
     attrs: { role: "row", "data-k-row": place, "aria-rowindex": c.before + place + 2, "data-k-selected": chosen ? "" : null, "aria-selected": c.isGrid && p.selectable ? String(chosen) as "true" : null },
   }, () => {
     columns.forEach((placed, i) => key(placed.id, () => {
       const { column } = placed;
-      const modifier = alignOf(placed).css({ "vertical-align": p.verticalAlign ?? "middle" }).then(pinOf(placed, i));
+      const own = column?.cellModifier;
+      const modifier = cellBase(placed, i, c.padding).overrideWith(parts.cell).overrideWith(typeof own === "function" ? own(row) : own);
       const role = c.isGrid ? "gridcell" : "cell";
       if (!column) {
         return Element("td", { modifier, attrs: { role, "data-k-tool": "" } }, () => {
@@ -94,8 +98,8 @@ const TableRow = <T>(r: TableRowProps<T>): void => {
     }));
   });
   if (isOpen && p.rowDetails) {
-    Element("tr", { ref: r.extra, attrs: { role: "row", id: detailsId } }, () => {
-      Element("td", { modifier: Modifier.css({ "white-space": "normal" }), attrs: { role: c.isGrid ? "gridcell" : "cell", colspan: columns.length } }, () => p.rowDetails!(row));
+    Element("tr", { ref: r.extra, attrs: { role: "row", id: detailsId, "data-k-details": "" } }, () => {
+      Element("td", { modifier: c.padding, attrs: { role: c.isGrid ? "gridcell" : "cell", colspan: columns.length } }, () => p.rowDetails!(row));
     });
   }
 };
@@ -103,21 +107,15 @@ const TableRow = <T>(r: TableRowProps<T>): void => {
 const RowCheckbox = <T>(c: TableContext<T>, rowKey: LazyItemKey, checked: boolean, name: string): void => {
   // Only the click knows about Shift; the change comes right after it.
   const press = remember(() => ({ isRange: false }));
-  Element("label", { modifier: choiceRow.css({ "justify-content": "center" }).size(44) }, () => {
-    Element("input", {
-      modifier: choiceInput, checked, attrs: { type: "checkbox", "aria-label": c.labels.selectRow(name) },
-      on: {
-        click: (e) => { press.isRange = e.shiftKey; },
-        change: (e) => c.state.toggleRow(rowKey, e.currentTarget.checked, c.keys, press.isRange),
-      },
-    });
+  Checkbox({
+    checked, label: c.labels.selectRow(name), hideLabel: true, modifier: tool.on("click", (e: MouseEvent) => { press.isRange = e.shiftKey; }),
+    onCheckedChange: (on) => c.state.toggleRow(rowKey, on, c.keys, press.isRange),
   });
 };
 
 const DetailsButton = <T>(c: TableContext<T>, rowKey: LazyItemKey, isOpen: boolean, name: string, detailsId: string): void => {
-  Element("button", {
-    modifier: Modifier.size(44).css({ display: "inline-grid", "place-items": "center", border: "0", background: "none", cursor: "pointer" }).color(Colors.muted),
-    attrs: { type: "button", "aria-expanded": String(isOpen) as "true", "aria-controls": isOpen ? detailsId : null, "aria-label": c.labels.details(name) },
-    on: { click: () => c.state.setExpanded(rowKey, !isOpen) },
-  }, () => Icon("M6 9l6 6 6-6", { size: 20, modifier: Modifier.css({ rotate: isOpen ? "180deg" : "0deg" }).transition("rotate 150ms ease") }));
+  IconButton({
+    contentDescription: c.labels.details(name), onClick: () => c.state.setExpanded(rowKey, !isOpen),
+    modifier: Modifier.attrs({ "aria-expanded": String(isOpen), "aria-controls": isOpen ? detailsId : undefined }),
+  }, () => Icon("M6 9l6 6 6-6", { size: 20, modifier: Modifier.css({ rotate: isOpen ? "180deg" : "0deg" }).transition(`rotate ${Motion.fast} ease-out`) }));
 };

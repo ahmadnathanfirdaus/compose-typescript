@@ -4,7 +4,9 @@ import {
   type WithModifier,
 } from "../../framework.ts";
 import type { ImageSize } from "../../image/index.ts";
-import { Shapes, Typography } from "../theme/theme.ts";
+import { lookFor, type Look } from "../look/customize.ts";
+import { BLACK, onPicture, SHADE } from "../player/on-picture.ts";
+import { Colors, Shapes, Sizes, Typography } from "../theme/theme.ts";
 import { IconButton } from "../button/button.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
 import { Text } from "../text/text.ts";
@@ -45,7 +47,16 @@ export interface ImageViewerLabels {
   download?: string;
 }
 
-export interface ImageViewerProps<T extends ViewerItem = ViewerItem> extends WithModifier {
+/** Everything on the pictures has the dark colors of the theme. `container` is behind them. */
+export type ImageViewerColors = "container" | "content" | "indicator";
+/** `button` is every button on the pictures, `bar` the row at the top, and `indicator` the line around the small picture that is open. */
+export type ImageViewerParts = "bar" | "button" | "position" | "caption" | "thumbnails" | "thumbnail";
+export interface ImageViewerLook extends Pick<Look<ImageViewerColors, ImageViewerParts>, "colors" | "parts"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { imageViewer: ImageViewerLook }
+}
+
+export interface ImageViewerProps<T extends ViewerItem = ViewerItem> extends WithModifier, ImageViewerLook {
   open: boolean;
   items: readonly T[];
   index: number;
@@ -54,7 +65,7 @@ export interface ImageViewerProps<T extends ViewerItem = ViewerItem> extends Wit
   labels: ImageViewerLabels;
   /** A row of small pictures at the bottom. */
   thumbnails?: boolean;
-  /** Your own buttons in the top bar. Use IconButton; the text color there is white. */
+  /** Your own buttons in the top bar. Use IconButton: everything there has the dark colors of the theme. */
   actions?: (item: T) => void;
   /**
    * Added to the picture itself. For a photo that moves from the page into the viewer:
@@ -67,9 +78,6 @@ export interface ImageViewerProps<T extends ViewerItem = ViewerItem> extends Wit
   onDownload?: (item: T) => void;
 }
 
-// Pictures are judged against black, whatever the theme is.
-const BLACK = "#000";
-const WHITE = "#fff";
 const useViewerCss = widgetCss("image-viewer", [
   `@keyframes k-viewer{from{opacity:0}}`,
   `[data-k-viewer]::backdrop{background:transparent}`,
@@ -80,13 +88,14 @@ const useViewerCss = widgetCss("image-viewer", [
  * Pictures over the whole screen. Pinch, wheel, or double click to zoom, drag to look around, swipe to the next one, and
  * swipe down to close. With the keyboard: arrows, + and -, 0, Home, End, and Escape.
  */
-export const ImageViewer = <T extends ViewerItem>(p: ImageViewerProps<T>): void => {
+export const ImageViewer = <T extends ViewerItem>(props: ImageViewerProps<T>): void => {
+  const p: ImageViewerProps<T> = { ...props, ...lookFor("imageViewer", props) };
   useViewerCss();
   const dialog = rememberElementRef<HTMLDialogElement>();
   const open = p.open && p.items.length > 0;
   Element("dialog", {
     ref: dialog,
-    modifier: Modifier.width("100vw").height("100dvh").color(WHITE).css({ overflow: "hidden", "overscroll-behavior": "none" }).then(p.modifier),
+    modifier: onPicture.width("100vw").height("100dvh").css({ overflow: "hidden", "overscroll-behavior": "none", ...(p.colors?.content && { color: p.colors.content }) }).overrideWith(p.modifier),
     attrs: { "aria-label": p.labels.viewer, "data-k-viewer": "" },
     on: {
       cancel: (e) => {
@@ -152,7 +161,7 @@ const Viewer = <T extends ViewerItem>(p: ImageViewerProps<T>, index: number): vo
     on: { keydown: (e) => onViewerKey(e, { index, count, goTo, zoom }) },
   }, () => {
     Element("div", {
-      modifier: Modifier.position("absolute", { top: 0, right: 0, bottom: 0, left: 0 }).background(BLACK)
+      modifier: Modifier.position("absolute", { top: 0, right: 0, bottom: 0, left: 0 }).background(p.colors?.container ?? BLACK)
         .graphicsLayer(() => ({ alpha: Math.max(0.3, 1 - pull.value / 600) })),
       attrs: { "aria-hidden": "true" },
     });
@@ -182,8 +191,8 @@ const Viewer = <T extends ViewerItem>(p: ImageViewerProps<T>, index: number): vo
       }
     });
     if (count > 1) {
-      SideButton("left", labels.previous, index > 0, () => goTo(index - 1));
-      SideButton("right", labels.next, index < count - 1, () => goTo(index + 1));
+      SideButton(p, "left", labels.previous, index > 0, () => goTo(index - 1));
+      SideButton(p, "right", labels.next, index < count - 1, () => goTo(index + 1));
     }
     BottomBar(p, item, index, goTo);
     Announcement(`${labels.position(index + 1, count)}${item.contentDescription && `. ${item.contentDescription}`}`, index);
@@ -241,9 +250,9 @@ const Picture = (
   if (isSlow) CircularProgressIndicator({ label: labels.loading, size: 40, modifier: Modifier.css({ "pointer-events": "none" }) });
 };
 
-const SHADE = "rgb(0 0 0 / 0.55)";
-const roundButton = Modifier.color(WHITE).background(SHADE).borderRadius(Shapes.full).css({ "flex-shrink": "0" })
-  .hover((m) => m.background("rgb(70 70 70 / 0.85)")).focus((m) => m.css({ "outline-color": WHITE }));
+/** Real keys: they are seen on any picture, and they are the only things here that can be pressed. */
+const viewerButton = (p: ImageViewerLook, contentDescription: string, onClick: () => void, icon: string | string[], modifier: ModifierChain = Modifier): void =>
+  IconButton({ contentDescription, onClick, variant: "outlined", modifier: modifier.overrideWith(p.parts?.button) }, () => Icon(icon));
 
 const ICONS = {
   close: "M6 6l12 12M18 6L6 18", left: "M15 6l-6 6 6 6", right: "M9 6l6 6-6 6", download: ["M12 4v12", "M7 11l5 5 5-5", "M4 20h16"],
@@ -254,39 +263,31 @@ const TopBar = <T extends ViewerItem>(p: ImageViewerProps<T>, item: T, index: nu
   const { labels } = p;
   Row({
     modifier: Modifier.fillMaxWidth().position("relative").zIndex(2).css({ gap: "8px", "pointer-events": "none" })
-      .padding({ top: "max(12px, env(safe-area-inset-top))", left: "max(12px, env(safe-area-inset-left))", right: "max(12px, env(safe-area-inset-right))" }),
+      .padding({ top: "max(12px, env(safe-area-inset-top))", left: "max(12px, env(safe-area-inset-left))", right: "max(12px, env(safe-area-inset-right))" }).overrideWith(p.parts?.bar),
     verticalAlignment: Alignment.CenterVertically,
   }, () => {
     // First, so it is where the focus starts.
-    IconButton({ contentDescription: labels.close, onClick: p.onDismissRequest, modifier: controls }, () => Icon(ICONS.close));
+    viewerButton(p, labels.close, p.onDismissRequest, ICONS.close, Modifier.css({ "pointer-events": "auto" }));
     if (p.items.length > 1) {
       Text(labels.position(index + 1, p.items.length), {
-        style: Typography.label, modifier: Modifier.background(SHADE).borderRadius(Shapes.full).padding({ horizontal: 12, vertical: 4 }).css({ "font-variant-numeric": "tabular-nums" }),
+        style: Typography.label, modifier: Modifier.background(SHADE).borderRadius(Shapes.extraSmall).padding({ horizontal: 12, vertical: 4 }).css({ "font-variant-numeric": "tabular-nums" }).overrideWith(p.parts?.position),
       });
     }
     Row({ modifier: Modifier.css({ "margin-inline-start": "auto", "pointer-events": "auto" }), horizontalArrangement: Arrangement.spacedBy(8) }, () => {
       p.actions?.(item);
       if (!item.isCustom) {
-        IconButton({ contentDescription: zoom.isZoomed ? labels.zoomOut : labels.zoomIn, onClick: () => zoom.toggle(), modifier: roundButton }, () =>
-          Icon(zoom.isZoomed ? ICONS.zoomOut : ICONS.zoomIn));
+        viewerButton(p, zoom.isZoomed ? labels.zoomOut : labels.zoomIn, () => zoom.toggle(), zoom.isZoomed ? ICONS.zoomOut : ICONS.zoomIn);
       }
       if (labels.download) {
-        IconButton({
-          contentDescription: labels.download, modifier: roundButton,
-          onClick: () => (p.onDownload ? p.onDownload(item) : void downloadPicture(item.src, item.fileName)),
-        }, () => Icon(ICONS.download));
+        viewerButton(p, labels.download, () => (p.onDownload ? p.onDownload(item) : void downloadPicture(item.src, item.fileName)), ICONS.download);
       }
     });
   });
 };
-const controls = roundButton.css({ "pointer-events": "auto" });
 
 /** Stays in place at the first and last picture, because a button that goes away takes the focus with it. */
-const SideButton = (side: "left" | "right", label: string, enabled: boolean, onClick: () => void): void => {
-  IconButton({
-    contentDescription: label, onClick,
-    modifier: roundButton.position("absolute", { top: "calc(50% - 22px)", [side]: 12 }).zIndex(2).alpha(enabled ? 1 : 0.25).attr("aria-disabled", String(!enabled)),
-  }, () => Icon(ICONS[side]));
+const SideButton = (p: ImageViewerLook, side: "left" | "right", label: string, enabled: boolean, onClick: () => void): void => {
+  viewerButton(p, label, onClick, ICONS[side], Modifier.position("absolute", { top: `calc(50% - ${Sizes.control} / 2)`, [side]: 12 }).zIndex(2).attr("aria-disabled", String(!enabled)));
 };
 
 const BottomBar = <T extends ViewerItem>(p: ImageViewerProps<T>, item: T, index: number, goTo: (index: number) => void): void => {
@@ -294,7 +295,7 @@ const BottomBar = <T extends ViewerItem>(p: ImageViewerProps<T>, item: T, index:
   if (!item.caption && !hasThumbnails) return;
   Column({
     modifier: Modifier.fillMaxWidth().zIndex(2).css({ "margin-top": "auto", position: "relative", "pointer-events": "none" })
-      .background("linear-gradient(transparent, rgb(0 0 0 / 0.75) 40%)")
+      .background(`linear-gradient(transparent, ${SHADE} 40%)`)
       .padding({ top: 40, horizontal: 16, bottom: "max(16px, env(safe-area-inset-bottom))" }),
     horizontalAlignment: Alignment.CenterHorizontally, verticalArrangement: Arrangement.spacedBy(12),
   }, () => {
@@ -302,22 +303,23 @@ const BottomBar = <T extends ViewerItem>(p: ImageViewerProps<T>, item: T, index:
       Text(item.caption, {
         as: "p", textAlign: "center", style: Typography.body,
         // Long ones scroll, so they never cover the whole picture.
-        modifier: Modifier.widthIn({ max: 720 }).heightIn({ max: "30dvh" }).verticalScroll().css({ "pointer-events": "auto" }),
+        modifier: Modifier.widthIn({ max: 720 }).heightIn({ max: "30dvh" }).verticalScroll().css({ "pointer-events": "auto" }).overrideWith(p.parts?.caption),
       });
     }
-    if (hasThumbnails) Thumbnails(p.items, index, p.labels, goTo);
+    if (hasThumbnails) Thumbnails(p, index, goTo);
   });
 };
 
-const Thumbnails = (items: readonly ViewerItem[], index: number, labels: ImageViewerLabels, goTo: (index: number) => void): void => {
+const Thumbnails = <T extends ViewerItem>({ items, labels, colors, parts }: ImageViewerProps<T>, index: number, goTo: (index: number) => void): void => {
+  const indicator = colors?.indicator ?? Colors.primary;
   const row = rememberElementRef();
   Row({
-    modifier: Modifier.ref(row).widthIn({ max: "100%" }).horizontalScroll().padding(4).css({ gap: "8px", "pointer-events": "auto" }),
+    modifier: Modifier.ref(row).widthIn({ max: "100%" }).horizontalScroll().padding(4).css({ gap: "8px", "pointer-events": "auto" }).overrideWith(parts?.thumbnails),
   }, () => {
     items.forEach((item, i) => key(item.id, () => {
       Element("button", {
-        modifier: Modifier.size(56).padding(0).clip(Shapes.small).background(SHADE).css({ "flex-shrink": "0", cursor: "pointer", border: "0", outline: i === index ? `2px solid ${WHITE}` : "none" })
-          .alpha(i === index ? 1 : 0.6).focus((m) => m.css({ outline: `3px solid ${WHITE}` })),
+        modifier: Modifier.size(56).padding(0).clip(Shapes.small).background(SHADE).css({ "flex-shrink": "0", cursor: "pointer", border: "0", outline: i === index ? `3px solid ${indicator}` : "none" })
+          .alpha(i === index ? 1 : 0.6).focus((m) => m.css({ outline: `3px solid ${Colors.onSurface}` })).overrideWith(parts?.thumbnail),
         attrs: { type: "button", "aria-label": [labels.position(i + 1, items.length), item.contentDescription].filter(Boolean).join(". "), "aria-current": i === index ? "true" : null },
         on: { click: () => goTo(i) },
       }, () => {

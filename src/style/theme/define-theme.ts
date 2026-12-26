@@ -4,7 +4,7 @@ import { knownThemes } from "./known-themes.ts";
 import { contrastValuesOf } from "./more-contrast.ts";
 import { AnyThemeScope, type ScopeOptions } from "./theme-scope.ts";
 import { pageLook } from "./theme-css.ts";
-import { readTokens, readValues, rememberTheme, themeDataOf, variable, type AnyDefinition, type AnyTokens, type ThemeData, type ThemeSource } from "./theme-data.ts";
+import { readTokens, readValues, rememberTheme, themeDataOf, themeOf, variable, type AnyDefinition, type AnyTokens, type ThemeData, type ThemeSource } from "./theme-data.ts";
 import { themeRules } from "./theme-rules.ts";
 import type { FontFamily } from "./fonts.ts";
 import type { ThemeChanges, ThemeDefinition, ThemeTokens } from "./theme-types.ts";
@@ -27,8 +27,11 @@ export interface DefinedTheme<T, X, Copy> {
   /**
    * Adds the values to a page whose app does not know the theme. Call it while composing. A page finds them by itself when a
    * modifier uses one of the names, so this is only for other places, such as a style that is written in an effect.
+   *
+   * Returns the theme of this app: the same object, or the copy from copyTheme() that createApp() was given. So a design system can
+   * keep more about a copy than CSS values, with a WeakMap.
    */
-  useTheme: () => void;
+  useTheme: () => T & AppTheme<Copy>;
 }
 
 const dataFrom = (name: string, tokens: AnyTokens, from: AnyDefinition): ThemeSource => ({
@@ -98,7 +101,11 @@ export const defineTheme = <
   return {
     theme: theme as never,
     ThemeScope: (changes, content) => AnyThemeScope(data, changes as AnyDefinition & ScopeOptions, content),
-    useTheme: () => void currentRegistry().addTheme(data),
+    useTheme: () => {
+      const registry = currentRegistry();
+      registry.addTheme(data);
+      return (themeOf(registry.themes.get(name)) ?? theme) as never;
+    },
   };
 };
 

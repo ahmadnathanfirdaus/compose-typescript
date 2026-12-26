@@ -19,3 +19,6 @@ export * from "./gesture/index.ts";
 export * from "./lazy/index.ts";
 export * from "./paging/index.ts";
 export * from "./permissions/index.ts";
+export type { ComponentLooks, ComponentName, Look } from "./look/customize.ts";
+export { floating, heldDown, plate, quiet, raised, sunken, tray, trayKey, type RaisedOptions, type TrayKeyOptions } from "./look/relief.ts";
+export { asText, edgeOf, readableOn } from "./theme/color-from-accent.ts";

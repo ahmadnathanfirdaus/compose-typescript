@@ -1,13 +1,13 @@
 import { Alignment, Arrangement, Modifier, Column, Row, type Content } from "../../framework.ts";
-import { Colors, Typography } from "../theme/theme.ts";
+import { Colors, Spacing, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
 import { Text } from "../text/text.ts";
 
 const CenteredNotice = (content: Content): void => {
   Column({
-    modifier: Modifier.fillMaxWidth().padding({ horizontal: 16, vertical: 32 }).css({ "text-align": "center" }),
-    horizontalAlignment: Alignment.CenterHorizontally, verticalArrangement: Arrangement.spacedBy(12),
+    modifier: Modifier.fillMaxWidth().padding({ horizontal: Spacing.large, vertical: 32 }).css({ "text-align": "center" }),
+    horizontalAlignment: Alignment.CenterHorizontally, verticalArrangement: Arrangement.spacedBy(Spacing.medium),
   }, content);
 };
 
@@ -25,11 +25,11 @@ export interface FailedNoticeProps {
 export const FailedNotice = (p: FailedNoticeProps): void => {
   const content = () => {
     Text(p.text, { as: "p", ...(p.compact && { style: Typography.bodySmall }) });
-    if (p.onRetry) Button({ variant: "outlined", onClick: p.onRetry }, () => Text(p.retryLabel));
+    if (p.onRetry) Button({ variant: "outlined", size: p.compact ? "small" : "medium", onClick: p.onRetry }, () => Text(p.retryLabel));
   };
   if (!p.compact) return CenteredNotice(content);
   Row({
-    modifier: Modifier.fillMaxWidth().padding({ vertical: 8 }), wrap: true,
-    verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(12, Arrangement.Center),
+    modifier: Modifier.fillMaxWidth().padding({ vertical: Spacing.small }), wrap: true,
+    verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(Spacing.medium, Arrangement.Center),
   }, content);
 };

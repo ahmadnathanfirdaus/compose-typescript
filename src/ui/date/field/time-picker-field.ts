@@ -3,8 +3,14 @@ import { timeProblem, formatTime, readTypedTime, TimePickerState, type LocalTime
 import { Button } from "../../button/button.ts";
 import { Text } from "../../text/text.ts";
 import { rememberDateLabels } from "../labels.ts";
-import { CLOCK_ICON, TimePicker, type TimeOptions } from "../time/time-picker.ts";
+import type { FieldLook } from "../../form/field-look.ts";
+import { lookFor } from "../../look/customize.ts";
+import { CLOCK_ICON, TimePicker, type TimeOptions, type TimePickerLook } from "../time/time-picker.ts";
 import { PickerField, type PickerFieldOptions } from "./picker-field.ts";
+
+declare module "../../look/customize.ts" {
+  interface ComponentLooks { timePickerField: FieldLook }
+}
 
 export interface TimePickerFieldProps extends PickerFieldOptions, TimeOptions {
   /** From rememberTimePickerState(). Or keep the time yourself, with `value` and `onValueChange`. */
@@ -14,13 +20,16 @@ export interface TimePickerFieldProps extends PickerFieldOptions, TimeOptions {
   onValueChange?: (time: LocalTime | null) => void;
   /** Whether the picker has a dial. By default only when it opens from the bottom of a phone. */
   dial?: boolean;
+  /** The look of the picker that opens. `shape`, `colors`, and so on are those of the field. */
+  picker?: TimePickerLook;
 }
 
 // A popup is as wide as its content, and the dial has no width of its own.
 const content = Modifier.fillMaxWidth().widthIn({ min: "min(280px, calc(100vw - 42px))" }).padding({ vertical: 4 });
 
 /** A time that can be typed the way people write it, "19:30", "19.30", or "7:30 pm", or chosen with a picker. */
-export const TimePickerField = (p: TimePickerFieldProps): void => {
+export const TimePickerField = (props: TimePickerFieldProps): void => {
+  const p: TimePickerFieldProps = { ...props, ...lookFor("timePickerField", props) };
   const own = remember(() => new TimePickerState());
   const state = p.state ?? own;
   const locale = p.locale ?? rememberLocale();
@@ -57,7 +66,7 @@ export const TimePickerField = (p: TimePickerFieldProps): void => {
     });
     Column({ modifier: content.then(confirmWithEnter), verticalArrangement: Arrangement.spacedBy(16) }, () => {
       TimePicker({
-        label: p.label, value, min, max, minuteStep, hour12, locale, labels: p.labels, dial: p.dial ?? overlay.kind.value === "sheet",
+        ...p.picker, label: p.label, value, min, max, minuteStep, hour12, locale, labels: p.labels, dial: p.dial ?? overlay.kind.value === "sheet",
         modifier: Modifier.fillMaxWidth(), onValueChange: (time) => choose(time, false),
       });
       Button({ onClick: overlay.close, modifier: Modifier.fillMaxWidth() }, () => Text(labels.confirm));

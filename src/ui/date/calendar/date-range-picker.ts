@@ -2,7 +2,7 @@ import { key, remember, Arrangement, Modifier, Column, Row } from "../../../fram
 import {
   clipRange, datesIn, extendRange, isSameRange, DateRangePickerState, rememberToday, type CompleteDateRange, type DateRange, type LocalDate,
 } from "../../../date/index.ts";
-import { Button } from "../../button/button.ts";
+import { ToggleButton } from "../../button/toggle-button.ts";
 import { Text } from "../../text/text.ts";
 import { Calendar } from "./calendar.ts";
 import { FollowValue, FormValue, type PickerBasics } from "./date-picker.ts";
@@ -88,9 +88,8 @@ const Presets = (p: PresetsProps): void => {
         const wanted = p.today && clipRange(rangeOf(p.today), p.min, p.max);
         const fits = wanted && (!p.isFree || datesIn(wanted).every(p.isFree));
         const isOn = Boolean(wanted && isSameRange(wanted, p.range));
-        Button({
-          variant: isOn ? "tonal" : "outlined", size: "small", enabled: Boolean(fits) && p.enabled !== false,
-          modifier: Modifier.attr("aria-pressed", String(isOn)), onClick: () => { if (wanted) p.onPick(wanted); },
+        ToggleButton({
+          checked: isOn, size: "small", enabled: Boolean(fits) && p.enabled !== false, onCheckedChange: () => { if (wanted) p.onPick(wanted); },
         }, () => Text(label));
       });
     }

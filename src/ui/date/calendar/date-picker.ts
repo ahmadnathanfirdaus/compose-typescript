@@ -1,8 +1,8 @@
 import { key, DisposableEffect, remember, Element, type WithModifier } from "../../../framework.ts";
 import { DatePickerState, DisplayedMonth, type LocalDate } from "../../../date/index.ts";
-import { Calendar, type CalendarOptions } from "./calendar.ts";
+import { Calendar, type CalendarLook, type CalendarOptions } from "./calendar.ts";
 
-export interface PickerBasics extends CalendarOptions, WithModifier {
+export interface PickerBasics extends CalendarOptions, WithModifier, CalendarLook {
   /** What the date is for, e.g. "Birthday". Names the calendar for screen readers. */
   label: string;
   enabled?: boolean;

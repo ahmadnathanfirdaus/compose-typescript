@@ -3,8 +3,9 @@ import {
   derivedStateOf, mutableStateOf, widgetCss, Modifier, draggable, Element, type Content, type WithModifier,
 } from "../../framework.ts";
 import { PresenceAnimator } from "../../building-blocks/index.ts";
-import { Colors } from "../theme/theme.ts";
+import { Colors, Elevation } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
+import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Text } from "../text/text.ts";
 import { directionOf, limitSwipe, releaseSwipe, type SwipeDirection } from "./swipe-rules.ts";
 import { tick } from "./tick.ts";
@@ -22,7 +23,13 @@ export interface SwipeAction {
   removes?: boolean;
 }
 
-export interface SwipeToDismissBoxProps extends WithModifier {
+/** For the item that moves. `actions` is the box with the buttons for the keyboard. */
+export interface SwipeToDismissLook extends Look<"container", "item" | "actions"> {}
+declare module "../look/customize.ts" {
+  interface ComponentLooks { swipeToDismissBox: SwipeToDismissLook }
+}
+
+export interface SwipeToDismissBoxProps extends WithModifier, SwipeToDismissLook {
   /** From the start of the line: to the right, and to the left in a language that is written from right to left. */
   startToEnd?: SwipeAction;
   endToStart?: SwipeAction;
@@ -189,7 +196,8 @@ const fill = Modifier.position("absolute", { top: 0, right: 0, bottom: 0, left: 
  *     endToStart: { label: stringResource("delete"), background: () => DeleteBackground(), onDismiss: () => vm.delete(chat) },
  *   }, () => ChatRow(chat)));
  */
-export const SwipeToDismissBox = (p: SwipeToDismissBoxProps, content: Content): void => {
+export const SwipeToDismissBox = (props: SwipeToDismissBoxProps, content: Content): void => {
+  const p = { ...props, ...lookFor("swipeToDismissBox", props) };
   useSwipeCss();
   const own = rememberSwipeToDismissState();
   const { state = own, startToEnd, endToStart, enabled = true, actions } = p;
@@ -202,18 +210,20 @@ export const SwipeToDismissBox = (p: SwipeToDismissBoxProps, content: Content): 
 
   Element("div", {
     // Only while it moves, or the outline of what has the focus would be cut off.
-    modifier: Modifier.fillMaxWidth().position("relative").css({ overflow: direction ? "clip" : "visible" }).then(p.modifier)
+    modifier: Modifier.fillMaxWidth().position("relative").css({ overflow: direction ? "clip" : "visible" }).overrideWith(p.modifier)
       .attach({ name: "swipe-to-dismiss", key: state, value: latest, setup: (element, read) => state.attach(element, () => read().value) }),
     attrs: { [BOX]: "" },
   }, () => {
     const shown = direction && p[direction];
     if (shown) key(direction, () => Element("div", { modifier: fill.css({ display: "grid" }), attrs: { "aria-hidden": "true" } }, () => shown.background(state)));
     Element("div", {
-      modifier: Modifier.position("relative").background(Colors.surface).then(swipe).graphicsLayer(state.layer),
+      // It lies above what comes out from below it.
+      modifier: Modifier.position("relative").background(p.colors?.container ?? Colors.surface).shadow(direction ? Elevation.level3 : "none")
+        .overrideWith(lookModifier(p)).overrideWith(p.parts?.item).then(swipe).graphicsLayer(state.layer),
       attrs: { inert: state.isDismissed },
     }, content);
     if (enabled && actions !== null) {
-      Element("div", { attrs: { "data-k-swipe-actions": "" } }, () => {
+      Element("div", { modifier: p.parts?.actions, attrs: { "data-k-swipe-actions": "" } }, () => {
         if (actions) return actions(state);
         for (const side of ["startToEnd", "endToStart"] as const) {
           const action = p[side];

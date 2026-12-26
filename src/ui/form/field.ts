@@ -1,7 +1,8 @@
 import { Arrangement, Modifier, Column, Row, type Content, type WithModifier } from "../../framework.ts";
-import { Colors, Shapes, Typography } from "../theme/theme.ts";
+import { Colors, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import { Counter, type CounterProps } from "./counter.ts";
+import type { FieldLook } from "./field-look.ts";
 
 /** Properties shared by every field. */
 export interface FieldProps extends WithModifier {
@@ -19,15 +20,6 @@ export interface FieldProps extends WithModifier {
   name?: string;
 }
 
-/** Border, corners, and background, for the field itself or for the box around it. */
-export const fieldBorder = (invalid: boolean) => Modifier
-  .fillMaxWidth()
-  .heightIn({ min: 44 })
-  .border(1, invalid ? Colors.error : Colors.controlOutline)
-  .borderRadius(Shapes.small)
-  .background(Colors.surface);
-export const fieldLook = (invalid: boolean) => fieldBorder(invalid).padding({ horizontal: 12, vertical: 10 });
-
 export const fieldAria = (p: FieldProps, id: string) => ({
   "aria-label": p.hideLabel ? p.label : null,
   "aria-invalid": p.error ? "true" : null,
@@ -42,21 +34,27 @@ export interface FrameParts {
   counter?: CounterProps;
 }
 
+const GAP = 6;
 /** Label on top, input in the middle, hint or error below. */
-export const FieldFrame = (p: FieldProps, messageId: string, input: Content, { inputId, labelId, counter }: FrameParts = {}): void => {
-  Column({ modifier: Modifier.fillMaxWidth().alpha(p.enabled === false ? 0.5 : 1).then(p.modifier), verticalArrangement: Arrangement.spacedBy(6) }, () => {
-    Column({ as: "label", modifier: Modifier.fillMaxWidth().attrs({ for: inputId }), verticalArrangement: Arrangement.spacedBy(6) }, () => {
-      if (!p.hideLabel) Text(p.label, { style: Typography.label, modifier: Modifier.attrs({ id: labelId }) });
+export const FieldFrame = (p: FieldProps & FieldLook, messageId: string, input: Content, { inputId, labelId, counter }: FrameParts = {}): void => {
+  const { colors = {}, parts = {} } = p;
+  Column({ modifier: Modifier.fillMaxWidth().overrideWith(p.modifier), verticalArrangement: Arrangement.spacedBy(GAP) }, () => {
+    // The message stays easy to read, because it often says why the field is off.
+    Column({
+      as: "label", modifier: Modifier.fillMaxWidth().alpha(p.enabled === false ? 0.5 : 1).attrs({ for: inputId }), verticalArrangement: Arrangement.spacedBy(GAP),
+    }, () => {
+      if (!p.hideLabel) Text(p.label, { style: Typography.label, color: colors.label, modifier: Modifier.attrs({ id: labelId }).overrideWith(parts.label) });
       input();
     });
     const message = p.error || p.supportingText;
     const Message = () => {
-      if (message) Text(message, { fontSize: "0.875rem", color: p.error ? Colors.error : Colors.muted, modifier: Modifier.id(messageId) });
+      const color = p.error ? colors.error ?? Colors.error : colors.message ?? Colors.muted;
+      if (message) Text(message, { style: Typography.bodySmall, color, modifier: Modifier.id(messageId).overrideWith(parts.message) });
     };
     if (!counter) return Message();
     Row({ modifier: Modifier.fillMaxWidth(), horizontalArrangement: Arrangement.spacedBy(12) }, () => {
       Message();
-      Counter(counter);
+      Counter({ ...counter, colors, modifier: parts.counter });
     });
   });
 };
