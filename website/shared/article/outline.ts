@@ -1,7 +1,7 @@
 import { DisposableEffect, Element, Link, Modifier, key, mutableStateOf, remember } from "compose-typescript";
-import { Colors, Text } from "compose-typescript/ui";
+import { Text } from "../text.ts";
 import type { OutlineItem } from "../content/blocks.ts";
-import { MONO, Type } from "../theme.ts";
+import { DocsColors, MONO, Type } from "../theme.ts";
 import { HEADER_HEIGHT } from "../layout/sizes.ts";
 
 /** The last heading that has passed the top of the screen, with some room for one that is about to. */
@@ -44,9 +44,9 @@ export const Outline = (items: readonly OutlineItem[], { isFolded = false } = {}
         const isCurrent = current.value === item.id;
         Link({
           href: `#${item.id}`,
-          modifier: Modifier.color(isCurrent ? Colors.primaryText : Colors.muted).padding({ vertical: isFolded ? 10 : 4, left: item.level === 3 ? 14 : 0 })
+          modifier: Modifier.color(isCurrent ? DocsColors.link : DocsColors.quiet).padding({ vertical: isFolded ? 10 : 4, left: item.level === 3 ? 14 : 0 })
             .css({ display: "block", "text-decoration": "none", "overflow-wrap": "anywhere", ...(item.isCode && { "font-family": MONO }) })
-            .attrs({ "aria-current": isCurrent ? "location" : undefined }).hover((m) => m.color(Colors.primaryText)),
+            .attrs({ "aria-current": isCurrent ? "location" : undefined }).hover((m) => m.color(DocsColors.link)),
         }, () => Text(item.text, { fontSize: item.isCode ? "0.75rem" : Type.small.fontSize, lineHeight: 1.4 }));
       }));
     });

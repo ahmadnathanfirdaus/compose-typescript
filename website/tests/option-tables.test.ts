@@ -4,10 +4,12 @@ import { describe, expect, test } from "vitest";
 import api from "virtual:api";
 import { FRAMEWORK } from "../plugins/api-reference.ts";
 import { plainText } from "../shared/content/blocks.ts";
+import { entriesFor } from "../shared/content/entries-for.ts";
 import { describeComponent } from "../shared/content/reference.ts";
+import type { SiteId } from "../shared/site.ts";
 
-const entryOf = (name: string) => api.find((entry) => entry.name === name)!;
-const rowsOf = (name: string) => describeComponent(entryOf(name)).tables.flatMap((table) => table.rows);
+const entryOf = (name: string, site: SiteId = "ui") => entriesFor(site, api).find((entry) => entry.name === name)!;
+const rowsOf = (name: string, site?: SiteId) => describeComponent(entryOf(name, site)).tables.flatMap((table) => table.rows);
 
 interface Member {
   name: string;
@@ -32,7 +34,7 @@ describe("option tables", () => {
     ["Scaffold", "src/ui/scaffold/scaffold.ts", "ScaffoldProps"],
     ["Autocomplete", "src/ui/form/autocomplete.ts", "AutocompleteProps"],
     ["DataTable", "src/ui/data-table/types.ts", "DataTableProps"],
-    ["DatePickerField", "src/ui/date/field/date-picker-field.ts", "DatePickerFieldProps"],
+    ["DatePickerField", "src/date/field/basic-date-field.ts", "DateFieldBehavior"],
     ["VideoPlayer", "src/ui/video/video-player.ts", "VideoPlayerProps"],
     ["ListItem", "src/ui/text/list-item.ts", "ListItemProps"],
   ])("%s has every option of its interface, with its comment", (component, file, name) => {
@@ -47,11 +49,34 @@ describe("option tables", () => {
     }
   });
 
+  test("a name that is in both design systems means the one of the site", () => {
+    expect([entryOf("Button", "ui").from, entryOf("Button", "material").from, entryOf("Row", "material").from]).toEqual(["compose-typescript/ui", "compose-typescript/material", "compose-typescript"]);
+    expect(rowsOf("Button", "material").map((row) => row.name)).toEqual(expect.arrayContaining(["variant", "startIcon", "disableElevation"]));
+    expect(rowsOf("Button", "ui").map((row) => row.name)).not.toContain("startIcon");
+    expect(describeComponent(entryOf("Grid", "framework")).tables.flatMap((table) => table.rows.map((row) => row.name))).toContain("minColumnWidth");
+  });
+
   test("options of the interfaces that it extends are there too", () => {
     const names = rowsOf("LinkButton").map((row) => row.name);
     expect(names).toEqual(expect.arrayContaining(["href", "variant", "newTab", "modifier"]));
     // LinkButton makes the address required, while the type that it comes from does not.
     expect(rowsOf("LinkButton").find((row) => row.name === "href")!.required).toBe(true);
+  });
+
+  test("a component that can be called in several ways has the options of all of them", () => {
+    const row = (component: string, option: string) => rowsOf(component, "material").find((each) => each.name === option)!;
+    // Slider(p) has one form for one value, and one for two.
+    expect(row("Slider", "value")).toMatchObject({ type: "number | SliderRange", required: true });
+    expect(row("Slider", "startLabel")).toMatchObject({ type: "string", required: false });
+    // Options of which one decides what the others are.
+    expect(row("ToggleButtonGroup", "exclusive")).toMatchObject({ type: "boolean", required: false });
+    expect(row("ToggleButtonGroup", "value")).toMatchObject({ type: "string | null | readonly string[]", required: true });
+    expect(row("Autocomplete", "optionId").required).toBe(false);
+    // Each way once, also when several forms of the component have it.
+    expect(row("Autocomplete", "onValueChange").type.split("=> void").length - 1).toBe(4);
+    expect(row("Fab", "variant").type).toBe('"circular" | "extended"');
+    expect(row("Select", "onValueChange").type).toBe("((value: string) => void) | ((value: string[]) => void)");
+    expect(row("MenuItem", "href").type).toBe("string");
   });
 
   test("a name for a few values is written out, and a long list keeps its name", () => {

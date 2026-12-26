@@ -2,8 +2,8 @@ import {
   CompositionLocalProvider, mutableStateOf, remember,
 } from "compose-typescript";
 import { Text } from "compose-typescript/ui";
-import { formatTime, type LocalTime } from "compose-typescript/date";
-import { LocalDateLabels, TimePicker } from "compose-typescript/ui/date";
+import { formatTime, LocalDateLabels, type LocalTime } from "compose-typescript/date";
+import { TimePicker } from "compose-typescript/ui/date";
 import { dateLabels } from "../date-picker/labels.ts";
 
 const Alarm = () => {

@@ -19,7 +19,7 @@ const HomePage = () => {
 export default HomePage;
 ```
 
-**[Documentation](https://ahmadnathanfirdaus.github.io/compose-typescript/)** of the framework, and of **[Compose UI](https://ahmadnathanfirdaus.github.io/compose-typescript/ui/)**, its design system, with live examples of every component
+**[Documentation](https://ahmadnathanfirdaus.github.io/compose-typescript/)** of the framework, and of its two design systems, **[Compose UI](https://ahmadnathanfirdaus.github.io/compose-typescript/ui/)** and **[Compose Material](https://ahmadnathanfirdaus.github.io/compose-typescript/material/)**, with live examples
 
 ## Start a project
 
@@ -31,18 +31,23 @@ You need Node 22.12 or newer.
 npm create compose-typescript@latest
 ```
 
-It asks for a folder and a template, and writes the files. `npm init compose-typescript`, `npx create-compose-typescript`, and `bun create compose-typescript` do the same. To answer in advance:
+It asks for a folder, what you want to make, and which design system you want to use, and writes the files. `npm init compose-typescript`, `npx create-compose-typescript`, and `bun create compose-typescript` do the same. To answer in advance:
 
 ```bash
-npm create compose-typescript@latest my-app -- --template app
+npm create compose-typescript@latest my-app -- --template app --design material
 ```
 
-| Template | What you get |
+| `--template` | What you get |
 |---|---|
-| `site` | pages that are exported to HTML, with a layout and data that is loaded while building |
+| `site` | a website: pages that are exported to HTML, with a layout, and data that is loaded while building |
 | `app` | an app that runs in the browser, with a ViewModel, the layers domain, data, and presentation, and tests |
-| `plain` | only the framework, with a theme of its own to begin a design |
-| `library` | a package of components for others, with tests and a page to try it |
+| `library` | a package of components for others, with a page to try them, and tests |
+
+| `--design` | What it looks like |
+|---|---|
+| `compose-ui` | Compose UI, where height says what can be pressed |
+| `material` | Compose Material, the components of Material Design |
+| `none` | a design of your own: a theme, and components drawn on the Basic ones. Nothing of a design system is downloaded |
 
 ## Add it to a project
 
@@ -61,6 +66,14 @@ export default defineConfig({ plugins: [composeTs()] });
 ```
 
 The other files are in [Getting started](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/getting-started).
+
+## With an AI assistant
+
+No model has learned this framework, so there is a skill for Claude Code, Cursor, Codex, and others in [`skills/`](https://github.com/ahmadnathanfirdaus/compose-typescript/tree/main/skills/compose-typescript). It comes with the package, and new projects point to it: [AI assistants](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/ai-assistants). To add it to another project:
+
+```bash
+npx skills add ahmadnathanfirdaus/compose-typescript
+```
 
 ## Sample projects
 
@@ -83,13 +96,14 @@ To try changes in an app right away, run `bun link` here once, and use `"compose
 
 `npm pack` and `npm publish` add declaration files in `types/` and remove them afterwards. Apps that link the folder read the types from `src/`, so they never see old ones.
 
-`create/` is the package behind `npm create compose-typescript`. It has the same version as the framework, and its templates ask for that version. `tests/create.test.ts` checks both, and builds every template. How to release both is in [docs/releasing.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/releasing.md), and what changed in [CHANGELOG.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md).
+`create/` is the package behind `npm create compose-typescript`. It has the same version as the framework, and its templates ask for that version. A project is put together from a few folders in `create/templates`, so nothing is there twice. `tests/create.test.ts` checks all of that, and builds every combination. How to release both is in [docs/releasing.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/releasing.md), and what changed in [CHANGELOG.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md).
 
 ```text
 create/                npm create compose-typescript, and its templates
 cli/                   npx compose-typescript migrate
+skills/                the skill for AI assistants; scripts/make-skill-api.mjs writes its list of names
 vscode/                the extension for VS Code
-website/               the documentation of the framework and of Compose UI
+website/               the documentation of the framework, of Compose UI, and of Compose Material
 plugin/                Vite plugin: call-site keys, lambda memoization, HTML export, server output, hot reload, PWA
 src/runtime/           state, composer, remember, effects
 src/saveable/          rememberSaveable, retain
@@ -101,6 +115,7 @@ src/foundation/        elements, layout, pictures, drag and drop, without a look
 src/basic/             behavior without a look: buttons, fields, dialogs, menus, tables
 src/building-blocks/   what Basic components are made of, for packages of components
 src/ui/                Compose UI: the components with a look, and their theme
+src/material/          Compose Material: the same for the look of Material Design
 src/lazy/, src/paging/ long lists and paged data
 src/router/            routes from the pages folder
 src/app/               createApp, <head>, sitemap, pages per request
@@ -111,7 +126,7 @@ src/network/           HttpClient, realtime connection
 src/testing/           helpers for testing apps
 ```
 
-The framework (`compose-typescript`) and its design system, Compose UI (`compose-typescript/ui`), are two things. The framework has no look, and an app that only uses that downloads nothing of Compose UI. `npx compose-typescript migrate` changes the imports of an app that was written for 0.1.
+The framework (`compose-typescript`) and its design systems, Compose UI (`compose-typescript/ui`) and Compose Material (`compose-typescript/material`), are three things. The framework has no look, and an app only downloads what it uses. Compose Material belongs to neither MUI nor Google. `npx compose-typescript migrate` changes the imports of an app that was written for 0.1.
 
 Larger features have their own import, so apps only load what they use: `compose-typescript/network`, `/files`, `/image`, `/video`, `/audio`, `/permissions`, `/device`, `/date`, `/pwa`. What people see of them is in `compose-typescript/ui/files`, `/ui/image`, `/ui/video`, `/ui/audio`, and `/ui/date`.
 
@@ -228,7 +243,7 @@ class ArticlesViewModel extends ViewModel {
 
 ### Dates and times
 
-`compose-typescript/date` has `DatePickerField`, `DateRangePicker`, `TimePickerField`, `DateTimePickerField`, and the calendars themselves. People can type a date in the order of their language or choose one. Values are plain strings such as `"2026-12-26"`; `toInstant()` turns them into a moment in a time zone. Give the words once per language through `LocalDateLabels`.
+`compose-typescript/ui/date` has `DatePickerField`, `DateRangePicker`, `TimePickerField`, `DateTimePickerField`, and the calendars themselves. People can type a date in the order of their language or choose one. Values are plain strings such as `"2026-12-26"`; `toInstant()` turns them into a moment in a time zone. Give the words once per language through `LocalDateLabels` from `compose-typescript/date`, which also has everything for calculating with dates.
 
 ### Video and audio
 

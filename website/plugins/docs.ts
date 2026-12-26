@@ -1,12 +1,15 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
 import type { Plugin } from "vite";
 import { compileArticle, componentsOf } from "../shared/content/compile.ts";
+import { entriesFor } from "../shared/content/entries-for.ts";
 import { parsePage } from "../shared/content/markdown.ts";
 import { summaryOf } from "../shared/content/reference.ts";
 import { entriesOf, type SearchEntry } from "../shared/search/entries.ts";
 import type { SiteId } from "../shared/site.ts";
-import { lookWord } from "../ui/src/look-words.ts";
-import { OWN_PAGES } from "../ui/src/own-pages.ts";
+import { lookWord as materialWord } from "../material/src/look-words.ts";
+import { OWN_PAGES as MATERIAL_PAGES } from "../material/src/own-pages.ts";
+import { lookWord as uiWord } from "../ui/src/look-words.ts";
+import { OWN_PAGES as UI_PAGES } from "../ui/src/own-pages.ts";
 import { FRAMEWORK, readApi, type Api } from "./api-reference.ts";
 import { pathsOf, ROOT, SITES, type SiteFiles } from "./sites.ts";
 
@@ -17,30 +20,38 @@ const textsOf = (site: SiteFiles): { path: string; text: string }[] => {
   return paths.map((path) => ({ path, text: readFileSync(`${site.root}content${path}.md`, "utf8") }));
 };
 
-/** Pages of Compose UI that are made of code. */
-const codeEntries = (): SearchEntry[] => Object.entries(OWN_PAGES).map(([href, { title, description }]) => ({ href, page: title, heading: "", text: description }));
+/** Pages that are made of code. */
+const codeEntries = (site: SiteId): SearchEntry[] => Object.entries({ framework: {}, ui: UI_PAGES, material: MATERIAL_PAGES }[site] as Record<string, { title: string; description: string }>).map(([href, { title, description }]) => ({ href, page: title, heading: "", text: description }));
 
 /** Text and headings of all pages of a site, in the order of the navigation. */
-const ownEntries = (site: SiteFiles, { entries: api, looks }: Api): SearchEntry[] =>
-  textsOf(site).filter(({ text }) => !parsePage(text).fields.isMoved).flatMap(({ path, text }) => {
+const ownEntries = (site: SiteFiles, { entries, looks }: Api): SearchEntry[] => {
+  const api = entriesFor(site.id, entries);
+  const own = site.id === "framework" ? { looks: [] } : { looks: looks[site.id], lookWord: site.id === "ui" ? uiWord : materialWord };
+  return textsOf(site).filter(({ text }) => !parsePage(text).fields.isMoved).flatMap(({ path, text }) => {
     const example = (id: string) => readFileSync(`${site.root}src/examples/${id}.ts`, "utf8");
-    return entriesOf(path, compileArticle(text, { api, looks, example, lookWord, movedTo: () => path }), api);
+    return entriesOf(path, compileArticle(text, { api, example, ...own, movedTo: () => path }), api);
   });
+};
 
-/** One line per page and per component of the other site, so nobody has to know which of the two has the answer. */
-const otherEntries = (site: SiteFiles, { entries: api }: Api): SearchEntry[] =>
-  textsOf(site).flatMap(({ path, text }): SearchEntry[] => {
+/** One line per page and per component of another site, so nobody has to know which one has the answer. */
+const otherEntries = (site: SiteFiles, { entries }: Api): SearchEntry[] => {
+  const api = entriesFor(site.id, entries);
+  return textsOf(site).flatMap(({ path, text }): SearchEntry[] => {
     const { fields } = parsePage(text);
     if (fields.isMoved) return [];
-    const [href, common] = [`${site.id}:${path}`, { page: fields.title, isOther: true as const }];
+    const [href, common] = [`${site.id}:${path}`, { page: fields.title, site: site.id }];
     return [
       { ...common, href, heading: "", text: fields.description },
       ...componentsOf(fields).map((name) => ({ ...common, href: `${href}#${name}`, heading: name, text: summaryOf(api.find((entry) => entry.name === name)!) })),
     ];
   });
+};
+
+/** The framework finds everything. Whoever works with a design system would only be confused by the Button of the other one. */
+const OTHERS: Record<SiteId, SiteId[]> = { framework: ["ui", "material"], ui: ["framework"], material: ["framework"] };
 
 export const buildSearchIndex = (id: SiteId, api: Api): SearchEntry[] =>
-  [...ownEntries(SITES[id], api), ...(id === "ui" ? codeEntries() : []), ...otherEntries(SITES[id === "ui" ? "framework" : "ui"], api)];
+  [...ownEntries(SITES[id], api), ...codeEntries(id), ...OTHERS[id].flatMap((other) => otherEntries(SITES[other], api))];
 
 /**
  * Two modules that are made while building:

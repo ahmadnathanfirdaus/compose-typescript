@@ -1,6 +1,7 @@
 import { Column, Element, Modifier, Row, key, mutableStateOf, remember, type MutableState } from "compose-typescript";
 import { Button, Card, Colors, SegmentedButton, Shapes, SingleChoiceSegmentedButtonRow, Slider, Text, TextField, Typography, raised } from "compose-typescript/ui";
-import { DEFAULTS, MAX_CORNERS, readAccent, type ThemeSettings } from "./settings.ts";
+import { readColor } from "../../../shared/theme-lab/settings-tools.ts";
+import { DEFAULTS, MAX_CORNERS, type ThemeSettings } from "./settings.ts";
 
 const ACCENTS = { Orange: DEFAULTS.accent, Blue: "1f5fd0", Green: "1f8a4c", Pink: "d4145a", Yellow: "ffd400", Black: "1b1d20" };
 
@@ -32,10 +33,10 @@ const Accent = (accent: string, onChange: (accent: string) => void) => {
   Column({ horizontalAlignment: "stretch", modifier: Modifier.css({ gap: "14px" }) }, () => {
     TextField({
       label: "Accent", value: text, maxLength: 7, autocomplete: "off",
-      supportingText: "Six digits, such as #1f5fd0", error: readAccent(text) ? null : "This is not a color",
+      supportingText: "Six digits, such as #1f5fd0", error: readColor(text) ? null : "This is not a color",
       onValueChange: (value) => {
         typed.value = value;
-        const color = readAccent(value);
+        const color = readColor(value);
         if (color) onChange(color);
       },
       onBlur: () => { typed.value = null; },

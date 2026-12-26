@@ -8,7 +8,7 @@ description: What is the same as in Jetpack Compose, what works differently, and
 - `mutableStateOf`, `derivedStateOf`, `remember` with keys, `key`, `snapshotFlow`, `produceState`, `movableContentOf`, `retain`.
 - `LaunchedEffect`, `DisposableEffect`, `SideEffect`, `rememberCoroutineScope`, `rememberUpdatedState`.
 - `CompositionLocal` in both kinds.
-- The components of Material by their names, in [Compose UI](ui:/components). Lazy lists with keys and sticky headers, pagers, and `SharedTransitionLayout`.
+- The components of Material by their names, in [Compose UI](ui:/components). [Compose Material](material:/) has the look of Material Design, with the names that it has on the web. Lazy lists with keys and sticky headers, pagers, and `SharedTransitionLayout`.
 - The animation functions, and the formulas behind springs and curves, which are translated from AndroidX.
 
 ## Different
@@ -77,4 +77,4 @@ There is no `BackHandler`. Overlays have `closeOnBack`, and `rememberNavigationB
 - Actions for accessibility services. Browsers have nothing like custom actions, so every action needs a real button.
 - `AndroidView`, window insets as an API, and handwriting. They belong to Android. Room for the notch is part of `Scaffold`.
 
-If you miss something that is not on this list, look at the components [of the framework](/components) and [of Compose UI](ui:/components).
+If you miss something that is not on this list, look at the components [of the framework](/components), [of Compose UI](ui:/components), and [of Compose Material](material:/components).

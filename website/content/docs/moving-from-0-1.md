@@ -25,7 +25,7 @@ import { Button, Text } from "compose-typescript/ui";
 |---|---|
 | `VideoPlayer`, `SeekBar` from `compose-typescript/video` | `compose-typescript/ui/video` |
 | `AudioPlayer`, `Waveform`, `WaveformBar` from `/audio` | `compose-typescript/ui/audio` |
-| `DatePicker`, the other pickers, and `LocalDateLabels` from `/date` | `compose-typescript/ui/date` |
+| `DatePicker` and the other pickers from `/date`, but not `LocalDateLabels` | `compose-typescript/ui/date` |
 | `FileDropZone`, `UploadList`, and the like from `/files` | `compose-typescript/ui/files` |
 | `ImageCropper`, `ImageViewer`, `ImageQualityPicker` from `/image` | `compose-typescript/ui/image` |
 | `PermissionGate` from `/permissions` | `compose-typescript/ui` |
@@ -90,4 +90,4 @@ Without Compose UI, the error screen and the focus ring have the colors of the s
 - [Log](/docs/logging), which is removed from builds where it should be.
 - A [developer panel](/docs/dev-panel) in the dev server that says what drew something and why it runs again.
 - [One language per visitor](/docs/languages#one-language-per-visitor) instead of all of them.
-- `npm create compose-typescript` has two more [templates](/docs/getting-started): one without Compose UI, and one for a package of components.
+- `npm create compose-typescript` also asks for a [design system](/docs/getting-started): Compose UI, Compose Material, or none. A package of components is a new template.

@@ -10,7 +10,7 @@ Compose UI is a part of the package `compose-typescript`. There is nothing else 
 npm create compose-typescript@latest
 ```
 
-The templates `site` and `app` use Compose UI. In a project that has the framework already, import what you need:
+Choose Compose UI when it asks for a design, or say so in advance: `npm create compose-typescript@latest my-app -- --design compose-ui`. In a project that has the framework already, import what you need:
 
 ```ts src/pages/index.ts
 import { Column, Modifier, mutableStateOf, remember } from "compose-typescript";

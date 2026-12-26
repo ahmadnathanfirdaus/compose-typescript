@@ -2,18 +2,17 @@
 interface ImportMetaEnv {
   /** Public address of the site, without a slash at the end. */
   readonly VITE_SITE_URL: string;
-  /** Which of the two sites this is. */
-  readonly VITE_SITE_ID: "framework" | "ui";
+  /** Which of the sites this is. */
+  readonly VITE_SITE_ID: import("../shared/site.ts").SiteId;
 }
 
 declare module "virtual:api" {
-  import type { ApiEntry, ApiLook } from "../plugins/api-reference.ts";
-  const api: ApiEntry[];
+  const api: import("../plugins/api-reference.ts").ApiEntry[];
   export default api;
-  export const looks: ApiLook[];
+  /** By design system. */
+  export const looks: import("../plugins/api-reference.ts").ApiLooks;
 }
 declare module "virtual:search" {
-  import type { SearchEntry } from "../shared/search/entries.ts";
-  const entries: SearchEntry[];
+  const entries: import("../shared/search/entries.ts").SearchEntry[];
   export default entries;
 }

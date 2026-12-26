@@ -4,10 +4,10 @@ import {
 } from "compose-typescript";
 import { Text } from "compose-typescript/ui";
 import {
-  EMPTY_RANGE, formatDateRange, isCompleteRange, lengthInDays, monthAround,
-  weekAround, type DateRange,
+  EMPTY_RANGE, formatDateRange, isCompleteRange, lengthInDays, monthAround, weekAround,
+  LocalDateLabels, type DateRange,
 } from "compose-typescript/date";
-import { DateRangePicker, LocalDateLabels } from "compose-typescript/ui/date";
+import { DateRangePicker } from "compose-typescript/ui/date";
 import { dateLabels } from "./labels.ts";
 
 const Stay = () => {

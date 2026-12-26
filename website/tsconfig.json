@@ -12,5 +12,5 @@
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "shared", "ui/src", "ui/vite.config.ts", "plugins", "tests/*.ts", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "shared", "ui/src", "ui/vite.config.ts", "material/src", "material/vite.config.ts", "plugins", "tests/*.ts", "vite.config.ts", "vitest.config.ts"]
 }

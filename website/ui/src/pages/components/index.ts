@@ -11,6 +11,6 @@ export const meta = { title: titled("All components"), description: "Every compo
 const AllComponentsPage = ({ data }: PageProps<typeof load>) => AllComponents({
   title: "All components",
   description: "In groups of what they are for. Each page has live examples with their source, and what can be changed.",
-  other: { href: "framework:/components", label: "Components without a look, such as Column and Image, belong to the framework" },
+  others: [{ href: "framework:/components", label: "Components without a look, such as Column and Image, belong to the framework" }],
 }, data);
 export default AllComponentsPage;

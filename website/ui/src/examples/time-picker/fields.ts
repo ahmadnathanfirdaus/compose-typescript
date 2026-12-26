@@ -4,8 +4,9 @@ import {
 } from "compose-typescript";
 import type { LocalDateTime, LocalTime } from "compose-typescript/date";
 import {
-  DateTimePickerField, LocalDateLabels, TimePickerField,
+  DateTimePickerField, TimePickerField,
 } from "compose-typescript/ui/date";
+import { LocalDateLabels } from "compose-typescript/date";
 import { dateLabels } from "../date-picker/labels.ts";
 
 const Appointment = () => {

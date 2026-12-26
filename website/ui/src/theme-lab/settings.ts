@@ -1,4 +1,5 @@
 import type { ComposeUiThemeProps } from "compose-typescript/ui";
+import { queryOfChanges, readColor, readWholeNumber, writeLines, type Query } from "../../../shared/theme-lab/settings-tools.ts";
 
 /** What the page to try a theme can change. All of it fits into the address. */
 export interface ThemeSettings {
@@ -13,29 +14,17 @@ export interface ThemeSettings {
 export const DEFAULTS: ThemeSettings = { accent: "ff7a1a", corners: 9, density: "comfortable", mode: "device" };
 export const MAX_CORNERS = 22;
 
-/** "#1F5", "1f5fd0", and "#1f5fd0" are colors that people type. null for anything else. */
-export const readAccent = (text: string): string | null => {
-  const digits = /^\s*#?((?:[\da-f]{3}){1,2})\s*$/i.exec(text)?.[1].toLowerCase();
-  if (!digits) return null;
-  return digits.length === 3 ? digits.replace(/./g, "$&$&") : digits;
-};
-
 /** Whatever the address says that makes sense. The rest keeps its default. */
-export const readSettings = (query: (name: string) => string | null): ThemeSettings => {
-  const corners = Number(query("corners") || NaN);
+export const readSettings = (query: Query): ThemeSettings => {
   const [density, mode] = [query("density"), query("mode")];
   return {
-    accent: readAccent(query("accent") ?? "") ?? DEFAULTS.accent,
-    corners: Number.isInteger(corners) && corners >= 0 && corners <= MAX_CORNERS ? corners : DEFAULTS.corners,
+    accent: readColor(query("accent") ?? "") ?? DEFAULTS.accent,
+    corners: readWholeNumber(query("corners"), MAX_CORNERS) ?? DEFAULTS.corners,
     density: density === "compact" ? density : DEFAULTS.density,
     mode: mode === "light" || mode === "dark" ? mode : DEFAULTS.mode,
   };
 };
-/** Only what differs, e.g. "?accent=1f5fd0&density=compact". Empty for the theme as it comes. */
-export const queryOf = (settings: ThemeSettings): string => {
-  const changed = (Object.keys(DEFAULTS) as (keyof ThemeSettings)[]).filter((name) => settings[name] !== DEFAULTS[name]);
-  return changed.length ? `?${new URLSearchParams(changed.map((name) => [name, String(settings[name])]))}` : "";
-};
+export const queryOf = (settings: ThemeSettings): string => queryOfChanges(settings, DEFAULTS);
 
 const cornersOf = (small: number) => {
   const scaled = (part: number) => Math.round((small * part) / DEFAULTS.corners);
@@ -47,10 +36,6 @@ export const changesOf = ({ accent, corners, density }: ThemeSettings): Pick<Com
   ...(corners !== DEFAULTS.corners && { corners: cornersOf(corners) }),
   ...(density !== DEFAULTS.density && { density }),
 });
-
-const write = (value: unknown): string =>
-  typeof value === "object" ? `{ ${Object.entries(value!).map(([name, each]) => `${name}: ${write(each)}`).join(", ")} }` : JSON.stringify(value);
-const writeLines = (options: object, indent: string): string => Object.entries(options).map(([name, value]) => `\n${indent}  ${name}: ${write(value)},`).join("");
 
 export const codeForApp = (settings: ThemeSettings): string => {
   const lines = writeLines(changesOf(settings), "  ");

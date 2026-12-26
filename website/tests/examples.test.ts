@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
-const files = import.meta.glob<{ default: () => void }>(["../src/examples/*/*.ts", "../ui/src/examples/*/*.ts", "!**/labels.ts"]);
+const files = import.meta.glob<{ default: () => void }>(["../src/examples/*/*.ts", "../ui/src/examples/*/*.ts", "../material/src/examples/*/*.ts", "!**/labels.ts"]);
 
 beforeAll(() => {
   // Two examples load a sample file. There is no server here, so their answer never comes.

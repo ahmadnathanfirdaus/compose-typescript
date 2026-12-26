@@ -1,7 +1,7 @@
 ---
 title: Basic steps, trees, and people
 description: Where people are in a site or an order, things inside of things, and pictures of people, all without a look.
-components: BasicBreadcrumbs, BasicStepper, BasicTreeView, BasicAvatar, BasicAvatarGroup, BasicBadgedBox
+components: BasicBreadcrumbs, BasicStepper, BasicStepHeader, BasicTreeView, BasicAvatar, BasicAvatarGroup, BasicBadgedBox
 ---
 For the ready ones, see [Breadcrumbs](ui:/components/breadcrumbs), [Stepper](ui:/components/stepper), [TreeView](ui:/components/tree-view), and [Avatar](ui:/components/avatar) of Compose UI.
 
@@ -18,6 +18,17 @@ Only the rows near the screen are on the page, so thousands of them are fine. `l
 ::example basic-structure/steps
 
 They are an ordered list. A step that can be opened is a button, and the others are text. `navigation` says which ones: `"back"`, `"free"`, or `"none"`.
+
+With `hasOwnHeaders`, the content fills the whole list item, and `BasicStepHeader` is the name of the step wherever you put it. It is the button, or text where the step cannot be opened:
+
+```ts
+BasicStepper({ label: "Order", steps: [{ label: "Cart" }, { label: "Address" }], current: 1, hasOwnHeaders: true, labels: { done: "done", error: "needs correcting", optional: "optional" } }, ({ label }, { isCurrent }) => {
+  BasicStepHeader({}, () => BasicText(label));
+  if (isCurrent) BasicText("Where should it go?", { as: "p" });
+});
+```
+
+`clickable: false` makes text of a header, also where the step could be opened.
 
 ## Breadcrumbs
 

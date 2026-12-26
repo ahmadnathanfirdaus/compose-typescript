@@ -3,9 +3,11 @@ import {
   remember,
 } from "compose-typescript";
 import { Button, Text } from "compose-typescript/ui";
-import { dayOfWeek, formatDate, type LocalDate } from "compose-typescript/date";
 import {
-  DatePicker, DatePickerDialog, LocalDateLabels, MultipleDatePicker,
+  LocalDateLabels, dayOfWeek, formatDate, type LocalDate,
+} from "compose-typescript/date";
+import {
+  DatePicker, DatePickerDialog, MultipleDatePicker,
 } from "compose-typescript/ui/date";
 import { dateLabels } from "./labels.ts";
 

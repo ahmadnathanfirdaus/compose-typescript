@@ -1,7 +1,7 @@
 ---
 title: Basic overlays and tables
 description: Dialogs, popups, menus, tooltips, comboboxes, and tables without a look.
-components: BasicDialog, BasicPopup, BasicMenu, BasicMenuItem, BasicMenuCheckboxItem, BasicMenuRadioItem, BasicMenuGroup, BasicSubMenu, BasicTooltip, BasicCombobox, BasicContextMenu, BasicSpeedDial, BasicSpeedDialAction, BasicSnackbarHost, BasicTable
+components: BasicDialog, BasicPopup, BasicMenu, BasicMenuItem, BasicMenuCheckboxItem, BasicMenuRadioItem, BasicMenuGroup, BasicSubMenu, BasicMenuList, BasicTooltip, BasicCombobox, BasicContextMenu, BasicSpeedDial, BasicSpeedDialAction, BasicSnackbarHost, BasicTable
 ---
 These components bring the keyboard, the focus, and what screen readers need. They have no colors, borders, or spacing.
 
@@ -35,6 +35,9 @@ It belongs to the element around it, to `anchor: ref`, or to a point `anchor: { 
 
 ::example basic-overlays/menu
 Give the button `aria-haspopup="menu"`. Arrow keys, Home, End, and first letters move through the items. The right arrow opens a `BasicSubMenu` and the left arrow closes it; in languages written from right to left it is the other way around. Items get their state: `BasicMenuCheckboxItem({ checked, onCheckedChange }, ({ isChecked }) => ...)`.
+
+## BasicMenuList
+A menu that is a part of the page and always there: `BasicMenuList({ label: "Edit" }, () => BasicMenuItem({ onClick: copy }, () => BasicText("Copy")))`. It takes the same items as `BasicMenu` and has the same keys. It is one stop for Tab: the item that had the focus last, or else the chosen or the first one.
 
 ## BasicContextMenu
 A menu for the right mouse button, a long press, and the menu key. One area serves a whole list: mark the rows with `contextMenuItem(row)`, and `menu` gets the one that was pressed. Nobody sees that it is there, so offer the same actions in another place too.

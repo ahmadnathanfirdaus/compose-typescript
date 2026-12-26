@@ -36,7 +36,7 @@ export const meta: PageMeta = {
 const PARTS = [
   { href: "/docs/composables", title: "Composables, found by their name", text: "Functions with a capital letter, run again only when something they read has changed. A Vite plugin does the work of the Compose compiler." },
   { href: "/docs/pages", title: "Pages as files, with data at build time", text: "Every file in the pages folder is a page. It is exported to HTML, made per request, or rendered in the browser; each page can choose." },
-  { href: "/components", title: "The components of Material, as semantic HTML", text: "Buttons, fields, dialogs, tables, lists, calendars, and players. They work from the keyboard and bring almost no words of their own, because they do not know your language." },
+  { href: "/components", title: "Components as semantic HTML, with or without a look", text: "Buttons, fields, dialogs, tables, lists, calendars, and players: in Compose UI, in Compose Material, or drawn by yourself. They work from the keyboard and bring almost no words of their own, because they do not know your language." },
   { href: "/docs/compose", title: "What is not like Compose", text: "State has a .value, modifiers have no order, and there is no canvas underneath. One page lists the differences." },
 ];
 

@@ -1,4 +1,4 @@
-import type { DateLabels } from "compose-typescript/ui/date";
+import type { DateLabels } from "compose-typescript/date";
 
 /**
  * Words that the pickers cannot know. An app gives them once per language, through

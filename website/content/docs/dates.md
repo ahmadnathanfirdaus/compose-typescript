@@ -71,6 +71,6 @@ const Deadline = (day: LocalDate) => {
 
 ## Pickers
 
-The [fields and calendars](ui:/components/date-picker) and the [clock](ui:/components/time-picker) belong to Compose UI. On an exported page without JavaScript, a date field is the one of the browser.
+The [fields and calendars](ui:/components/date-picker) and the [clock](ui:/components/time-picker) belong to Compose UI. For a look of your own, take the [Basic ones](/components/basic-dates). On an exported page without JavaScript, a date field is the one of the browser.
 
 The names of months and days come from the browser. Other words, such as "Next month", come from you, through `LocalDateLabels`. The week starts on the day that is usual for the language, unless you pass `firstDay`.

@@ -18,8 +18,8 @@ const Words = (content: () => void) => {
 | Name | For | Without it |
 |---|---|---|
 | `LocalLoadingLabels` | `UiStateContent`, `InfiniteList`, tables | A message while you develop says what is missing |
-| `LocalDataTableLabels` | `DataTable` | The same |
-| `LocalDateLabels` | Date and time pickers | The same |
+| `LocalDataTableLabels`, from `compose-typescript` | `DataTable` | The same |
+| `LocalDateLabels`, from `compose-typescript/date` | Date and time pickers | The same |
 | `LocalSelectLabels` | `SearchableSelect`, `MultiSelect` | English |
 | `LocalAvatarLabels` | `Avatar`, `AvatarGroup` | English |
 | `LocalStepperLabels` | `Stepper` | English |

@@ -1,9 +1,9 @@
 import {
   Column, CompositionLocalProvider, Modifier, mutableStateOf, remember,
 } from "compose-typescript";
-import { formatDate, type LocalDate } from "compose-typescript/date";
+import { formatDate, LocalDateLabels, type LocalDate } from "compose-typescript/date";
 import { Text } from "compose-typescript/ui";
-import { DatePickerField, LocalDateLabels } from "compose-typescript/ui/date";
+import { DatePickerField } from "compose-typescript/ui/date";
 import { dateLabels } from "./labels.ts";
 
 const Birthday = () => {

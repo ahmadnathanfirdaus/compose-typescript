@@ -5,7 +5,6 @@ import { hiddenText } from "../../../shared/article/code-block.ts";
 import { Heading } from "../../../shared/article/heading.ts";
 import { InlineText, textLink } from "../../../shared/article/inline.ts";
 import { SiteLink } from "../../../shared/article/site-link.ts";
-import { Outline } from "../../../shared/article/outline.ts";
 import { parseInline } from "../../../shared/content/markdown.ts";
 import type { Inline } from "../../../shared/content/blocks.ts";
 import { MONO, Type, Width } from "../../../shared/theme.ts";
@@ -30,7 +29,7 @@ const outline = SECTIONS.map((text) => ({ id: idOf(text), text, level: 2 as cons
 const TokensPage = ({ data: { theme, contrasts, groups } }: PageProps<typeof load>) => {
   PageColumn({
     title: PAGE.title, description: "The values of the theme by their names. This page reads them from the theme, so it cannot say something else than the components do.",
-    aside: () => Element("aside", { modifier: Modifier.width(Width.outline).css({ "flex-shrink": "0", display: "none", "align-self": "stretch" }).padding({ right: 16 }).xl((m) => m.css({ display: "block" })) }, () => Outline(outline)),
+    outline,
   }, () => {
     Column({ modifier: Modifier.fillMaxWidth().widthIn({ max: Width.figure }).css({ gap: "56px" }), horizontalAlignment: "stretch" }, () => {
       Section("Colors", ["Use the names, such as ", { kind: "code", text: "Colors.surface" }, ". Each one has a value for light and one for dark pages."], () => {

@@ -3,7 +3,7 @@ import { Colors, Text } from "compose-typescript/ui";
 import { version } from "../../../../package.json";
 import { textLink } from "../../../shared/article/inline.ts";
 import { SiteLink } from "../../../shared/article/site-link.ts";
-import { SiteLayout } from "../../../shared/layout/site-layout.ts";
+import { SiteLayout } from "../../../shared/compose-ui/site-layout.ts";
 import { Type, Width } from "../../../shared/theme.ts";
 import { SITE } from "../site.ts";
 import { PageList } from "./page-list.ts";
@@ -15,7 +15,7 @@ const LINKS = [
   { href: "framework:/", label: "Framework" },
 ];
 
-export const UiLayout = (page: Content) => SiteLayout({ site: SITE, wordmark: Wordmark, links: LINKS, PageTree: PageList, footer: Footer }, page);
+export const UiLayout = (page: Content) => SiteLayout({ site: SITE, wordmark: Wordmark, links: LINKS, PageTree: PageList, footer: Footer, searchHint: "Type a word, such as Button, date, or corners." }, page);
 
 /** The mark is a key: its face and its side. */
 const Wordmark = () => {
@@ -33,7 +33,9 @@ const Footer = () => {
     Element("p", { modifier: Modifier.css({ "font-size": Type.small.fontSize, "line-height": "1.5" }) }, () => {
       Text(`Compose UI ${version}, the design system of `);
       SiteLink({ href: "framework:/", modifier: textLink }, () => Text("compose-typescript"));
-      Text(". These pages are made with it.");
+      Text(". These pages are made with it. The other one is ");
+      SiteLink({ href: "material:/", modifier: textLink }, () => Text("Compose Material"));
+      Text(".");
     });
     Text("It is not affiliated with Google or with Jetpack Compose.", { as: "p", style: Type.small });
   });

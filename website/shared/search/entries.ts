@@ -1,5 +1,6 @@
 import type { ApiEntry } from "../../plugins/api-reference.ts";
 import { plainText, type Article } from "../content/blocks.ts";
+import type { SiteId } from "../site.ts";
 
 /** One part of a page that can be found: the page itself, or the text below one heading. */
 export interface SearchEntry {
@@ -11,8 +12,8 @@ export interface SearchEntry {
   text: string;
   /** Names of options, which people search for but which would only be noise in a result. */
   names?: string;
-  /** A page of the other site. */
-  isOther?: true;
+  /** For a page of another site. */
+  site?: SiteId;
 }
 
 /** Splits a page at its headings, so a result can go to the right place on it. */

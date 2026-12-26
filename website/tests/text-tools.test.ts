@@ -2,18 +2,19 @@ import { describe, expect, test } from "vitest";
 import { highlight, plainCode } from "../shared/content/highlight.ts";
 import { parseInline, parsePage, slugOf } from "../shared/content/markdown.ts";
 import { parseComment } from "../shared/content/reference.ts";
+import type { SiteId } from "../shared/site.ts";
 import type { SearchEntry } from "../shared/search/entries.ts";
 import { excerptOf, find } from "../shared/search/find.ts";
 import { listFiles } from "../plugins/docs.ts";
-import { LIBRARIES } from "./both-sites.ts";
+import { LIBRARIES } from "./all-sites.ts";
 
 const kindOf = (code: string, text: string) => highlight(code, "ts").find(([, part]) => part.trim() === text)?.[0];
 
 describe("highlight", () => {
   test("never loses or changes a character", () => {
-    for (const file of listFiles("{src,ui/src}/examples/*/*.ts")) {
+    for (const file of listFiles("{src,ui/src,material/src}/examples/*/*.ts")) {
       const [folder, id] = file.slice(0, -".ts".length).split("src/examples/");
-      const source = LIBRARIES[folder ? "ui" : "framework"].sources.example(id)!;
+      const source = LIBRARIES[(folder.slice(0, -1) || "framework") as SiteId].sources.example(id)!;
       expect(plainCode(highlight(source, "ts"))).toBe(source);
     }
     for (const code of ["`a ${b(`c ${d}`)} e`", "`unfinished ${x", "'it\\'s'", "/* open", ""]) expect(plainCode(highlight(code, "ts"))).toBe(code);

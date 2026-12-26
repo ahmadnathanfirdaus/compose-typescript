@@ -38,6 +38,13 @@ export const SECTIONS: NavigationSection[] = [
     }),
   },
   {
+    title: "Charts",
+    pages: pages("components", {
+      charts: "All charts", "bar-chart": "Bar chart", "line-chart": "Line and area chart", "pie-chart": "Pie chart", "scatter-chart": "Scatter chart",
+      "radar-chart": "Radar chart", gauge: "Gauge", sparkline: "Sparkline",
+    }),
+  },
+  {
     title: "Frame and navigation",
     pages: pages("components", {
       scaffold: "Scaffold and bars", "navigation-bar": "Navigation bar and rail", "navigation-drawer": "Navigation drawer", tabs: "Tabs", accordion: "Accordion",

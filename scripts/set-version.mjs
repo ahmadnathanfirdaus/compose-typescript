@@ -1,9 +1,10 @@
 /**
- * Writes one version into both packages, and into everything that names it: the templates and "Getting started".
+ * Writes one version into both packages, and into everything that names it: the templates, "Getting started", and the skill.
  *
  *   node scripts/set-version.mjs 0.2.0          writes it
  *   node scripts/set-version.mjs v0.2.0 --check only says whether everything has this version, for a release
  */
+import { existsSync } from "node:fs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -15,18 +16,21 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("Say which version, such a
 const OWN = /^( *"version": ")[^"]+/m;
 const USED = /("compose-typescript": "\^)\d[^"]*/g;
 const templates = await readdir(join(root, "create/templates"));
+const [major, minor] = version.split(".");
 const files = [
   ["package.json", OWN], ["create/package.json", OWN], ["website/content/docs/getting-started.md", USED], ["website/content/docs/component-packages.md", USED],
-  ...templates.filter((name) => !["base", "compose-ui"].includes(name)).map((name) => [`create/templates/${name}/package.json`, USED]),
+  ["skills/compose-typescript/SKILL.md", /^( {2}version: ")[^"]+/m], ["skills/compose-typescript/SKILL.md", /^(For version )\d+\.\d+/m, `${major}.${minor}`],
+  // Most folders in templates/ are parts of a project and have no package.json.
+  ...templates.map((name) => `create/templates/${name}/package.json`).filter((file) => existsSync(join(root, file))).map((file) => [file, USED]),
 ];
 
 let wrong = 0;
-for (const [file, pattern] of files) {
+for (const [file, pattern, text = version] of files) {
   const before = await readFile(join(root, file), "utf8");
-  const after = before.replace(pattern, (_, start) => start + version);
+  const after = before.replace(pattern, (_, start) => start + text);
   if (before === after) continue;
   if (mode === "--check") {
-    console.error(`${file} has another version than ${version}.`);
+    console.error(`${file} has another version than ${text}.`);
     wrong++;
   } else {
     await writeFile(join(root, file), after);

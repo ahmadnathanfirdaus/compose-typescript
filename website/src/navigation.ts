@@ -3,7 +3,7 @@ import { pages, type NavigationSection } from "../shared/navigation.ts";
 export const SECTIONS: NavigationSection[] = [
   {
     title: "Start",
-    pages: pages("docs", { "getting-started": "Getting started", compose: "Coming from Compose", "moving-from-0-1": "Moving from 0.1", versions: "Versions", browsers: "Browsers and limits" }),
+    pages: pages("docs", { "getting-started": "Getting started", "ai-assistants": "AI assistants", compose: "Coming from Compose", "moving-from-0-1": "Moving from 0.1", versions: "Versions", browsers: "Browsers and limits" }),
   },
   { title: "Concepts", pages: pages("docs", { composables: "Composables", state: "State and effects", styling: "Modifiers", themes: "Themes" }) },
   {
@@ -17,7 +17,7 @@ export const SECTIONS: NavigationSection[] = [
     title: "Building screens",
     pages: pages("docs", {
       lists: "Lists and tables", motion: "Gestures and transitions", dates: "Dates and times", files: "Files and images", media: "Video and audio",
-      devices: "Permissions and devices", qr: "QR codes",
+      devices: "Permissions and devices", charts: "Charts", qr: "QR codes",
     }),
   },
   {
@@ -33,7 +33,7 @@ export const SECTIONS: NavigationSection[] = [
   {
     title: "Basic components",
     pages: pages("components", {
-      "basic-text": "Text and fields", "basic-choices": "Buttons and choices", "basic-selects": "Selects and codes", "basic-overlays": "Overlays and tables",
+      "basic-text": "Text and fields", "basic-choices": "Buttons and choices", "basic-selects": "Selects and codes", "basic-overlays": "Overlays and tables", "basic-data-table": "Data table", "basic-dates": "Calendars and clocks",
       "basic-navigation": "Menubars, drawers, pages", "basic-structure": "Steps, trees, people",
     }),
   },

@@ -17,6 +17,7 @@ A look of your own does not need this page. A [Basic component](/components/basi
 | Menus, popups, tooltips | `MenuSurface`, `PopupSurface`, `TooltipSurface`, `rememberSubMenu`, `holdFocus`, `closeWhenLeft` |
 | Fields with suggestions | `rememberCombobox`, `ComboboxState` |
 | Long lists | `LazyRows`, `lazyAttachment`, `rowPlacer`, `flowPlacer` |
+| Tables and calendars | `rememberDataTableLabels`, `FormValue` |
 | Screen readers and contrast themes | `announce`, `forcedShape`, `useForcedColors` |
 
 ## A button from its parts
@@ -72,6 +73,7 @@ export const shopTheme = ({ components, ...changes }: Parameters<typeof copyThem
 
 - What the app says comes first, then the theme around the component, then the component itself. `modifier` comes last and always wins.
 - One color can change while the others stay. The same goes for parts and text styles.
+- `ShopLooks` can have more options of a component, such as `variant`. What a theme says about them counts where nobody gives them.
 - Every call of `defineLooks` keeps its looks to itself. Two design systems on one page do not mix, also when both have a `button`.
 - In a package with many files, let every component add its own name: `declare module "./looks.ts" { interface ShopLooks { button: ShopButtonLook } }`.
 - `tweenFromTheme({ duration: theme.motion.fast, easing: theme.motion.standard })` is an `animationSpec` with the speed of your theme.

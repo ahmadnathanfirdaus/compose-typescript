@@ -1,5 +1,5 @@
 import { Element, Modifier, type Content } from "compose-typescript";
-import { Colors, Text } from "compose-typescript/ui";
+import { Text } from "../text.ts";
 import type { Token } from "../content/highlight.ts";
 import { LocalSite } from "../site.ts";
 import { DocsColors, Type } from "../theme.ts";
@@ -10,7 +10,7 @@ const Stage = (content: Content) => {
   Element("div", {
     attrs: { role: "group", "aria-label": "Live example" },
     modifier: Modifier.fillMaxWidth().padding({ horizontal: 16, vertical: 20 }).sm((m) => m.padding(24)).background(DocsColors.stage)
-      .css({ isolation: "isolate", "border-bottom": `1px solid ${Colors.outline}`, "min-width": "0", position: "relative" }),
+      .css({ isolation: "isolate", "border-bottom": `1px solid ${DocsColors.line}`, "min-width": "0", position: "relative" }),
   }, content);
 };
 

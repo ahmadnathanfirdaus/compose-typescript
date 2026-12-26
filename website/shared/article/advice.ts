@@ -1,7 +1,7 @@
 import { Column, Element, Grid, Icon, Modifier, key } from "compose-typescript";
-import { Colors, Text } from "compose-typescript/ui";
+import { Text } from "../text.ts";
 import type { Inline } from "../content/blocks.ts";
-import { Type } from "../theme.ts";
+import { DocsColors, Type } from "../theme.ts";
 import { InlineText } from "./inline.ts";
 
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";
@@ -10,8 +10,8 @@ const CROSS = ["M7 7l10 10", "M17 7L7 17"];
 /** What to do and what not to do, next to each other where there is room. */
 export const Advice = (dos: readonly Inline[][], donts: readonly Inline[][]) => {
   Grid({ columns: { base: 1, md: dos.length && donts.length ? 2 : 1 }, gap: 28, modifier: Modifier.fillMaxWidth().css({ "align-items": "start" }) }, () => {
-    if (dos.length) Side("Do", CHECK, Colors.success, dos);
-    if (donts.length) Side("Do not", CROSS, Colors.error, donts);
+    if (dos.length) Side("Do", CHECK, DocsColors.good, dos);
+    if (donts.length) Side("Do not", CROSS, DocsColors.bad, donts);
   });
 };
 

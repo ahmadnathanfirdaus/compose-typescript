@@ -1,7 +1,6 @@
 import { Column, Element, Modifier, key, type ModifierChain } from "compose-typescript";
-import { Colors } from "compose-typescript/ui";
 import type { Block, DocBlock, Inline } from "../content/blocks.ts";
-import { Corners, Type, Width } from "../theme.ts";
+import { Corners, DocsColors, Type, Width } from "../theme.ts";
 import { Advice } from "./advice.ts";
 import { CodeBlock } from "./code-block.ts";
 import { ComponentDetails } from "./component-reference.ts";
@@ -60,7 +59,7 @@ const ArticleBlock = (block: Block) => {
 /** Something that goes wrong easily. Set apart by its background, because it interrupts the text. */
 const Note = (content: readonly Inline[]) => {
   Element("div", {
-    modifier: prose.background(Colors.surfaceVariant).padding({ horizontal: 18, vertical: 14 }).borderRadius(Corners.small).css({ "font-size": "1rem" }),
+    modifier: prose.background(DocsColors.soft).padding({ horizontal: 18, vertical: 14 }).borderRadius(Corners.small).css({ "font-size": "1rem" }),
   }, () => Element("p", {}, () => InlineText(content)));
 };
 
@@ -70,8 +69,11 @@ const List = (isOrdered: boolean, items: readonly Inline[][]) => {
   }, () => items.forEach((item, i) => key(i, () => Element("li", { modifier: Modifier.padding({ left: "0.2em" }) }, () => InlineText(item)))));
 };
 
-const line = `1px solid ${Colors.outline}`;
+const line = `1px solid ${DocsColors.line}`;
 const cell = Modifier.padding({ vertical: 9, right: 20, left: 0 }).css({ "text-align": "start", "vertical-align": "top", "border-bottom": line, "min-width": "7rem" });
+
+/** Where there is room, a name in the first column is not broken in the middle. */
+const firstCell = cell.md((m) => m.css({ "--code-wrap": "break-word" }));
 
 const SimpleTable = (head: readonly Inline[][], rows: readonly Inline[][][]) => {
   Element("div", {
@@ -84,7 +86,7 @@ const SimpleTable = (head: readonly Inline[][], rows: readonly Inline[][][]) => 
       }));
       Element("tbody", {}, () => {
         rows.forEach((row, y) => key(y, () => Element("tr", {}, () => {
-          row.forEach((content, x) => key(x, () => Element(x ? "td" : "th", { attrs: x ? {} : { scope: "row" }, modifier: cell.css({ "font-weight": x ? "400" : "500" }) }, () => InlineText(content))));
+          row.forEach((content, x) => key(x, () => Element(x ? "td" : "th", { attrs: x ? {} : { scope: "row" }, modifier: (x ? cell : firstCell).css({ "font-weight": x ? "400" : "500" }) }, () => InlineText(content))));
         })));
       });
     });

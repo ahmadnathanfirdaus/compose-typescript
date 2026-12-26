@@ -1,7 +1,5 @@
-import { remember } from "compose-typescript";
-import {
-  DataTable, type DataColumn, type DataTableLabels,
-} from "compose-typescript/ui";
+import { remember, type DataColumn, type DataTableLabels } from "compose-typescript";
+import { DataTable } from "compose-typescript/ui";
 
 interface Plant {
   id: number;

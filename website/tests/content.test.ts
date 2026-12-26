@@ -4,9 +4,10 @@ import { listFiles } from "../plugins/docs.ts";
 import { ROOT, SITES } from "../plugins/sites.ts";
 import { outlineOf } from "../shared/content/blocks.ts";
 import type { SiteId } from "../shared/site.ts";
+import { examples as materialExamples } from "../material/src/examples/index.ts";
 import { examples as frameworkExamples } from "../src/examples/index.ts";
 import { examples as uiExamples } from "../ui/src/examples/index.ts";
-import { ALL_TEXTS, fieldsOf, LIBRARIES, linksIn, ofCode, SITE_IDS, textOf, textPaths } from "./both-sites.ts";
+import { ALL_TEXTS, fieldsOf, LIBRARIES, linksIn, ofCode, SITE_IDS, textOf, textPaths } from "./all-sites.ts";
 
 const anchorsOf = (site: SiteId, path: string): string[] =>
   ofCode(site)[path] ?? LIBRARIES[site].articleOf(path)!.blocks.flatMap((block) => (block.kind === "moved" ? block.components.map(({ name }) => name) : outlineOf([block]).map(({ id }) => id)));
@@ -28,10 +29,10 @@ describe("pages", () => {
     expect(outlineOf(article.blocks).length).toBeGreaterThan(1);
   });
 
-  test.each(ALL_TEXTS)("%s %s has no broken link, also to the other site", (site, path) => {
+  test.each(ALL_TEXTS)("%s %s has no broken link, also to another site", (site, path) => {
     for (const href of linksIn(LIBRARIES[site].articleOf(path)!.blocks)) {
       if (/^https?:/.test(href)) continue;
-      const [, other, target, anchor] = /^(?:(framework|ui):)?([^#]*)(?:#(.+))?$/.exec(href)!;
+      const [, other, target, anchor] = /^(?:(framework|ui|material):)?([^#]*)(?:#(.+))?$/.exec(href)!;
       const to = (other ?? site) as SiteId;
       expect([...textPaths(to), ...Object.keys(ofCode(to))], `links to ${href}`).toContain(target);
       if (anchor) expect(anchorsOf(to, target), `links to ${href}`).toContain(anchor);
@@ -43,7 +44,7 @@ describe("pages", () => {
   });
 });
 
-describe.each([["framework", frameworkExamples, ["home/counter"]], ["ui", uiExamples, []]] as const)("examples of %s", (site, examples, elsewhere) => {
+describe.each([["framework", frameworkExamples, ["home/counter"]], ["ui", uiExamples, []], ["material", materialExamples, []]] as const)("examples of %s", (site, examples, elsewhere) => {
   const folder = `${SITES[site].root}src/examples/`;
   const files = listFiles(`${folder.slice(ROOT.length)}*/*.ts`).map((file) => (ROOT + file).slice(folder.length, -".ts".length));
   const paths = textPaths(site);

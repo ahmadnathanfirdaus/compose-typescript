@@ -1,5 +1,6 @@
 import { copyTheme } from "compose-typescript";
 import { Colors, composeUiTheme } from "compose-typescript/ui";
+import { colorsOfComposeUi } from "../../shared/compose-ui/docs-theme.ts";
 import { docsTheme } from "../../shared/theme.ts";
 
 /**
@@ -37,7 +38,7 @@ export const theme = composeUiTheme({ colors: COLORS });
 
 export const themes = [
   copyTheme(docsTheme, {
-    colors: { ...CODE_COLORS, frame: () => Colors.outline },
+    colors: { ...colorsOfComposeUi, ...CODE_COLORS, frame: () => Colors.outline },
     // Charter comes with Apple devices, Sitka with Windows, and Noto Serif with Android.
     fonts: { reading: "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Noto Serif', serif" },
     text: {

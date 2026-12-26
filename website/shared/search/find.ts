@@ -48,8 +48,8 @@ export const find = (entries: readonly SearchEntry[], query: string): SearchResu
     }
     // "Button" before "Buttons in a group": less besides the words means a closer match.
     const title = heading || page;
-    // What this site says itself comes before an equal answer of the other one.
-    return [{ entry, score: score * (entry.isOther ? 0.8 : 1) - Math.min(title.length, 40) / 10 }];
+    // What this site says itself comes before an equal answer of another one.
+    return [{ entry, score: score * (entry.site ? 0.8 : 1) - Math.min(title.length, 40) / 10 }];
   });
   return scored
     .sort((a, b) => b.score - a.score)

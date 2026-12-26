@@ -1,6 +1,6 @@
 import { Element, Link, Modifier, widgetCss } from "compose-typescript";
-import { Colors, Text } from "compose-typescript/ui";
-import { MONO, Type } from "../theme.ts";
+import { Text } from "../text.ts";
+import { DocsColors, MONO, Type } from "../theme.ts";
 
 const useAnchorCss = widgetCss("heading-anchor", [
   "[data-anchor]{opacity:0;transition:opacity .15s}",
@@ -30,7 +30,7 @@ export const Heading = ({ id, level, text, isCode }: HeadingProps) => {
     Text(text);
     Link({
       href: `#${id}`, contentDescription: `Link to "${text}"`,
-      modifier: Modifier.attr("data-anchor", "").color(Colors.primaryText).padding({ horizontal: "0.35em" }).css({ "text-decoration": "none", "font-family": MONO, "font-weight": "400" }),
+      modifier: Modifier.attr("data-anchor", "").color(DocsColors.link).padding({ horizontal: "0.35em" }).css({ "text-decoration": "none", "font-family": MONO, "font-weight": "400" }),
     }, () => Text("#"));
   });
 };

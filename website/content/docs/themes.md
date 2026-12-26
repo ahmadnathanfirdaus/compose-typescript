@@ -80,6 +80,8 @@ createApp({
 
 Compose UI has a theme of its own, made with `defineTheme` too. It comes along by itself. To change its values, pass `composeUiTheme({ colors: { primary: "teal" } })` as `theme`. The site of Compose UI has [everything that can be changed](ui:/guide/changing).
 
-An app can have both: `createApp({ theme: composeUiTheme(), themes: [theme] })`. This site does that, for its serif text and the colors of its code.
+Compose Material works the same way, with [`materialTheme()`](material:/guide/theme).
+
+An app can have more than one theme: `createApp({ theme: composeUiTheme(), themes: [theme] })`. This site does that, for its serif text and the colors of its code.
 
 `copyTheme(shopTheme, { colors: { accent: "teal" } })` gives a theme of somebody else other values.

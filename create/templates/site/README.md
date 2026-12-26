@@ -12,7 +12,7 @@ A website made with [compose-typescript](https://ahmadnathanfirdaus.github.io/co
 ```text
 src/main.ts       starts the site
 src/layout.ts     what is around every page
-src/theme.ts      colors
+src/theme.ts      colors, text, and distances
 src/pages/        every file is a page; [slug].ts stands for many
 src/data/         where the pages get their data while building
 ```

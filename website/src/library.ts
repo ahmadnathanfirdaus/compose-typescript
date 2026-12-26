@@ -12,6 +12,7 @@ const placeOf = (name: string): string | undefined => {
 
 /** Only load() uses this. The mark lets the bundler leave all texts out of what visitors download; tests/site.test.ts checks that. */
 export const library = /* @__PURE__ */ createLibrary({
+  site: "framework",
   texts,
   // The same files that `examples/index.ts` runs.
   examples: import.meta.glob<string>("./examples/*/*.ts", { query: "?raw", import: "default", eager: true }),

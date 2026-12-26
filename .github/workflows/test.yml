@@ -29,8 +29,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run test
-      # The documentation is built with the framework, so a change that breaks it shows here. `build` makes two sites: the one of
-      # the framework, and the one of Compose UI in the folder `ui`.
+      # The documentation is built with the framework, so a change that breaks it shows here. `build` makes three sites: the one of
+      # the framework, and those of its design systems in the folders `ui` and `material`.
       - name: Test the documentation
         working-directory: website
         run: |

@@ -172,7 +172,7 @@ The coordinator builds `PermissionGate` (the reason before asking, and guidance 
 
 ## Phase 4. Heavy components
 
-### 4A. Lazy lists and the full table — `src/lazy/`, `src/ui/data-table/`
+### 4A. Lazy lists and the full table — `src/lazy/`, `src/basic/data-table/`, `src/ui/data-table/`
 - [x] `LazyColumn`, `LazyRow`, `LazyVerticalGrid`, `LazyVerticalStaggeredGrid` with `items({ key })`, `stickyHeader`, `rememberLazyListState`, and `animateItem()`
 - [x] Rows of different heights, no jump when rows are added above (chat), and find in page (Ctrl+F) as far as browsers allow
 - [x] `HorizontalPager`, `VerticalPager`

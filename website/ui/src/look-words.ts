@@ -103,6 +103,25 @@ const CALENDAR = {
   parts: { title: "The button with the month.", arrow: "The two buttons next to it.", weekday: "The name of a weekday.", day: "The box around a number.", choice: "A month or a year in the lists." },
 };
 
+const CHART: { colors: Words; parts: Words } = {
+  colors: {
+    container: "Behind the whole chart. By default there is nothing.", content: "The title, and numbers at the end of bars.", label: "The description, and the text of the axes.", grid: "The lines behind the shapes.",
+    axis: "The line at 0.", cursor: "The mark at the pointer.", tooltip: "Behind the box next to the pointer.", tooltipContent: "The text in that box.", legend: "The keys of the legend.", legendContent: "The text on them.",
+    reference: "Lines and areas in `references`, and their label.", placeholder: "The shapes while it is loading.",
+  },
+  parts: {
+    description: "The text below the title.", plot: "The part with the shapes.", legend: "The row with the keys.", legendItem: "One key.", tooltip: "The box next to the pointer.", table: "The table, when it is visible.", cell: "One cell of it.",
+    axis: "The text of the axes.", axisTitle: "The titles of the axes.", grid: "The lines behind the shapes.", cursor: "The mark at the pointer.", reference: "Lines and areas in `references`.", referenceLabel: "Their label.",
+    bar: "One bar.", valueLabel: "One number on a bar or a slice.", line: "The line of a series.", area: "The area below it.", point: "One point.", slice: "One slice.", center: "What is in the middle.",
+  },
+};
+const only = ({ colors, parts }: typeof CHART, names: string): typeof CHART => {
+  const wanted = new Set(names.split(" "));
+  return { colors, parts: Object.fromEntries(Object.entries(parts).filter(([name]) => wanted.has(name))) };
+};
+const CHART_PARTS = "description plot legend legendItem tooltip table cell";
+const AXES_PARTS = `${CHART_PARTS} axis axisTitle grid cursor reference referenceLabel`;
+
 const EXCEPTIONS: Record<string, { colors?: Words; parts?: Words }> = {
   scaffold: { colors: { container: "Behind the whole page." }, parts: { content: "The `<main>` with the content.", skipLink: "The link that jumps over the menu." } },
   topAppBar: { colors: { ...BAR.colors, scrolled: "The background once content passes under it." }, parts: { navigationIcon: "The place at the start." , actions: "The place at the end." } },
@@ -153,6 +172,14 @@ const EXCEPTIONS: Record<string, { colors?: Words; parts?: Words }> = {
   },
   timeline: { colors: { mark: "The dot, or what is behind an icon.", label: "The times.", line: "The line between two of them.", icon: "The icon on the mark." }, parts: { mark: "The dot, or the circle with an icon." } },
   treeView: { colors: { container: "Behind the rows.", selected: "Behind a chosen row.", icon: "The arrow of a branch, and the icon.", error: "The name of what could not be loaded." }, parts: { toggle: "The arrow of a branch.", check: "The checkbox.", label: "The name.", nameField: "The field for a new name.", icon: "What `icon` draws." } },
+  chart: only(CHART, CHART_PARTS), barChart: only(CHART, `${AXES_PARTS} bar valueLabel`), lineChart: only(CHART, `${AXES_PARTS} line point`), areaChart: only(CHART, `${AXES_PARTS} line area point`),
+  comboChart: only(CHART, `${AXES_PARTS} bar valueLabel line area point`), scatterChart: only(CHART, `${AXES_PARTS} point`), pieChart: only(CHART, `${CHART_PARTS} slice valueLabel center`),
+  radarChart: only(CHART, `${CHART_PARTS} axis grid line area point`),
+  gauge: {
+    colors: { container: CHART.colors.container, content: "The title, and the value in the middle.", label: "The description.", indicator: "The ring up to the value.", track: "The rest of the ring." },
+    parts: { description: CHART.parts.description, indicator: "The ring up to the value.", track: "The rest of the ring.", center: CHART.parts.center },
+  },
+  sparkline: { colors: { indicator: "The line, the area, or the bars.", placeholder: CHART.colors.placeholder }, parts: { line: "The line.", area: CHART.parts.area, bar: CHART.parts.bar, point: "The point at the last value." } },
   avatar: { colors: { content: "The initials.", border: "A ring around the circle, in the color of what lies behind." }, parts: { picture: "The picture.", initials: "The initials.", icon: "The person, when there is no name.", status: "The dot in the corner." } },
   avatarGroup: { colors: { container: "Behind the \"+3\".", content: "The \"+3\".", border: "The ring that keeps the circles apart.", edge: "The side of the \"+3\", when it can be pressed." }, parts: { avatar: "Every circle.", more: "The \"+3\"." } },
   emptyState: { colors: { label: "The text below the title.", iconContainer: "The circle behind the icon." } },

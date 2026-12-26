@@ -1,5 +1,5 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { gzipSync } from "node:zlib";
@@ -63,7 +63,7 @@ test("the package that the guide builds is right for TypeScript, and its test pa
   const names = await writeFiles("component-packages", folder);
   expect(names).toEqual(expect.arrayContaining(["src/index.ts", "src/tag.ts", "demo/changed.ts", "tests/tag.test.ts", "package.json"]));
   // The template brings these two.
-  for (const file of ["tsconfig.json", "vitest.config.ts"]) await writeFile(join(folder, file), await readFile(`${FRAMEWORK}create/templates/library/${file}`, "utf8"));
+  for (const file of ["library/tsconfig.json", "tested/vitest.config.ts"]) await writeFile(join(folder, basename(file)), await readFile(`${FRAMEWORK}create/templates/${file}`, "utf8"));
   const checked = await run(join(ROOT, "node_modules/.bin/tsc"), ["-p", "tsconfig.json", "--pretty", "false"], { cwd: folder, env }).then(() => "", (error) => error.stdout);
   expect(checked).toBe("");
   const report = join(folder, "report.json");

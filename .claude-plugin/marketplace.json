@@ -1,0 +1,18 @@
+{
+  "name": "compose-typescript",
+  "description": "Help with writing apps in compose-typescript, a web framework in the style of Jetpack Compose.",
+  "owner": { "name": "Ahmad Nathan Firdaus", "url": "https://github.com/ahmadnathanfirdaus" },
+  "plugins": [
+    {
+      "name": "compose-typescript",
+      "source": "./skills/compose-typescript",
+      "description": "Rules, examples, and every public name of compose-typescript, Compose UI, and Compose Material, for whoever builds an app with them.",
+      "homepage": "https://ahmadnathanfirdaus.github.io/compose-typescript/docs/ai-assistants",
+      "repository": "https://github.com/ahmadnathanfirdaus/compose-typescript",
+      "license": "Apache-2.0",
+      "category": "development",
+      "keywords": ["compose-typescript", "web", "ui"],
+      "skills": ["./"]
+    }
+  ]
+}

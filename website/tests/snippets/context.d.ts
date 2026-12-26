@@ -101,3 +101,12 @@ declare const money: (amount: number) => string;
 declare const theme: import("compose-typescript").Theme & { colors: { ink: string } };
 /** The page about the developer panel. */
 declare const shopTheme: import("compose-typescript").AppTheme<{ space: { s: number; m: number } }>;
+/** The guide of Compose Material. */
+declare const Orders: () => void;
+declare const SaveIcon: () => void;
+declare const save: () => void;
+/** Paths of icons, for Compose Material. */
+declare const TOOLS: string;
+declare const PEOPLE: string;
+declare const PEN: string;
+declare const CROSS: string;

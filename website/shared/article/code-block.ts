@@ -1,9 +1,10 @@
 import {
   Element, Modifier, Row, key, mutableStateOf, remember, rememberCoroutineScope, type ModifierChain,
 } from "compose-typescript";
-import { Button, Colors, Text } from "compose-typescript/ui";
 import { rememberClipboard } from "compose-typescript/device";
 import { plainCode, type Token, type TokenKind } from "../content/highlight.ts";
+import { LocalSite } from "../site.ts";
+import { Text } from "../text.ts";
 import { Corners, DocsColors, Type } from "../theme.ts";
 
 const LOOKS: Record<Exclude<TokenKind, "">, ModifierChain> = {
@@ -43,7 +44,8 @@ export const CopyButton = (text: () => string, what: string) => {
     await new Promise((done) => setTimeout(done, DONE_MS));
     if (!signal.aborted) state.value = "ready";
   });
-  Button({ variant: "text", size: "small", onClick: copy, modifier: needsScript.color(Colors.muted).attrs({ "aria-label": `Copy ${what}` }).css({ "min-width": "4.75rem" }) }, () => {
+  const { SmallButton } = LocalSite.current;
+  SmallButton({ onClick: copy, modifier: needsScript.color(DocsColors.quiet).attrs({ "aria-label": `Copy ${what}` }).css({ "min-width": "4.75rem" }) }, () => {
     Text({ ready: "Copy", copied: "Copied", failed: "Not copied" }[state.value], { style: Type.small, fontWeight: 500 });
   });
   Element("span", { attrs: { role: "status" }, modifier: hiddenText, text: state.value === "copied" ? "Copied" : "" });
@@ -57,10 +59,10 @@ export const codeFrame: ModifierChain = Modifier.fillMaxWidth().background(DocsC
 /** The line above a piece of code: the name of its file, and the button that copies it. */
 export const CodeHeader = (title: string, tokens: readonly Token[], what: string) => {
   Row({
-    modifier: Modifier.fillMaxWidth().padding({ left: 16, right: 4 }).heightIn({ min: 44 }).css({ "border-bottom": `1px solid ${Colors.outline}`, "justify-content": "space-between", gap: "12px" }),
+    modifier: Modifier.fillMaxWidth().padding({ left: 16, right: 4 }).heightIn({ min: 44 }).css({ "border-bottom": `1px solid ${DocsColors.line}`, "justify-content": "space-between", gap: "12px" }),
     verticalAlignment: "center",
   }, () => {
-    Text(title, { fontFamily: Type.code.fontFamily, fontSize: "0.8125rem", color: Colors.muted });
+    Text(title, { fontFamily: Type.code.fontFamily, fontSize: "0.8125rem", color: DocsColors.quiet });
     CopyButton(() => plainCode(tokens), what);
   });
 };

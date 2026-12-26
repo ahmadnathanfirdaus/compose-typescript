@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 import * as main from "compose-typescript";
 import { Typography } from "compose-typescript/ui";
 import api from "virtual:api";
-import { ALL_TEXTS, LIBRARIES, SITE_IDS, textOf } from "./both-sites.ts";
+import { ALL_TEXTS, LIBRARIES, SITE_IDS, textOf } from "./all-sites.ts";
 
 /** What the texts say about results. When one of these fails, a page is wrong. */
 test("docs/dates: the results next to the code", () => {

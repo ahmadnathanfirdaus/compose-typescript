@@ -1,11 +1,10 @@
 import { defineTheme } from "compose-typescript";
-import { Colors } from "compose-typescript/ui";
 
 const SYSTEM = "system-ui, sans-serif";
 
 /**
- * What the pages of both sites need besides the theme of Compose UI: styles for text that is read and not operated, and the
- * colors of code. These are the values of the site of Compose UI; the one of the framework changes some of them.
+ * What the pages of every site need besides the theme of a design system: styles for text that is read and not operated, and the
+ * colors of code. Each site gives its own colors to the names from `text` on.
  */
 export const { theme: docsTheme } = defineTheme({
   name: "docs",
@@ -18,8 +17,19 @@ export const { theme: docsTheme } = defineTheme({
     literal: { light: "#14613a", dark: "#83dba9" },
     keyword: { light: "#3f5670", dark: "#a9c0da" },
     comment: { light: "#555b63", dark: "#a7aeb7" },
+    text: "CanvasText",
+    quiet: "color-mix(in srgb, CanvasText 70%, Canvas)",
+    /** Lines between things. */
+    line: "color-mix(in srgb, CanvasText 20%, Canvas)",
+    /** Behind notes and names in a text. */
+    soft: "color-mix(in srgb, CanvasText 8%, Canvas)",
     /** Where an example runs. */
-    stage: () => Colors.surface,
+    stage: "Canvas",
+    accent: "LinkText",
+    /** The accent as text. */
+    link: "LinkText",
+    good: "CanvasText",
+    bad: "CanvasText",
   },
   fonts: { reading: SYSTEM, code: "ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, 'Roboto Mono', monospace" },
   text: {

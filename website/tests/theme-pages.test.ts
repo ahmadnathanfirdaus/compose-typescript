@@ -2,9 +2,13 @@ import { execFile } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { renderToString } from "compose-typescript";
+import { Colors, Typography } from "compose-typescript/material";
 import { describe, expect, test } from "vitest";
 import { ROOT } from "../plugins/sites.ts";
-import { changesOf, codeForApp, codeForPart, DEFAULTS, queryOf, readAccent, readSettings, type ThemeSettings } from "../ui/src/theme-lab/settings.ts";
+import { readColor } from "../shared/theme-lab/settings-tools.ts";
+import { changesOf, codeForApp, codeForPart, DEFAULTS, queryOf, readSettings, type ThemeSettings } from "../ui/src/theme-lab/settings.ts";
+import * as material from "../material/src/theme-lab/settings.ts";
 import { COLOR_GROUPS } from "../ui/src/tokens/color-words.ts";
 import { readContrasts, readTheme } from "../ui/src/tokens/read-theme.ts";
 
@@ -29,7 +33,22 @@ describe("the page about tokens", () => {
   });
 });
 
+const MATERIAL: material.ThemeSettings = { primary: "008080", secondary: "ff7043", corners: 0, density: "compact", buttons: "written", mode: "dark" };
+
 describe("the page to try a theme", () => {
+  test("Compose Material: the address holds the settings, and nonsense is left out", () => {
+    const readMaterial = (query: string) => { const params = new URLSearchParams(query); return material.readSettings((name) => params.get(name)); };
+    expect(material.queryOf(material.DEFAULTS)).toBe("");
+    expect(readMaterial(material.queryOf(MATERIAL))).toEqual(MATERIAL);
+    expect(readMaterial("primary=red;}&corners=99&density=huge&buttons=x&mode=blue")).toEqual(material.DEFAULTS);
+    expect(material.changesOf(material.DEFAULTS)).toEqual({});
+  });
+  test("Compose Material: the values as they come are those of the theme", () => {
+    const { css } = renderToString(() => Typography("a", { color: Colors.primary }));
+    expect(css).toContain(`--material-colors-primary:light-dark(#${material.DEFAULTS.primary},`);
+    expect(css).toContain(`--material-colors-secondary:light-dark(#${material.DEFAULTS.secondary},`);
+    expect(css).toContain(`--material-corners-borderRadius:${material.DEFAULTS.corners}px`);
+  });
   test("the address holds the settings, and only what differs", () => {
     expect(queryOf(DEFAULTS)).toBe("");
     expect(queryOf({ ...DEFAULTS, accent: "1f5fd0" })).toBe("?accent=1f5fd0");
@@ -40,7 +59,7 @@ describe("the page to try a theme", () => {
     expect(read("corners=")).toMatchObject({ corners: DEFAULTS.corners });
   });
   test("colors can be typed in the usual ways", () => {
-    expect(["#1F5", "1f5fd0", " #1f5fd0 ", "teal", "#12"].map(readAccent)).toEqual(["11ff55", "1f5fd0", "1f5fd0", null, null]);
+    expect(["#1F5", "1f5fd0", " #1f5fd0 ", "teal", "#12"].map(readColor)).toEqual(["11ff55", "1f5fd0", "1f5fd0", null, null]);
   });
   test("the corners as they come are those of the theme", () => {
     const { corners } = changesOf({ ...DEFAULTS, corners: 18 });
@@ -50,7 +69,10 @@ describe("the page to try a theme", () => {
   test("TypeScript accepts the code that it gives", async () => {
     const folder = await mkdtemp(join(ROOT, "node_modules/.theme-code-"));
     try {
-      const codes = [DEFAULTS, OTHER, { ...DEFAULTS, corners: 22 }].flatMap((settings) => [codeForApp(settings), codeForPart(settings)]);
+      const codes = [
+        ...[DEFAULTS, OTHER, { ...DEFAULTS, corners: 22 }].flatMap((settings) => [codeForApp(settings), codeForPart(settings)]),
+        ...[material.DEFAULTS, MATERIAL].flatMap((settings) => [material.codeForApp(settings), material.codeForPart(settings)]),
+      ];
       const files = await Promise.all(codes.map(async (code, i) => { await writeFile(join(folder, `${i}.ts`), code); return `${i}.ts`; }));
       await writeFile(join(folder, "tsconfig.json"), JSON.stringify({ extends: "../../tsconfig.json", include: [], files }));
       const errors = await promisify(execFile)(join(ROOT, "node_modules/.bin/tsc"), ["-p", folder, "--pretty", "false"], { cwd: folder }).then(() => "", (error) => error.stdout);

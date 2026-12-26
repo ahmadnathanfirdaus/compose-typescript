@@ -7,11 +7,12 @@ import { describeComponent, summaryOf } from "./reference.ts";
 export interface Sources {
   /** Source of a live example by its name, e.g. "button/variants". */
   example: (id: string) => string | undefined;
+  /** What names mean on this site, see entriesFor(). */
   api: readonly ApiEntry[];
   looks: readonly ApiLook[];
   /** What a color or a part of a component is, in words. The types only have the names. */
   lookWord?: (look: string, kind: "colors" | "parts", name: string) => string;
-  /** The page of a component on the other site. */
+  /** The page of a component on another site. */
   movedTo?: (name: string) => string | undefined;
 }
 
@@ -32,7 +33,7 @@ export const compileArticle = (source: string, { example, api, looks, lookWord, 
   const component = (name: string): Block => ({ kind: "component", id: name, component: describeComponent(entryOf(name)) });
   const look = (name: string): LookReference => {
     const found = looks.find((each) => each.name === name);
-    if (!found) throw new Error(`Compose UI has no component called "${name}" in a theme`);
+    if (!found) throw new Error(`A theme knows no component called "${name}"`);
     const words = (kind: "colors" | "parts") => found[kind].map((each) => {
       const word = lookWord?.(name, kind, each);
       if (!word) throw new Error(`Nothing says what ${kind}.${each} of "${name}" is`);
@@ -42,7 +43,7 @@ export const compileArticle = (source: string, { example, api, looks, lookWord, 
   };
   const moved = (name: string): MovedComponent => {
     const page = movedTo?.(name);
-    if (!page) throw new Error(`"${name}" has no page on the other site`);
+    if (!page) throw new Error(`"${name}" has no page on another site`);
     return { name, href: `${page}#${name}`, doc: parseInline(summaryOf(entryOf(name))) };
   };
 

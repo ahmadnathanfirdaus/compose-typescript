@@ -5,14 +5,14 @@
  *   node scripts/make-catalog.mjs            after a change in src/, website/, or create/
  *   node scripts/make-catalog.mjs --check    ends with an error when the file is out of date
  */
-import { globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { globSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
-import { API, SignatureKind, SymbolFlags, TypeFlags } from "typescript/sync";
+import { SignatureKind, SymbolFlags, TypeFlags } from "typescript/sync";
+import { FRAMEWORK, has, oneLine, sourceEntries, withFramework, writeOrCheck } from "../../scripts/framework-api.mjs";
 
-const FRAMEWORK = `${resolve(import.meta.dirname, "../..").replaceAll("\\", "/")}/`;
 const OUTPUT = resolve(import.meta.dirname, "../src/catalog/catalog.generated.json");
 
 /** Where the texts of the documentation are, and the address they are shown at. */
@@ -31,8 +31,6 @@ const INTERNAL = /testing$|\/building-blocks$|\/worker$|\/hot$|\/runtime$|\/vite
 const VALUE = /^(remember([A-Z]|$)|[a-z]\w*AsState$|(retain|produceState|collectAsState|updateTransition)$)/;
 
 const read = (file) => readFileSync(FRAMEWORK + file, "utf8");
-const has = (flags, flag) => (flags & flag) !== 0;
-const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 const firstSentence = (text) => /^.*?[.!?](?=\s|$)/.exec(oneLine(text))?.[0] ?? oneLine(text);
 
 /** Name -> address of the page about it. A page lists its components at the top; the others are found by where the text names them. */
@@ -53,12 +51,7 @@ const readPages = () => {
   return (name) => listed.get(name) ?? CHOSEN[name] ?? owner(name) ?? mentions(name);
 };
 
-const createReader = (checker) => {
-  const callsOf = (type) => checker.getSignaturesOfType(type, SignatureKind.Call);
-  const isOptional = (symbol) => {
-    const node = symbol.declarations[0]?.resolve();
-    return has(symbol.flags, SymbolFlags.Optional) || Boolean(node?.questionToken ?? node?.initializer);
-  };
+const createParameterReader = ({ checker, callsOf, isOptional, isOptions }) => {
   const isContent = (type) => {
     const calls = callsOf(checker.getNonNullableType(type));
     return calls.length === 1 && !calls[0].parameters.length && has(calls[0].getReturnType().flags, TypeFlags.Void);
@@ -69,12 +62,6 @@ const createReader = (checker) => {
     if (has(type.flags, TypeFlags.StringLike)) return '""';
     if (has(type.flags, TypeFlags.NumberLike)) return "0";
     return name;
-  };
-  const isOptions = (type) => {
-    const plain = checker.getNonNullableType(type);
-    if (!has(plain.flags, TypeFlags.Object | TypeFlags.Intersection) || checker.isArrayLikeType(plain) || callsOf(plain).length) return false;
-    const properties = checker.getPropertiesOfType(plain);
-    return properties.length > 0 && properties.every((p) => has(p.flags, SymbolFlags.Property) && p.declarations[0]?.path.includes("/src/"));
   };
 
   /** One entry per argument: "content", "options", or what to write there. */
@@ -93,8 +80,7 @@ const createReader = (checker) => {
       };
     });
   };
-  const returnsNothing = (type) => callsOf(type).length > 0 && callsOf(type).every((s) => has(s.getReturnType().flags, TypeFlags.Void));
-  return { parametersOf, returnsNothing, documentation: (symbol) => checker.getDocumentationCommentOfSymbol(symbol) };
+  return parametersOf;
 };
 
 /** `(v: Size | Sides)` with the values that people start from. */
@@ -139,59 +125,48 @@ const readColors = async () => {
 
 const withNames = (record) => Object.fromEntries(Object.entries(record).map(([from, names]) => [from, names.sort().join(" ")]));
 
-const makeCatalog = async () => {
-  const api = new API({ cwd: FRAMEWORK });
-  try {
-    const project = api.createSnapshot({ openProjects: [`${FRAMEWORK}tsconfig.json`] }).getProjects()[0];
-    const { checker } = project;
-    const { parametersOf, returnsNothing, documentation } = createReader(checker);
-    const pageOf = readPages();
-    /** Composables, by name. The rest only matters for imports: entry -> names. */
-    const composables = {};
-    const others = {};
-    const types = {};
-    const seen = new Set();
-    const note = (record, from, name) => (record[from] ??= []).push(name);
-    const { exports } = JSON.parse(read("package.json"));
-    for (const [entry, target] of Object.entries(exports)) {
-      const file = target.default?.slice(2);
-      if (INTERNAL.test(entry) || !file?.endsWith(".ts")) continue;
-      const from = `compose-typescript${entry.slice(1)}`;
-      for (const exported of checker.getExportsOfModule(checker.getSymbolOfSourceFile(FRAMEWORK + file))) {
-        const { name } = exported;
-        if (seen.has(name)) continue;
-        seen.add(name);
-        const symbol = has(exported.flags, SymbolFlags.Alias) ? checker.getAliasedSymbol(exported) : exported;
-        const type = has(symbol.flags, SymbolFlags.Value) && checker.getTypeOfSymbol(symbol);
-        const isComponent = type && /^[A-Z]/.test(name) && returnsNothing(type);
-        if (!type || !(isComponent || VALUE.test(name))) {
-          note(type ? others : types, from, name);
-          // A class is a value and a type.
-          if (type && has(symbol.flags, SymbolFlags.Type)) note(types, from, name);
-          continue;
-        }
-        const page = pageOf(name);
-        const parameters = isComponent && parametersOf(type);
-        composables[name] = {
-          from, ...(page && { page }), ...(parameters && { parameters }),
-          ...(parameters && parameters.some(({ kind }) => kind === "content") && { doc: firstSentence(documentation(symbol)) }),
-        };
+const makeCatalog = async (reader) => {
+  const { checker, exportsOf, returnsNothing } = reader;
+  const parametersOf = createParameterReader(reader);
+  const pageOf = readPages();
+  /** Composables, by name. The rest only matters for imports: entry -> names. */
+  const composables = {};
+  const others = {};
+  const types = {};
+  const seen = new Set();
+  const note = (record, from, name) => (record[from] ??= []).push(name);
+  for (const { entry, from, file } of sourceEntries()) {
+    if (INTERNAL.test(entry)) continue;
+    for (const { name, symbol } of exportsOf(file)) {
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const type = has(symbol.flags, SymbolFlags.Value) && checker.getTypeOfSymbol(symbol);
+      const isComponent = type && /^[A-Z]/.test(name) && returnsNothing(type);
+      if (!type || !(isComponent || VALUE.test(name))) {
+        note(type ? others : types, from, name);
+        // A class is a value and a type.
+        if (type && has(symbol.flags, SymbolFlags.Type)) note(types, from, name);
+        continue;
       }
+      const page = pageOf(name);
+      const parameters = isComponent && parametersOf(type);
+      composables[name] = {
+        from, ...(page && { page }), ...(parameters && { parameters }),
+        ...(parameters && parameters.some(({ kind }) => kind === "content") && { doc: firstSentence(checker.getDocumentationCommentOfSymbol(symbol)) }),
+      };
     }
-    const { TEMPLATES } = await import(`${FRAMEWORK}create/create-project.js`);
-    return {
-      composables: Object.fromEntries(Object.entries(composables).sort(([a], [b]) => (a < b ? -1 : 1))),
-      others: withNames(others), types: withNames(types),
-      modifiers: readModifiers(checker, checker.getSymbolOfSourceFile(`${FRAMEWORK}src/framework.ts`)),
-      colors: await readColors(),
-      templates: TEMPLATES,
-    };
-  } finally {
-    api.close();
   }
+  const { TEMPLATES } = await import(`${FRAMEWORK}create/create-project.js`);
+  return {
+    composables: Object.fromEntries(Object.entries(composables).sort(([a], [b]) => (a < b ? -1 : 1))),
+    others: withNames(others), types: withNames(types),
+    modifiers: readModifiers(checker, checker.getSymbolOfSourceFile(`${FRAMEWORK}src/framework.ts`)),
+    colors: await readColors(),
+    templates: TEMPLATES,
+  };
 };
 
-const catalog = await makeCatalog();
+const catalog = await withFramework(makeCatalog);
 const lines = (record) => Object.entries(record).map(([key, value]) => `    ${JSON.stringify(key)}: ${JSON.stringify(value)}`).join(",\n");
 const text = `{
   "composables": {\n${lines(catalog.composables)}\n  },
@@ -201,13 +176,8 @@ const text = `{
   "colors": {\n${lines(catalog.colors)}\n  },
   "templates": {\n${lines(catalog.templates)}\n  }
 }\n`;
-if (process.argv.includes("--check")) {
-  if (readFileSync(OUTPUT, "utf8") !== text) {
-    console.error(`${dirname(OUTPUT)} is out of date. Run: node scripts/make-catalog.mjs`);
-    process.exitCode = 1;
-  }
-} else {
-  writeFileSync(OUTPUT, text);
+writeOrCheck({ [OUTPUT]: text }, "node scripts/make-catalog.mjs");
+if (!process.argv.includes("--check")) {
   const all = Object.entries(catalog.composables);
   const without = all.filter(([, { page }]) => !page).map(([name]) => name);
   console.log(`${all.length} composables, ${catalog.modifiers.length} modifiers. No page yet: ${without.join(", ") || "none"}.`);

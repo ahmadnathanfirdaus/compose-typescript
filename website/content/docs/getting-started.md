@@ -10,16 +10,21 @@ You need [Node](https://nodejs.org) 22.12 or newer.
 npm create compose-typescript@latest
 ```
 
-It asks for a folder and a template, and then says what to do next.
+It asks for a folder, what you want to make, and which design system you want to use. Then it says what to do next.
 
-| Template | What you get |
+| `--template` | What you get |
 |---|---|
-| `site` | a website with Compose UI, exported to HTML |
-| `app` | an app in the browser with Compose UI, a [ViewModel and layers](/docs/architecture), and tests |
-| `plain` | a website with a design of your own, without Compose UI |
+| `site` | a website: pages that are exported to HTML, with a layout, and data that is loaded while building |
+| `app` | an app that runs in the browser, with a [ViewModel and layers](/docs/architecture), and tests |
 | `library` | a [package of components](/docs/component-packages) for others, with a page to try them, and tests |
 
-`npm create compose-typescript@latest my-app -- --template app` answers both in advance. With other tools it is `bun create compose-typescript`, `pnpm create compose-typescript`, or `npx create-compose-typescript`.
+| `--design` | What it looks like |
+|---|---|
+| `compose-ui` | [Compose UI](ui:/), where height says what can be pressed |
+| `material` | [Compose Material](material:/), the components of Material Design |
+| `none` | a design of your own: a theme, and components drawn on the [Basic ones](/components/basic-choices). Nothing of a design system is downloaded |
+
+`npm create compose-typescript@latest my-app -- --template app --design material` answers everything in advance. With other tools it is `bun create compose-typescript`, `pnpm create compose-typescript`, or `npx create-compose-typescript`.
 
 The rest of this page makes a smaller project by hand, to show what each file is for. It takes seven of them.
 
@@ -104,7 +109,7 @@ export default createApp({
 });
 ```
 
-Every file in `src/pages` is a page. This one becomes `/`. `Column` and `Link` belong to the framework. `Button` and `Text` come from [Compose UI](ui:/), the design system that comes with it. You can [do without it](/components/basic-choices).
+Every file in `src/pages` is a page. This one becomes `/`. `Column` and `Link` belong to the framework. `Button` and `Text` come from [Compose UI](ui:/), one of the two design systems that come with it. The other one is [Compose Material](material:/), and you can [do without both](/components/basic-choices).
 
 ```ts src/pages/index.ts
 import { Arrangement, Column, Link, Modifier, mutableStateOf, remember } from "compose-typescript";
@@ -183,5 +188,5 @@ The folder `dist` now has one `index.html` per page, with the text of the page i
 
 - [Composables](/docs/composables) explains how these functions become a page, and what the compiler expects of you.
 - [Pages and data](/docs/pages) has layouts, addresses with parts that change, and the title of a page.
-- [Compose UI](ui:/) shows every component with a look, and how to change it.
+- [Compose UI](ui:/) and [Compose Material](material:/) show the components with a look, and how to change them.
 - Do you know Compose? Then [the list of differences](/docs/compose) saves you some surprises.

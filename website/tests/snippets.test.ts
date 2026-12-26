@@ -7,23 +7,23 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { FRAMEWORK, publicEntries } from "../plugins/api-reference.ts";
 import { listFiles } from "../plugins/docs.ts";
 import { ROOT } from "../plugins/sites.ts";
+import { entriesFor } from "../shared/content/entries-for.ts";
 import { plainCode } from "../shared/content/highlight.ts";
 import { parsePage } from "../shared/content/markdown.ts";
+import type { SiteId } from "../shared/site.ts";
 
 let folder = "";
 beforeAll(async () => { folder = await mkdtemp(join(ROOT, "node_modules/.snippets-")); });
 afterAll(() => rm(folder, { recursive: true, force: true }));
 
-/** Every public name, types included, with the entry that has it. */
-const readNames = (): Map<string, string> => {
+/** Every public name, types included, with the entry that has it. On a page of a design system, its own names come first. */
+const readNames = (): Record<SiteId, Map<string, string>> => {
   const api = new API({ cwd: FRAMEWORK });
   try {
     const { checker } = api.createSnapshot({ openProjects: [`${FRAMEWORK}tsconfig.json`] }).getProjects()[0];
-    const names = new Map<string, string>();
-    for (const { from, file } of publicEntries()) {
-      for (const { name } of checker.getExportsOfModule(checker.getSymbolOfSourceFile(FRAMEWORK + file)!)) if (!names.has(name)) names.set(name, from);
-    }
-    return names;
+    const all = publicEntries().flatMap(({ from, file }) => checker.getExportsOfModule(checker.getSymbolOfSourceFile(FRAMEWORK + file)!).map(({ name }) => ({ name, from })));
+    const namesOn = (site: SiteId) => new Map(entriesFor(site, all).toReversed().map(({ name, from }) => [name, from]));
+    return { framework: namesOn("framework"), ui: namesOn("ui"), material: namesOn("material") };
   } finally {
     api.close();
   }
@@ -42,15 +42,16 @@ const withImports = (code: string, names: Map<string, string>): string => {
 test("TypeScript accepts every piece of code on the pages", async () => {
   const names = readNames();
   const files: string[] = [];
-  for (const page of listFiles("{content,ui/content}/*/*.md")) {
+  for (const page of listFiles("{content,ui/content,material/content}/*/*.md")) {
     // Its files belong together. getting-started.test.ts makes them and checks them.
     if (page.endsWith("/component-packages.md")) continue;
+    const site = (/^(ui|material)\//.exec(page)?.[1] ?? "framework") as SiteId;
     const { blocks } = parsePage(await readFile(ROOT + page, "utf8"));
     for (const [i, block] of blocks.entries()) {
       if (block.kind !== "code" || block.language !== "ts") continue;
       const file = join(folder, page.replace(/\.md$/, ""), `${i}.ts`);
       await mkdir(dirname(file), { recursive: true });
-      await writeFile(file, withImports(plainCode(block.tokens), names));
+      await writeFile(file, withImports(plainCode(block.tokens), names[site]));
       files.push(file);
     }
   }

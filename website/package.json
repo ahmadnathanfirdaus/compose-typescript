@@ -7,12 +7,14 @@
     "postinstall": "node scripts/link-framework.mjs",
     "dev": "vite",
     "dev:ui": "vite --config ui/vite.config.ts",
+    "dev:material": "vite --config material/vite.config.ts",
     "build": "node scripts/build.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@fontsource-variable/roboto": "^6.0.0",
     "happy-dom": "^21.0.4",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",

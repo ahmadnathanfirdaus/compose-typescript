@@ -28,19 +28,27 @@ export interface ApiEntry {
   parameters: ApiParameter[];
 }
 
-/** What can be changed about one kind of component, from `ComponentLooks` of Compose UI. */
+/** What a theme can change about one kind of component of a design system. */
 export interface ApiLook {
-  /** Its name in ComposeUiTheme({ components }), e.g. "button". */
+  /** Its name in `components` of the theme, e.g. "button". */
   name: string;
   doc: string;
-  /** Those of `shape`, `textStyle`, and `contentPadding` that it has, and what else is not a color or a part. */
+  /** Those of `shape`, `textStyle`, and `contentPadding` that it has, and what else is not a color or a part, such as `variant`. */
   options: string[];
   colors: string[];
   parts: string[];
 }
+/** The design systems by the id of their site, with their entry and the interface that every component adds itself to. */
+const DESIGN_SYSTEMS = {
+  ui: { file: "src/ui/index.ts", looks: "ComponentLooks" },
+  material: { file: "src/material/index.ts", looks: "MaterialComponents" },
+} as const;
+export type DesignSystem = keyof typeof DESIGN_SYSTEMS;
+export type ApiLooks = Record<DesignSystem, ApiLook[]>;
 export interface Api {
+  /** Both design systems have a Button, so a name can be there more than once. See entriesFor() in shared/content/entries-for.ts. */
   entries: ApiEntry[];
-  looks: ApiLook[];
+  looks: ApiLooks;
 }
 
 export const FRAMEWORK = `${resolve(import.meta.dirname, "../..").replaceAll("\\", "/")}/`;
@@ -95,38 +103,63 @@ const createReader = (checker: Checker) => {
     return hasFlag(symbol.flags, SymbolFlags.Optional) || Boolean(node?.questionToken ?? node?.initializer);
   };
 
-  /** Options are objects described in the framework. A class, a function, or a type of the browser is a value. */
-  const optionsOf = (type: Type): ApiOption[] => {
+  /** The types of one option, where another one decides which of them it is: `value` is a text, and a list with `multiple`. */
+  const joinTypes = (types: string[]): string => {
+    const isPlain = types.every((type) => !/[<({"]/.test(type));
+    const all = [...new Set(isPlain ? types.flatMap((type) => type.split(" | ")) : types)].filter((type) => type !== "undefined");
+    if (all.length > 1 && all.every((type) => /^(?:true|false|boolean)$/.test(type))) return "boolean";
+    // Without the brackets, "|" would belong to what the function returns.
+    return all.length > 1 ? all.map((type) => (type.includes("=>") ? `(${type})` : type)).join(" | ") : all[0] ?? types[0];
+  };
+  /** One list for several ways to use a component. Only what all of them ask for is required, and the first comment says it for all. */
+  const mergeOptions = (ways: ApiOption[][]): ApiOption[] => {
+    const names = new Set(ways.flat().map((option) => option.name));
+    return [...names].map((name) => {
+      const found = ways.flatMap((options) => options.find((option) => option.name === name) ?? []);
+      return { name, type: joinTypes(found.map(({ type }) => type)), required: found.length === ways.length && found.every(({ required }) => required), doc: found.find(({ doc }) => doc)?.doc ?? "" };
+    });
+  };
+
+  /**
+   * The options, once for each way to write them. Options are objects described in the framework. A class, a function, or a type of the
+   * browser is a value and has none.
+   */
+  const waysOf = (type: Type): ApiOption[][] => {
     const plain = checker.getNonNullableType(type);
     if (hasFlag(plain.flags, TypeFlags.Union)) {
-      // Options of which one decides what another one looks like: every member has them, and the first says it for all.
-      const members = (plain as Type & { getTypes(): readonly Type[] }).getTypes().map(optionsOf);
-      return members.every((options) => options.length) ? [...new Map(members.flat().toReversed().map((option) => [option.name, option])).values()].toReversed() : [];
+      // Options of which one decides what another one looks like.
+      const members = (plain as Type & { getTypes(): readonly Type[] }).getTypes().map(waysOf);
+      return members.every((ways) => ways.length) ? members.flat() : [];
     }
     if (!hasFlag(plain.flags, TypeFlags.Object | TypeFlags.Intersection)) return [];
     if (checker.isArrayLikeType(plain) || checker.getSignaturesOfType(plain, SignatureKind.Call).length) return [];
     const properties = checker.getPropertiesOfType(plain);
     const isDescribed = properties.every((p) => hasFlag(p.flags, SymbolFlags.Property) && p.declarations[0]?.path.includes("/src/"));
     if (!isDescribed) return [];
-    return properties.map((p) => ({
+    if (!properties.length) return [];
+    return [properties.map((p) => ({
       name: p.name,
       type: describeType(p, checker.getNonMissingTypeOfSymbol(p)),
       required: !isOptional(p),
       doc: oneLine(documentation(p)),
-    }));
+    }))];
   };
 
   const parametersOf = (type: Type): ApiParameter[] => {
     const signatures = checker.getSignaturesOfType(type, SignatureKind.Call);
     // Widget(props, content) and Widget(content) are the same widget; the longer form says everything.
     const longest = [...signatures].sort((a, b) => b.parameters.length - a.parameters.length)[0];
-    return (longest?.getParameters() ?? []).map((parameter) => {
+    const others = signatures.filter((signature) => signature !== longest && signature.parameters.length === longest.parameters.length);
+    return (longest?.getParameters() ?? []).map((parameter, i) => {
       const parameterType = checker.getTypeOfSymbol(parameter);
+      const own = waysOf(parameterType);
+      // Slider(p) with one value and Slider(p) with two are two ways to write the same argument.
+      const ways = own.length ? [...own, ...others.flatMap((other) => waysOf(checker.getTypeOfSymbol(other.getParameters()[i])))] : [];
       return {
         name: parameter.name,
         type: describeType(parameter, parameterType),
         required: !isOptional(parameter),
-        options: optionsOf(parameterType),
+        options: mergeOptions(ways),
       };
     });
   };
@@ -139,7 +172,7 @@ const createReader = (checker: Checker) => {
 
   const namesIn = (type: Type | undefined): string[] => (type ? checker.getPropertiesOfType(checker.getNonNullableType(type)).map((p) => p.name) : []);
 
-  /** The members of the interface that every component of Compose UI adds itself to. */
+  /** The members of the interface that every component of a design system adds itself to. */
   const looksIn = (type: Type): ApiLook[] => checker.getPropertiesOfType(type).map((symbol) => {
     const options = checker.getPropertiesOfType(checker.getTypeOfSymbol(symbol));
     const typeOf = (name: string) => { const option = options.find((o) => o.name === name); return option && checker.getTypeOfSymbol(option); };
@@ -168,22 +201,27 @@ export const readApi = (): Api => {
       if (!module) throw new Error(`${file} exports nothing`);
       for (const exported of checker.getExportsOfModule(module)) {
         const symbol = hasFlag(exported.flags, SymbolFlags.Alias) ? checker.getAliasedSymbol(exported) : exported;
-        // The main entry comes first and is the one people import from.
-        if (!hasFlag(symbol.flags, SymbolFlags.Value) || found.has(exported.name)) continue;
+        const file = /\/(src\/.*)$/.exec(String(symbol.declarations[0]?.path ?? ""))?.[1] ?? "";
+        // The main entry comes first and is the one people import from. Another thing with the same name is in another file.
+        const id = `${exported.name} in ${file}`;
+        if (!hasFlag(symbol.flags, SymbolFlags.Value) || found.has(id)) continue;
         const type = checker.getTypeOfSymbol(symbol);
-        found.set(exported.name, {
+        found.set(id, {
           name: exported.name,
           from,
           doc: documentation(symbol),
-          file: /\/(src\/.*)$/.exec(String(symbol.declarations[0]?.path ?? ""))?.[1] ?? "",
+          file,
           isComponent: /^[A-Z]/.test(exported.name) && returnsNothing(type),
           parameters: parametersOf(type),
         });
       }
     }
-    const ui = checker.getExportsOfModule(checker.getSymbolOfSourceFile(`${FRAMEWORK}src/ui/index.ts`)!);
-    const looks = ui.find((symbol) => symbol.name === "ComponentLooks")!;
-    return { entries: [...found.values()], looks: looksIn(checker.getDeclaredTypeOfSymbol(hasFlag(looks.flags, SymbolFlags.Alias) ? checker.getAliasedSymbol(looks) : looks)) };
+    const looksOf = (system: DesignSystem): ApiLook[] => {
+      const { file, looks: name } = DESIGN_SYSTEMS[system];
+      const looks = checker.getExportsOfModule(checker.getSymbolOfSourceFile(FRAMEWORK + file)!).find((symbol) => symbol.name === name)!;
+      return looksIn(checker.getDeclaredTypeOfSymbol(hasFlag(looks.flags, SymbolFlags.Alias) ? checker.getAliasedSymbol(looks) : looks));
+    };
+    return { entries: [...found.values()], looks: { ui: looksOf("ui"), material: looksOf("material") } };
   } finally {
     api.close();
   }

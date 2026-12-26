@@ -1,6 +1,8 @@
 import api, { looks } from "virtual:api";
+import type { SiteId } from "../site.ts";
 import type { Article } from "./blocks.ts";
 import { compileArticle, componentsOf, type Sources } from "./compile.ts";
+import { entriesFor } from "./entries-for.ts";
 import { parsePage } from "./markdown.ts";
 
 /** Files by their path, from import.meta.glob() with `?raw`. */
@@ -32,10 +34,10 @@ export const componentPagesIn = (texts: Texts): ComponentPage[] =>
  * All texts and the source of all examples of one site. Only load() uses this, so none of it is in the download of a visitor:
  * a page gets its own compiled text and nothing else.
  */
-export const createLibrary = ({ texts, examples, ...more }: { texts: Texts; examples: Texts } & Pick<Sources, "lookWord" | "movedTo">): Library => {
+export const createLibrary = ({ site, texts, examples, ...more }: { site: SiteId; texts: Texts; examples: Texts } & Pick<Sources, "lookWord" | "movedTo">): Library => {
   const byPath = new Map(Object.entries(texts).map(([file, text]) => [pathOf(file), text]));
   const byId = new Map(Object.entries(examples).map(([file, text]) => [/examples\/(.+)\.ts$/.exec(file)![1], text]));
-  const sources: Sources = { api, looks, example: (id) => byId.get(id), ...more };
+  const sources: Sources = { api: entriesFor(site, api), looks: site === "framework" ? [] : looks[site], example: (id) => byId.get(id), ...more };
   return {
     sources,
     articleOf: (path) => {
