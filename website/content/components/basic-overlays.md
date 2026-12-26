@@ -57,7 +57,7 @@ BasicTable({
   columns: [{ header: "Name", width: 150, sortable: true, cell: (p) => p.name }, { header: "Age", cell: (p) => p.age, footer: average }],
 });
 ```
-The table shows the order and asks for another one. Sorting the rows is up to you.
+With `sortBy: (person) => person.name` a column is sorted by the table itself. With `sortable: true` it only shows the order and asks for another one, for rows that you or a server sort.
 `isSelected` marks a row. With `onRowClick` people choose rows by click, or with the arrow keys and Enter, and the table becomes a grid for screen readers.
 A sticky header needs a background. On narrow screens, put the table into a box with `horizontalScroll()`. The header then sticks to that box.
 

@@ -1,6 +1,7 @@
 import { Alignment, Arrangement, Modifier, Column, Row, type Content } from "../../framework.ts";
-import { Colors, Spacing, Typography } from "../theme/theme.ts";
+import { Spacing, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
+import { EmptyState } from "../empty/empty-state.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
 import { Text } from "../text/text.ts";
 
@@ -13,7 +14,7 @@ const CenteredNotice = (content: Content): void => {
 
 export const LoadingNotice = (label: string): void => CenteredNotice(() => CircularProgressIndicator({ label, size: 32 }));
 
-export const EmptyNotice = (text: string): void => CenteredNotice(() => Text(text, { as: "p", color: Colors.muted }));
+export const EmptyNotice = (text: string): void => EmptyState({ title: text });
 
 export interface FailedNoticeProps {
   text: string;

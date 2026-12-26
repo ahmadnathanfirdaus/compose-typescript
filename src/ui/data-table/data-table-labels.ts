@@ -41,6 +41,23 @@ export interface DataTableLabels {
   copied: string;
   details: (row: string) => string;
   resize: (column: string) => string;
+  /** The menu in the head of a column, e.g. "Options of Price". This and all below are only needed with `hasColumnMenu`. */
+  columnMenu?: (column: string) => string;
+  /** To the side where reading begins, e.g. "Move left", and in Arabic "Move right". */
+  moveToStart?: string;
+  moveToEnd?: string;
+  /** Read aloud, e.g. "Price is now column 2 of 5". */
+  columnMoved?: (column: string, position: number, count: number) => string;
+  /** Keeps the column in view, e.g. "Pin left". */
+  pinToStart?: string;
+  pinToEnd?: string;
+  unpin?: string;
+  hideColumn?: string;
+  /** For columns that are `groupable`. */
+  groupBy?: string;
+  ungroup?: string;
+  /** After the value of a group. "(12)" without it. */
+  groupCount?: (count: number) => string;
 }
 
 /**

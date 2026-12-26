@@ -1,6 +1,8 @@
 import type { DataColumn } from "./types.ts";
 
 export const DEFAULT_MIN_WIDTH = 120;
+/** The menu in a head takes room from the name. */
+const MENU_WIDTH = 32;
 /** A column with one checkbox or button. */
 export const TOOL_WIDTH = 48;
 
@@ -23,17 +25,18 @@ export interface ColumnLayout<T> {
   isFixed: boolean;
 }
 
-export const minWidthOf = <T>(column: DataColumn<T>): number => Math.min(column.minWidth ?? DEFAULT_MIN_WIDTH, column.width ?? Infinity);
+export const minWidthOf = <T>(column: DataColumn<T>, hasMenu = false): number =>
+  Math.min(column.minWidth ?? DEFAULT_MIN_WIDTH + (hasMenu ? MENU_WIDTH : 0), column.width ?? Infinity);
 
 /** Which columns show, in which order, and how wide: those pinned to the start first, those pinned to the end last. */
 export const layOutColumns = <T>(
-  columns: readonly DataColumn<T>[], options: { hidden: (column: DataColumn<T>) => boolean; widths: Readonly<Record<string, number>>; tools: readonly string[] },
+  columns: readonly DataColumn<T>[], options: { hidden: (column: DataColumn<T>) => boolean; widths: Readonly<Record<string, number>>; tools: readonly string[]; hasMenu?: boolean },
 ): ColumnLayout<T> => {
   const shown = columns.filter((c) => !options.hidden(c));
   const side = (pin: "start" | "end" | undefined) => shown.filter((c) => c.pin === pin);
   const hasPinned = side("start").length > 0;
   const place = (column: DataColumn<T>): PlacedColumn<T> => {
-    const minWidth = minWidthOf(column);
+    const minWidth = minWidthOf(column, options.hasMenu);
     // What sticks to a side has to know the width of what is before it.
     const width = options.widths[column.id] ?? column.width ?? (column.pin ? Math.max(160, minWidth) : null);
     return { id: column.id, column, width: width === null ? null : Math.max(minWidth, width), minWidth, pin: column.pin, inset: 0 };

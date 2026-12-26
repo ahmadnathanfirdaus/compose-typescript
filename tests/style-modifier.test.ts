@@ -11,7 +11,7 @@ describe("conditions", () => {
   it.each([
     ["disabled", Modifier.disabled(red), "disabled{.x:is(:disabled,[aria-disabled=true]){color:red}}"],
     ["checked", Modifier.checked(red), "checked{.x:is(:checked,[aria-checked=true],[aria-pressed=true]){color:red}}"],
-    ["indeterminate", Modifier.indeterminate(red), "indeterminate{.x:is(:indeterminate,[aria-checked=mixed]){color:red}}"],
+    ["indeterminate", Modifier.indeterminate(red), "indeterminate{.x:is(:indeterminate:not([type=radio]),[aria-checked=mixed]){color:red}}"],
     ["selected", Modifier.selected(red), 'selected{.x:is([aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])){color:red}}'],
     ["expanded", Modifier.expanded(red), "expanded{.x:is([aria-expanded=true],[open]){color:red}}"],
     ["invalid", Modifier.invalid(red), "invalid{.x[aria-invalid=true]{color:red}}"],

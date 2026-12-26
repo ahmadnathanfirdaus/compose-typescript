@@ -1,6 +1,6 @@
 import type { Content } from "../../runtime/composer.ts";
 import { widgetCss } from "../../style/css-registry.ts";
-import { Element } from "../../foundation/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 
 /** The same as the sort of rememberPagination(). */
 export interface TableSort {
@@ -22,6 +22,6 @@ export const usePlainHeaderCss = widgetCss("table-sort", [
 ]);
 
 /** The button in the header of a column. It fills the cell, so the whole width can be pressed. */
-export const SortHeader = ({ onClick }: { onClick: () => void }, content: Content): void => {
-  Element("button", { attrs: { type: "button", "data-k-sort": "" }, on: { click: () => onClick() } }, content);
+export const SortHeader = ({ onClick, modifier }: { onClick: () => void } & WithModifier, content: Content): void => {
+  Element("button", { modifier, attrs: { type: "button", "data-k-sort": "" }, on: { click: () => onClick() } }, content);
 };

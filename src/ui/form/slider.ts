@@ -1,12 +1,13 @@
 import { BasicSlider, Alignment, Arrangement, Column, Modifier, type Size, type WithModifier } from "../../framework.ts";
 import { lookFor } from "../look/customize.ts";
+import { WithMessage, type ControlMessage } from "./control-message.ts";
 import { SliderHead, sliderPlace, sliderSlots, SliderText, sliderThumb, type SliderLook, type SliderMarks } from "./slider-parts.ts";
 
 declare module "../look/customize.ts" {
   interface ComponentLooks { slider: SliderLook }
 }
 
-export interface SliderProps extends WithModifier, SliderLook, SliderMarks {
+export interface SliderProps extends WithModifier, SliderLook, SliderMarks, ControlMessage {
   label: string;
   value: number;
   onValueChange: (value: number) => void;
@@ -30,10 +31,10 @@ const control = (p: SliderProps, valueText: string) => {
 export const Slider = (props: SliderProps): void => {
   const p = { ...props, ...lookFor("slider", props) };
   const { enabled = true, valueText = String(p.value) } = p;
-  Column({ as: "label", modifier: Modifier.fillMaxWidth().alpha(enabled ? 1 : 0.5).overrideWith(p.modifier) }, () => {
+  WithMessage(p, (own) => Column({ as: "label", modifier: Modifier.fillMaxWidth().alpha(enabled ? 1 : 0.5).overrideWith(own.modifier) }, () => {
     SliderHead(p, valueText);
-    BasicSlider({ ...control(p, valueText), ...sliderSlots(p), modifier: sliderPlace(enabled).fillMaxWidth(), thumb: ({ isDragging }) => sliderThumb(p, isDragging) });
-  });
+    BasicSlider({ ...control(p, valueText), ...sliderSlots(p), modifier: sliderPlace(enabled).fillMaxWidth(), inputModifier: own.input, thumb: ({ isDragging }) => sliderThumb(p, isDragging) });
+  }));
 };
 
 export interface VerticalSliderProps extends SliderProps {
@@ -45,15 +46,15 @@ export interface VerticalSliderProps extends SliderProps {
 export const VerticalSlider = (props: VerticalSliderProps): void => {
   const p = { ...props, ...lookFor("slider", props) };
   const { enabled = true, valueText = String(p.value) } = p;
-  Column({
-    as: "label", modifier: Modifier.css({ width: "fit-content" }).alpha(enabled ? 1 : 0.5).overrideWith(p.modifier),
+  WithMessage(p, (own) => Column({
+    as: "label", modifier: Modifier.css({ width: "fit-content" }).alpha(enabled ? 1 : 0.5).overrideWith(own.modifier),
     horizontalAlignment: Alignment.CenterHorizontally, verticalArrangement: Arrangement.spacedBy(6),
   }, () => {
     if (!p.hideLabel) SliderText(valueText, p, true);
     BasicSlider({
-      ...control(p, valueText), ...sliderSlots(p, true), orientation: "vertical", modifier: sliderPlace(enabled, true).height(p.height ?? 160),
+      ...control(p, valueText), ...sliderSlots(p, true), orientation: "vertical", modifier: sliderPlace(enabled, true).height(p.height ?? 160), inputModifier: own.input,
       thumb: ({ isDragging }) => sliderThumb(p, isDragging, true),
     });
     if (!p.hideLabel) SliderText(p.label, p);
-  });
+  }));
 };

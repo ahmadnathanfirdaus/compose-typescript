@@ -6,13 +6,16 @@ import { Pagination } from "../paging/pagination.ts";
 import { lookFor, lookModifier } from "../look/customize.ts";
 import { FailedNotice } from "../loading/notices.ts";
 import { fittingColors } from "../table/fitting-colors.ts";
+import { useSortCss } from "../table/sort-head.ts";
 import { tableColors, usePlateCss } from "../table/table-css.ts";
 import { EmptyRow, PlaceholderRows, PlateRefreshLine } from "../table/table-parts.ts";
 import { Text } from "../text/text.ts";
 import { layOutColumns } from "./column-layout.ts";
+import { arrangeColumns } from "./column-order.ts";
 import { rememberTableLabels, type DataTableLabels } from "./data-table-labels.ts";
 import { rememberDataTableState, type DataTableState } from "./data-table-state.ts";
 import { gridKeys } from "./grid-keys.ts";
+import { entriesOf, groupsOf } from "./row-groups.ts";
 import { TableBody } from "./table-body.ts";
 import { DETAILS, isHidden, queryOf, SELECT, type TableContext } from "./table-context.ts";
 import { useCardCss, useTableCss } from "./table-css.ts";
@@ -41,6 +44,11 @@ const wordsFor = <T>(p: DataTableProps<T>): (keyof DataTableLabels)[] => {
     ...(p.cardsBelow !== false && p.columns.some(canSort) ? ["sortBy", "ascending", "descending"] as const : []),
     ...(p.selectable ? ["selectRow", "selectPage", "selectAll", "selected", "clearSelection", "copy", "copied"] as const : []),
     ...(p.rowDetails ? ["details"] as const : []),
+    ...(p.hasColumnMenu ? ["columnMenu"] as const : []),
+    ...(p.hasColumnMenu && p.columns.some((c) => c.movable !== false) ? ["moveToStart", "moveToEnd", "columnMoved"] as const : []),
+    ...(p.hasColumnMenu && p.columns.some((c) => c.pinnable !== false) ? ["pinToStart", "pinToEnd", "unpin"] as const : []),
+    ...(p.hasColumnMenu && p.columns.some((c) => c.hideable !== false) ? ["hideColumn"] as const : []),
+    ...(p.hasColumnMenu && p.columns.some((c) => c.groupable) ? ["groupBy", "ungroup"] as const : []),
     ...(p.failed !== undefined && p.onRetry ? ["retry"] as const : []),
   ];
 };
@@ -48,30 +56,42 @@ const wordsFor = <T>(p: DataTableProps<T>): (keyof DataTableLabels)[] => {
 const isServerPaging = (paging: DataTableProps<never>["pagination"]): paging is ServerPaging => paging !== undefined && "page" in paging;
 
 /** Searches, filters, sorts, and cuts out the page, unless a server does that. */
-const rememberContext = <T>(p: DataTableProps<T>, state: DataTableState): TableContext<T> => {
-  const { columns, rows, pagination, rowKey } = p;
+const rememberContext = <T>(given: DataTableProps<T>, state: DataTableState): TableContext<T> => {
+  const { rows, pagination, rowKey } = given;
   const locale = rememberLocale();
-  const labels = rememberTableLabels(p.labels, wordsFor(p));
+  const labels = rememberTableLabels(given.labels, wordsFor(given));
   const { layout } = rememberLazyListState();
   const server = isServerPaging(pagination) ? pagination : null;
+  const { onSortChange } = server ?? {};
+  state.meet({
+    columns: given.columns, sorting: onSortChange ? { sort: server!.sort ? [server!.sort] : [], onSort: (next) => onSortChange(next.at(-1) ?? null) } : null,
+  });
+  const columns = remember(given.columns, state.order, state.pins, () => arrangeColumns(given.columns, state.order, state.pins));
+  const p = columns === given.columns ? given : { ...given, columns };
   const { search, filters, pageSize } = state;
-  const sort = server?.onSortChange ? (server.sort ? [server.sort] : []) : state.sort;
+  const sort = onSortChange ? (server!.sort ? [server!.sort] : []) : state.sort;
+  const grouped = server ? undefined : columns.find((c) => c.id === state.groupBy && c.value);
+  // Groups come in their own order, and the rows in each are sorted by the others.
+  const order = grouped ? [sort.find((s) => s.column === grouped.id) ?? { column: grouped.id, descending: false }, ...sort.filter((s) => s.column !== grouped.id)] : sort;
 
   const found = remember(rows, columns, search, filters, server === null, () => (server ? rows : filterRows(searchRows(rows, columns, search), columns, filters)));
-  const matching = remember(found, columns, sort.map((s) => `${s.descending}${s.column}`).join(), locale, () => (server ? found : sortRows(found, columns, sort, locale)));
+  const matching = remember(found, columns, order.map((s) => `${s.descending}${s.column}`).join(), locale, () => (server ? found : sortRows(found, columns, order, locale)));
   const page = server ? server.page : Math.min(state.page, pageCountOf(matching.length, pageSize));
   const isCut = !server && pagination !== undefined;
   const shown = remember(matching, isCut, page, pageSize, () => (isCut ? matching.slice((page - 1) * pageSize, page * pageSize) : matching));
   const keys = remember(shown, rowKey, () => shown.map(rowKey));
+  const groups = remember(matching, grouped, () => grouped && groupsOf(matching, grouped));
+  const entries = remember(shown, keys, groups, state.closedGroups, () => (groups ? entriesOf(shown, keys, grouped!, groups, state.closedGroups) : null));
 
-  const title = columns.find((c) => !isHidden(state, c)) ?? columns[0];
+  const title = given.columns.find((c) => !isHidden(state, c)) ?? given.columns[0];
   const tools = [...(p.selectable ? [SELECT] : []), ...(p.rowDetails ? [DETAILS] : [])];
   return {
-    p, state, labels, locale, layout, matching, rows: shown, keys, sort, tools,
+    p, state, labels, locale, layout, matching, rows: shown, keys, entries, sort, tools,
+    titleId: layOutColumns(given.columns, { hidden: (column) => isHidden(state, column), widths: {}, tools: [] }).columns[0]?.id,
     before: server ? (server.page - 1) * server.pageSize : isCut ? (page - 1) * pageSize : 0,
     totalItems: server ? server.totalItems : matching.length, isServer: server !== null,
     isGrid: (p.navigation ?? (columns.some((c) => c.interactive) ? "grid" : "table")) === "grid",
-    onSort: (next: readonly SortOrder[]) => (server?.onSortChange ? server.onSortChange(next.at(-1) ?? null) : state.setSort(next)),
+    onSort: (next: readonly SortOrder[]) => (onSortChange ? onSortChange(next.at(-1) ?? null) : state.setSort(next)),
     padding: p.contentPadding === undefined ? undefined : lookModifier({ contentPadding: p.contentPadding }),
     nameOf: p.rowLabel ?? ((row) => textOf(title.value?.(row)) || String(rowKey(row))),
   };
@@ -90,23 +110,27 @@ const rememberContext = <T>(p: DataTableProps<T>, state: DataTableState): TableC
  *     ],
  *   });
  *
+ * To only show rows, and sort them by a column at most, a Table is enough, and much less to download.
+ *
  * Shift with a header sorts by several columns, Shift with a checkbox selects a range. Headers and rows stay for as long
  * as the props are the same objects, so keep `columns` in remember() when there are many rows.
  */
 export const DataTable = <T>(props: DataTableProps<T>): void => {
   usePlateCss();
+  useSortCss();
   useTableCss();
-  const p: DataTableProps<T> = { ...props, ...lookFor("dataTable", props) };
-  const cardsBelow = p.cardsBelow ?? DEFAULT_CARDS_BELOW;
+  const given: DataTableProps<T> = { ...props, ...lookFor("dataTable", props) };
+  const cardsBelow = given.cardsBelow ?? DEFAULT_CARDS_BELOW;
   if (cardsBelow) useCardCss(cardsBelow);
   const own = rememberDataTableState();
-  const state = p.state ?? own;
-  const c = rememberContext(p, state);
-  const { labels, matching, isServer } = c;
+  const state = given.state ?? own;
+  const c = rememberContext(given, state);
+  const { p, labels, matching, isServer } = c;
   const loading = p.loading ?? false;
   const showsPlaceholders = rememberDelayedVisible(loading && !p.rows.length).value;
   const isNarrowed = Boolean(state.search.trim()) || state.activeFilterCount > 0;
 
+  DisposableEffect(state, () => state.tellSort());
   TellQuery(c);
   Element("div", {
     modifier: Modifier.fillMaxWidth().css({ display: "flex", "flex-direction": "column", gap: "12px" }).then(p.modifier),
@@ -171,7 +195,7 @@ const fitWatcher: Attachment = {
 const TableFrame = <T>(c: TableContext<T>, showsPlaceholders: boolean, isNarrowed: boolean, loading: boolean): void => {
   const { p, state, tools, rows, isGrid } = c;
   const hidden = p.columns.filter((column) => isHidden(state, column)).map((column) => column.id).join("\n");
-  const layOut = (widths: Readonly<Record<string, number>>) => layOutColumns(p.columns, { hidden: (column) => isHidden(state, column), widths, tools });
+  const layOut = (widths: Readonly<Record<string, number>>) => layOutColumns(p.columns, { hidden: (column) => isHidden(state, column), widths, tools, hasMenu: p.hasColumnMenu });
   // Without the widths, so dragging one does not run every row again.
   const { columns } = remember(p.columns, hidden, tools.join(), () => layOut({}));
   const { columns: placed, minWidth, isFixed } = layOut(state.widths);
@@ -183,13 +207,13 @@ const TableFrame = <T>(c: TableContext<T>, showsPlaceholders: boolean, isNarrowe
   if (p.maxHeight !== undefined) box = box.css({ "max-height": px(p.maxHeight) });
   box = box.overrideWith(lookModifier({ shape: p.shape, textStyle: p.textStyle })).overrideWith(p.parts?.frame);
   let table = Modifier.style({ width: isFixed ? `${minWidth}px` : "100%", "min-width": `${minWidth}px`, ...insets });
-  if (isGrid) table = table.attach(gridKeys({ layout: c.layout, rows: rows.length, columns: columns.length }));
+  if (isGrid) table = table.attach(gridKeys({ layout: c.layout, rows: c.entries?.length ?? rows.length, columns: columns.length }));
 
   Element("div", { modifier: box, attrs: { role: "region", "aria-label": p.caption, tabindex: isGrid ? -1 : 0 } }, () => {
     Element("table", {
       modifier: table,
       attrs: {
-        role: isGrid ? "grid" : "table", "aria-rowcount": c.totalItems + 1, "aria-multiselectable": isGrid && p.selectable ? "true" : null, tabindex: isGrid ? 0 : null,
+        role: isGrid ? "grid" : "table", "aria-rowcount": c.entries ? -1 : c.totalItems + 1, "aria-multiselectable": isGrid && p.selectable ? "true" : null, tabindex: isGrid ? 0 : null,
       },
     }, () => {
       Element("caption", { modifier: p.hideCaption ? visuallyHidden : p.parts?.caption, text: p.caption });

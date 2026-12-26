@@ -64,6 +64,20 @@ describe("keepFocusInside", () => {
     expect(document.activeElement!.id).toBe("leave");
   });
 
+  it("stays with an item that moves", async () => {
+    list();
+    $("#a").focus();
+    items.value = ["b", "c", "a"];
+    flushSync();
+    await settle();
+    expect(document.activeElement!.id).toBe("a");
+    $("#c").focus();
+    items.value = ["c", "b", "a"];
+    flushSync();
+    await settle();
+    expect(document.activeElement!.id).toBe("c");
+  });
+
   it("leaves the focus alone when it was elsewhere, or when the person had left", async () => {
     list();
     $("#outside").focus();

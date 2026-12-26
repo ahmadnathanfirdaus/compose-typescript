@@ -25,6 +25,8 @@ const start = (el: HTMLElement): (() => void) => {
   const controller = new AbortController();
   const { signal } = controller;
   let last: HTMLElement | null = null;
+  /** Lost the focus a moment ago. Being moved to another place looks like that too. */
+  let recent: HTMLElement | null = null;
 
   el.addEventListener("focusin", (e) => {
     const target = e.target as HTMLElement;
@@ -35,11 +37,22 @@ const start = (el: HTMLElement): (() => void) => {
   el.addEventListener("focusout", () => queueMicrotask(() => {
     const now = document.activeElement;
     // Somebody went elsewhere, or pressed an empty place. Switching to another window leaves the focus as it is.
-    if (last?.isConnected && now !== last && !now?.closest("dialog")) last = null;
+    if (last?.isConnected && now !== last && !now?.closest("dialog")) {
+      recent = last;
+      last = null;
+      setTimeout(() => (recent = null));
+    }
   }), { signal });
 
   const observer = new MutationObserver((records) => {
-    if (!last || last.isConnected) return;
+    const moved = last ?? recent;
+    if (moved?.isConnected) {
+      const wasMoved = isNowhere() && el.contains(moved) && records.some((r) => [...r.removedNodes].some((node) => node.contains(moved)));
+      // The page stays where it is, also when the item went out of view.
+      if (wasMoved) moved.focus({ preventScroll: true });
+      return;
+    }
+    if (!last) return;
     const gone = last;
     last = null;
     const removal = records.findLast((r) => el.contains(r.target) && [...r.removedNodes].some((node) => node.contains(gone)));
@@ -66,6 +79,6 @@ const start = (el: HTMLElement): (() => void) => {
 /**
  * When the element that has the focus disappears, the one that took its place or comes next gets it. Without this,
  * people who use the keyboard or a screen reader end up at the top of the page after deleting an item or pressing a
- * button that is replaced by another. For the container of such items: a list, a card, or a feed.
+ * button that is replaced by another. An item that moves to another place keeps the focus. For the container of such items: a list, a card, or a feed.
  */
 export const keepFocusInside = (): ModifierChain => Modifier.attach({ name: "keepFocusInside", value: null, setup: start });

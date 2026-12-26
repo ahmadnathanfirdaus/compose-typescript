@@ -28,7 +28,7 @@ export const rowLook = ({ textStyle, contentPadding, colors }: Look<"label">, en
  * `container` is the empty box, `selected` the box while it is on, and `selectedContent` the tick or the dot in it. `border`
  * counts for both.
  */
-export type ChoiceColors = "container" | "selected" | "selectedContent" | "border" | "label";
+export type ChoiceColors = "container" | "selected" | "selectedContent" | "border" | "label" | "error";
 
 const SIDE = `max(18px, ${Sizes.control} / 2)`;
 export const boxLook = ({ shape = Shapes.extraSmall, colors = {} }: Look<ChoiceColors> = {}, enabled = true): ModifierChain => {
@@ -49,7 +49,7 @@ export const choiceInput = boxLook();
 // Drawn with borders, because contrast themes take backgrounds away.
 export const useMarkCss = widgetCss("choice-mark", [
   '[data-k-mark]::before{content:"";scale:0;border:0 solid currentColor}',
-  `[data-k-mark]:is(:checked,:indeterminate)::before{scale:1;transition:scale ${Motion.fast} ${Motion.standard}}`,
+  `[data-k-mark]:is(:checked,:indeterminate:not([type=radio]))::before{scale:1;transition:scale ${Motion.fast} ${Motion.standard}}`,
   "[type=checkbox][data-k-mark]::before{width:52%;height:29%;border-width:0 0 2.5px 2.5px;rotate:-45deg;translate:0 -18%}",
   "[type=checkbox][data-k-mark]:indeterminate::before{width:50%;height:0;border-width:0 0 2.5px;rotate:none;translate:none}",
   "[type=radio][data-k-mark]::before{border-width:4px;border-radius:50%}",

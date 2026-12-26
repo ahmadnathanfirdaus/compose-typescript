@@ -6,17 +6,18 @@ import { asText, edgeOf } from "../theme/color-from-accent.ts";
 import { Colors, Motion, Shapes, Sizes } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import { choiceText, onFirstLine, rowLook, useNextRingCss } from "./choice-look.ts";
+import { WithMessage, withErrorLine, type ControlMessage } from "./control-message.ts";
 import { movesThumb, thumbLook } from "./thumb.ts";
 
 /** `track` is what it looks like while it is off, and `selected` while it is on. `edge` is the side of the thumb. */
-export type SwitchColors = "track" | "selected" | "border" | "thumb" | "edge" | "label";
+export type SwitchColors = "track" | "selected" | "border" | "thumb" | "edge" | "label" | "error";
 /** `shape` belongs to the track. The corners of the thumb follow it. */
-export interface SwitchLook extends Look<SwitchColors, "track" | "thumb" | "label"> {}
+export interface SwitchLook extends Look<SwitchColors, "track" | "thumb" | "label" | "message"> {}
 declare module "../look/customize.ts" {
   interface ComponentLooks { switch: SwitchLook }
 }
 
-export interface SwitchProps extends WithModifier, SwitchLook {
+export interface SwitchProps extends WithModifier, SwitchLook, ControlMessage {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   label: string;
@@ -35,7 +36,7 @@ const GAP = 3;
 
 export const Switch = (props: SwitchProps): void => {
   useNextRingCss();
-  const p = { ...props, ...lookFor("switch", props) };
+  const p = withErrorLine({ ...props, ...lookFor("switch", props) });
   const { colors = {}, parts = {}, enabled = true, shape = Shapes.small, checked } = p;
   const { selected } = colors;
   const look = checked ? { color: selected ?? Colors.primary, line: selected ? asText(selected) : Colors.primaryText } : { color: colors.track ?? Colors.off, line: Colors.controlOutline };
@@ -47,11 +48,11 @@ export const Switch = (props: SwitchProps): void => {
     color: colors.thumb, edge: colors.edge ?? (checked ? (selected ? edgeOf(selected) : Colors.primaryEdge) : undefined), height: Sizes.edgeSmall,
     shape: `max(0px, ${px(shape)} - ${GAP}px)`, transition: `inset-inline-start ${Motion.medium} ${Motion.standard}`,
   }).size(`calc(${HEIGHT} - 8px)`).css({ position: "absolute", top: `${GAP}px`, "inset-inline-start": `${GAP + (checked ? 20 : 0)}px` });
-  BasicSwitch({
+  WithMessage(p, (own) => BasicSwitch({
     checked, onCheckedChange: p.onCheckedChange, enabled, name: p.name, value: p.value, required: p.required, contentDescription: p.hideLabel ? p.label : undefined,
-    modifier: rowLook(p, enabled).then(movesThumb(Sizes.edgeSmall, enabled)).overrideWith(p.modifier), inputModifier: Modifier.attr("data-k-ring-next", ""),
+    modifier: rowLook(p, enabled).then(movesThumb(Sizes.edgeSmall, enabled)).overrideWith(own.modifier), inputModifier: Modifier.attr("data-k-ring-next", "").then(own.input),
   }, () => {
     Element("span", { modifier: track.overrideWith(parts.track) }, () => Element("span", { modifier: thumb.overrideWith(parts.thumb) }));
     if (!p.hideLabel) Text(p.label, { modifier: choiceText.overrideWith(parts.label) });
-  });
+  }));
 };

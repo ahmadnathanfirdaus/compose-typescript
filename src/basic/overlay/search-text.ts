@@ -1,6 +1,8 @@
 /** Without accents and capitals, so "cafe" finds "Café". One entry per character of the text. */
 const plain = (text: string): string[] => [...text].map((c) => c.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase());
-const wordsOf = (query: string): string[][] => query.trim().split(/\s+/).filter(Boolean).map(plain);
+/** The same for the whole text at once, which is much faster for thousands of texts. */
+export const plainText = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+export const wordsOf = (query: string): string[][] => query.trim().split(/\s+/).filter(Boolean).map(plain);
 
 /** The places where any of the words of the query appear, as [start, end] in characters. They do not overlap. */
 export const findMatches = (text: string, query: string): [start: number, end: number][] => {
@@ -21,10 +23,10 @@ export const findMatches = (text: string, query: string): [start: number, end: n
   return ranges;
 };
 
-export const samePlainText = (a: string, b: string): boolean => plain(a.trim()).join("") === plain(b.trim()).join("");
+export const samePlainText = (a: string, b: string): boolean => plainText(a.trim()) === plainText(b.trim());
 
 /** true when every word of the query is somewhere in the text. */
 export const containsWords = (text: string, query: string): boolean => {
-  const all = plain(text).join("");
+  const all = plainText(text);
   return wordsOf(query).every((word) => all.includes(word.join("")));
 };

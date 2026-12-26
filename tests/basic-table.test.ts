@@ -92,3 +92,53 @@ describe("BasicTable", () => {
     expect(id.value).toBe(2);
   });
 });
+
+for (const [name, AnyTable] of Object.entries({ Table, BasicTable })) {
+  describe(`${name} sorted by its heads`, () => {
+    useScreen();
+    const names = () => all("tbody th").map((h) => h.textContent);
+    const states = () => all("thead th").map((h) => h.getAttribute("aria-sort"));
+    const sorting = [{ header: "Name", sortBy: (p: Person) => p.name, cell: (p: Person) => p.name }, { header: "Age", id: "age", descendingFirst: true, sortBy: (p: Person) => p.age, cell: (p: Person) => p.age }, columns[1]];
+
+    it("sorts by itself, with a button in every head that can", () => {
+      show(() => AnyTable({ ...base, columns: sorting, initialSort: { column: "Name", descending: true } }));
+      expect([names(), states(), all("thead button").length]).toEqual([["Cleo", "Ben", "Ann"], ["descending", "none", null], 2]);
+      click(button("Age"));
+      expect([names(), states()]).toEqual([["Ann", "Cleo", "Ben"], ["none", "descending", null]]);
+      click(button("Age"));
+      expect([names(), states()]).toEqual([["Ben", "Cleo", "Ann"], ["none", "ascending", null]]);
+    });
+    it("tells about the order, and follows the one it is given", () => {
+      const [sort, seen] = [mutableStateOf<TableSort | null>(null), vi.fn()];
+      show(() => AnyTable({ ...base, columns: sorting, sort: sort.value, onSortChange: seen }));
+      click(button("Name"));
+      expect([seen.mock.calls, names()]).toEqual([[[{ column: "Name", descending: false }]], ["Ann", "Ben", "Cleo"]]);
+      sort.value = { column: "age", descending: false };
+      flushSync();
+      expect([names(), states()]).toEqual([["Ben", "Cleo", "Ann"], ["none", "ascending", null]]);
+    });
+    it("only asks when a column is sorted by somebody else", () => {
+      const seen = vi.fn();
+      show(() => AnyTable({ ...base, columns: [{ ...columns[0], sortable: true }, columns[1]], sort: { column: "Name", descending: false }, onSortChange: seen }));
+      click(button("Name"));
+      expect([seen.mock.calls, names()]).toEqual([[[{ column: "Name", descending: true }]], ["Ann", "Ben", "Cleo"]]);
+    });
+    it("has no button that nobody listens to", () => {
+      show(() => AnyTable({ ...base, columns: [{ ...columns[0], sortable: true }, sorting[1]] }));
+      expect(all("thead button").map((b) => b.textContent)).toEqual(["Age"]);
+    });
+  });
+}
+
+describe("Table with pages", () => {
+  useScreen();
+  const pages = { page: 1, pageSize: 3, totalItems: 9, onPageChange: () => {}, labels: { navigation: "Pages", first: "First", previous: "Previous", next: "Next", last: "Last", page: String, position: String } as never };
+  it("takes the order of rememberPagination, and does not sort one page only", () => {
+    const seen = vi.fn();
+    show(() => Table({ ...base, columns: [{ ...columns[0], sortable: true }], pagination: { ...pages, sort: { column: "Name", descending: true }, onSortChange: seen } }));
+    expect($("thead th").getAttribute("aria-sort")).toBe("descending");
+    click(button("Name"));
+    expect(seen).toHaveBeenCalledWith({ column: "Name", descending: false });
+    expect(() => show(() => Table({ ...base, columns: [{ ...columns[0], sortBy: (p) => p.name }], pagination: pages }))).toThrow("only one page");
+  });
+});

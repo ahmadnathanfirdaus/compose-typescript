@@ -12,3 +12,4 @@ export { RichTooltip, Tooltip, type RichTooltipLook, type RichTooltipProps, type
 export { ModalBottomSheet, type ModalBottomSheetLook, type ModalBottomSheetProps } from "./modal-bottom-sheet.ts";
 export { BottomSheetScaffold, type BottomSheetScaffoldLook, type BottomSheetScaffoldProps } from "./bottom-sheet-scaffold.ts";
 export type { SheetColors } from "./sheet-parts.ts";
+export { ContextMenuArea, type ContextMenuAreaProps } from "./context-menu.ts";

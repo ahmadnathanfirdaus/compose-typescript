@@ -12,4 +12,4 @@ export {
 export { NumberVisualTransformation, type NumberTransformationOptions } from "./number-transformation.ts";
 export { PatternVisualTransformation } from "./pattern-transformation.ts";
 export { allCaps, digitsOnly, keepOnly, singleSpaces, type InputTransformation } from "./input-transformation.ts";
-export { Form, type FormProps } from "./form.ts";
+export { Form, type FormConnection, type FormProps } from "./form.ts";

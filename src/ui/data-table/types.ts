@@ -8,8 +8,8 @@ import type { DataTableLabels } from "./data-table-labels.ts";
 
 /** `selected` is the color of chosen rows, and `indicator` their mark and that of a width that is being changed. */
 export type DataTableColors = TableColors | "selected" | "indicator";
-/** `frame` is the plate that scrolls, `head` the row with the names of the columns, and `filters` the panel with the fields. */
-export type DataTableParts = TableParts | "sortButton" | "footer" | "toolbar" | "filters" | "selectionBar" | "pagination";
+/** `frame` is the plate that scrolls, `head` the row with the names of the columns, `group` the row above rows that belong together, and `filters` the panel with the fields. */
+export type DataTableParts = TableParts | "sortButton" | "footer" | "toolbar" | "group" | "filters" | "selectionBar" | "pagination";
 /** `shape`, `textStyle`, and `colors` are for the frame, and `contentPadding` for every cell. */
 export interface DataTableLook extends Look<DataTableColors, DataTableParts> {}
 declare module "../look/customize.ts" {
@@ -37,6 +37,8 @@ export type ColumnFilter<T> =
 export interface DataColumn<T> {
   /** Name for sorting and filters, as the server knows it. */
   id: string;
+  /** Ids it had before, so views and settings from then still fit. */
+  formerIds?: readonly string[];
   /** Also names the column in menus, on cards, and in files. */
   header: string;
   /** Shown in the header instead of its name. */
@@ -66,7 +68,13 @@ export interface DataColumn<T> {
   initiallyHidden?: boolean;
   /** false takes away the handle for changing its width. There is none without the label `resize` either. */
   resizable?: boolean;
-  /** Below the column, over all rows that match, e.g. a total. */
+  /** false keeps it in its place. It only matters with `hasColumnMenu`, as the next two. */
+  movable?: boolean;
+  /** false takes away the choices for keeping it in view. */
+  pinnable?: boolean;
+  /** People can put rows with the same value together, e.g. by status. Only for rows that are all here, not for those of a server. */
+  groupable?: boolean;
+  /** Below the column, over all rows that match, e.g. a total. In the head of a group it is over the rows of that group. */
   footer?: (rows: readonly T[]) => string | number | void;
   headerModifier?: ModifierChain;
   /** For the cells of this column. A function gets the row, e.g. to mark a value that is too high. */
@@ -134,6 +142,11 @@ export interface DataTableProps<T> extends WithModifier, DataTableLook {
   onExport?: (query: DataTableQuery) => void;
   /** A menu for hiding columns and for the density. */
   hasViewMenu?: boolean;
+  /**
+   * A menu in the head of every column, to move it, keep it in view, hide it, and group by it. Heads can then be dragged to
+   * another place too. It needs the labels for that, from `columnMenu` on.
+   */
+  hasColumnMenu?: boolean;
   /** Something of your own next to the search field. */
   toolbar?: Content;
   loading?: boolean;

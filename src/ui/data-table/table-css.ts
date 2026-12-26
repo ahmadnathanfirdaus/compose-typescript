@@ -1,7 +1,6 @@
 import { mix, widgetCss } from "../../framework.ts";
-import { keyRule } from "../table/key-rule.ts";
 import { CELL, HEAD_CELL, ROW, TABLE, tableColor, textRule } from "../table/table-css.ts";
-import { Colors, Motion, Shapes, Sizes, Typography } from "../theme/theme.ts";
+import { Colors, Elevation, Motion, Shapes, Sizes, Typography } from "../theme/theme.ts";
 
 const HEADER_TOP = "calc(var(--k-top-bar-height,0px) + env(safe-area-inset-top,0px))";
 /** The frame of a DataTable, which is also that of a plain Table. */
@@ -11,8 +10,6 @@ const [OWN_TABLE, OWN_ROW, OWN_CELL, OWN_HEAD] = [TABLE, ROW, CELL, HEAD_CELL].m
 const LINE = tableColor("border");
 /** ComposeUiTheme({ density: "compact" }) for the frame only, without an element of its own: changing the density keeps the rows and the place in them. */
 const COMPACT_RULE = "--ui-sizes-control:34px;--ui-sizes-small:28px;--ui-sizes-large:44px;--ui-sizes-edge:2px;--ui-sizes-edgeLarge:3px;--ui-sizes-row:max(34px,var(--ui-sizes-touch))";
-/** What the button in a head does not have on its own: the way it is sorted, as a small key. */
-const SORT = "[data-k-dt-sort]";
 
 /** Written as rules, because container queries, pinned columns, and the change to cards cannot be atomic classes. */
 export const useTableCss = widgetCss("data-table", [
@@ -39,23 +36,15 @@ export const useTableCss = widgetCss("data-table", [
   // On the line of the text they would make the row a little higher, and by parts of a pixel.
   `${OWN_CELL}[data-k-tool]{padding:0;text-align:center}${OWN_CELL}[data-k-tool]>*{vertical-align:top}`,
   `${OWN_ROW}[data-k-spacer]>td{padding:0;border:0}${OWN_ROW}[data-k-details]>td{border:0;white-space:normal}`,
+  `${OWN_ROW}[data-k-group]{background:${mix(tableColor("content"), 5, tableColor("container"))};font-weight:600}${OWN_ROW}[data-k-group]>td{vertical-align:middle;font-weight:inherit}${OWN_ROW}[data-k-group]>:first-child{padding:0}` +
+    // It stays in view while the columns scroll sideways.
+    `[data-k-group-button]{position:sticky;inset-inline-start:0;display:flex;align-items:center;gap:8px;min-height:${Sizes.control};max-width:100%;padding:4px 12px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}` +
+    `[data-k-group-button]:focus-visible{outline-offset:-3px}[data-k-group-arrow]{flex-shrink:0}[aria-expanded=false]>[data-k-group-arrow]{rotate:-90deg}[aria-expanded=false]>[data-k-group-arrow]:dir(rtl){rotate:90deg}`,
   `${OWN_CELL}:focus-visible{outline-offset:-2px}`,
   // The chosen row is also marked at its beginning, for people who do not see the color.
   `${OWN_ROW}[data-k-selected]>:where(:first-child:not([data-k-pin])){position:relative}` +
     `${OWN_ROW}[data-k-selected]>:first-child::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:${tableColor("indicator")}}` +
     `@media (forced-colors:active){${OWN_ROW}[data-k-selected]>:first-child::after{forced-color-adjust:none;background:Highlight}}`,
-  // Heads that sort lie flat, because a row of raised ones would be louder than the rows. The arrows say that they can be pressed.
-  `${OWN_HEAD}:has(>${SORT}){padding:0}` +
-    `${SORT}{display:flex;align-items:center;gap:6px;width:100%;height:100%;min-height:${Sizes.control};padding:4px 12px;border:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer;transition:background-color ${Motion.fast} ease-out}` +
-    `th[data-k-align=center]>${SORT}{justify-content:center}` +
-    // The arrow goes to the other side, so the name lines up with the numbers below it.
-    `th[data-k-align=end]>${SORT}{flex-direction:row-reverse}`,
-  `@media (hover:hover){${SORT}:hover{background:${mix(tableColor("content"), 8, tableColor("headerContainer"))};color:${tableColor("content")}}}` +
-    `${SORT}:active{background:${mix(tableColor("content"), 14, tableColor("headerContainer"))}}${SORT}:focus-visible{outline-offset:-3px}` +
-    `:is([aria-sort=ascending],[aria-sort=descending])>${SORT}{color:${tableColor("content")}}`,
-  `[data-k-dt-arrow]{display:grid;place-items:center;flex-shrink:0;width:18px;height:18px;border-radius:${Shapes.extraSmall};color:${Colors.controlOutline}}` +
-    `[aria-sort=descending]>${SORT}>[data-k-dt-arrow]>svg{rotate:180deg}` +
-    `:is([aria-sort=ascending],[aria-sort=descending])>${SORT}>[data-k-dt-arrow]{${keyRule({ color: Colors.key, contentColor: Colors.primaryText, edge: Colors.keyEdge })}}`,
   `[data-k-resize]{position:absolute;inset-block:0;inset-inline-end:0;width:16px;cursor:col-resize;touch-action:none;border-radius:${Shapes.extraSmall}}` +
     `[data-k-resize]::after{content:"";position:absolute;inset-block:12px;inset-inline-end:0;width:1px;background:${LINE};transition:width ${Motion.fast},background ${Motion.fast}}` +
     `[data-k-resize]:is(:hover,:focus-visible,[data-k-active])::after{width:3px;background:${tableColor("indicator")}}[data-k-resize]:focus-visible{outline-offset:-3px}` +
@@ -63,6 +52,18 @@ export const useTableCss = widgetCss("data-table", [
     `:is(${OWN_HEAD}[data-k-pin],${OWN_HEAD}:last-child)>[data-k-resize]:not(:hover,:focus-visible,[data-k-active])::after{background:none}`,
   // Fingers need more room than the line has.
   "@media (pointer:coarse){[data-k-resize]{width:28px}}",
+  // The menu has a place of its own next to the name, before the handle for the width.
+  // What it opens is no head, so it does not look like one.
+  `[data-k-column-menu]{${textRule(Typography.body)};font-weight:400;color:${tableColor("content")};position:absolute;top:calc(50% - 14px);inset-inline-end:14px}${OWN_HEAD}:has(>[data-k-column-menu]){padding-inline-end:42px}` +
+    `${OWN_HEAD}[data-k-align=end]:has(>[data-k-column-menu]){padding-inline:34px 0}${OWN_HEAD}[data-k-align=end]>[data-k-column-menu]{inset-inline:6px auto}` +
+    `@media (pointer:coarse){[data-k-column-menu]{inset-inline-end:26px}${OWN_HEAD}:not([data-k-align=end]):has(>[data-k-column-menu]){padding-inline-end:54px}}`,
+  // A head that is dragged comes out of its row, and a thick line shows where it would go.
+  `[data-k-column]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}` +
+    `${OWN_HEAD}[data-k-moving]{z-index:5;background:${Colors.surfaceRaised};color:${Colors.onSurface};border-radius:${Shapes.small};box-shadow:${Elevation.level3};cursor:grabbing}[data-k-moving]>*{pointer-events:none}` +
+    `${OWN_HEAD}[data-k-moving]>[data-k-dt-sort]{background:none;color:inherit}` +
+    // The line belongs to the head that moves, because that one lies above all others.
+    `[data-k-moving=somewhere]::before{content:"";position:absolute;inset-block:0;left:calc(var(--k-drop-at) - 2px);width:4px;background:${tableColor("indicator")}}` +
+    `@media (forced-colors:active){${OWN_HEAD}[data-k-moving]{outline:2px solid}[data-k-moving=somewhere]::before{forced-color-adjust:none;background:Highlight}}`,
 ]);
 
 const cardRules = (width: number): string => {
@@ -81,7 +82,9 @@ const cardRules = (width: number): string => {
     `${cell}[scope=row]{display:block;flex:1 1 0;min-width:0;font-weight:600}${cell}[scope=row]::before{content:none}`,
     `${cell}[data-k-tool]{display:block;flex:0 0 ${Sizes.control};padding:0}${cell}[data-k-tool]+[scope=row]{padding-inline-start:4px}`,
     `${cell}[colspan]{display:block}${table}>tbody>tr[data-k-spacer]{padding:0;border:0}${table}>tbody>tr[data-k-details]{border:0;padding-top:0}`,
-    `${table}>tfoot>tr>:is(:empty,[data-k-tool]){display:none}`,
+    `${table}>tfoot>tr>:is(:empty,[data-k-tool]),${table}>tbody>tr[data-k-group]>:empty{display:none}`,
+    // The name of the row is the title wherever its column is.
+    `${table}>tbody>tr>[data-k-tool]{order:-2}${table}>tbody>tr>[scope=row]{order:-1}`,
   ].join("") + "}";
 };
 

@@ -10,6 +10,7 @@ export * from "./style/index.ts";
 export * from "./animation/index.ts";
 export * from "./foundation/index.ts";
 export * from "./basic/index.ts";
+export * from "./forms/index.ts";
 export * from "./lazy/index.ts";
 export * from "./paging/index.ts";
 export * from "./app/index.ts";

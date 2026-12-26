@@ -1,4 +1,4 @@
-import type { SortOrder } from "../../framework.ts";
+import { sortRowsBy, type SortOrder } from "../../framework.ts";
 import type { CellValue, DataColumn, NumberRange } from "./types.ts";
 
 /** Without capitals and accents: "Ngurah Rai" is found with "ngurah", "Malmö" with "malmo". */
@@ -47,43 +47,11 @@ export const filterRows = <T>(rows: readonly T[], columns: readonly DataColumn<T
   return active.length ? rows.filter((row) => active.every((c) => matches(row, c, filters[c.id]))) : rows;
 };
 
-const comparator = (locale: string) => {
-  const collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
-  return (a: CellValue, b: CellValue): number => {
-    if (typeof a === "string" && typeof b === "string") return collator.compare(a, b);
-    if (typeof a === typeof b) return Number(a) - Number(b);
-    return collator.compare(textOf(a), textOf(b));
-  };
-};
-const isNothing = (value: CellValue): boolean =>
-  value === null || value === undefined || value === "" || (typeof value !== "string" && Number.isNaN(Number(value)));
-
-/** Rows without a value come last in both directions, because nobody looks for them first. */
-export const sortRows = <T>(rows: readonly T[], columns: readonly DataColumn<T>[], sort: readonly SortOrder[], locale: string): readonly T[] => {
-  const orders = sort.flatMap(({ column: id, descending }) => {
+export const sortRows = <T>(rows: readonly T[], columns: readonly DataColumn<T>[], sort: readonly SortOrder[], locale: string): readonly T[] =>
+  sortRowsBy(rows, sort.flatMap(({ column: id, descending }) => {
     const column = columns.find((c) => c.id === id);
-    return column && canSort(column) ? [{ column, descending }] : [];
-  });
-  if (!orders.length) return rows;
-  const compare = comparator(locale);
-  // Values are read once per row: they can be expensive to make.
-  const entries = rows.map((row) => ({ row, values: orders.map(({ column }) => column.value?.(row)) }));
-  entries.sort((a, b) => {
-    for (let i = 0; i < orders.length; i++) {
-      const { column, descending } = orders[i];
-      const [x, y] = [a.values[i], b.values[i]];
-      if (!column.compare) {
-        const [noX, noY] = [isNothing(x), isNothing(y)];
-        if (noX && noY) continue;
-        if (noX || noY) return noX ? 1 : -1;
-      }
-      const result = column.compare ? column.compare(a.row, b.row) : compare(x, y);
-      if (result) return descending ? -result : result;
-    }
-    return 0;
-  });
-  return entries.map(({ row }) => row);
-};
+    return column && canSort(column) ? [{ value: column.value, compare: column.compare, descending }] : [];
+  }), locale);
 
 /**
  * The order after pressing a header: first one way, then the other, then none. `keepOthers` adds it behind the columns

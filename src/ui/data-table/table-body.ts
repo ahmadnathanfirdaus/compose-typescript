@@ -8,6 +8,7 @@ import { Checkbox } from "../form/choice.ts";
 import { Motion } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import type { PlacedColumn } from "./column-layout.ts";
+import { GroupRow } from "./group-row.ts";
 import { isSelected } from "./selection.ts";
 import { cellBase, tool } from "./table-head.ts";
 import { SELECT, type TableContext } from "./table-context.ts";
@@ -16,12 +17,13 @@ import { textOf } from "./table-query.ts";
 const DEFAULT_LAZY_FROM = 100;
 
 export const TableBody = <T>(c: TableContext<T>, columns: readonly PlacedColumn<T>[]): void => {
-  const { layout, rows, p } = c;
+  const { layout, entries, p } = c;
+  const rows: readonly unknown[] = entries ?? c.rows;
   const minimum = p.lazyFrom ?? DEFAULT_LAZY_FROM;
   const holder = rememberSaveableStateHolder();
   const tail = rememberElementRef();
   const placer = remember(() => rowPlacer(tail));
-  const items = remember(rows, c.keys, () => collectItems((scope) => scope.items(rows, { key: (_, i) => c.keys[i] }, () => {})));
+  const items = remember(rows, c.keys, () => collectItems((scope) => scope.items(rows, { key: (_, i) => entries?.[i].key ?? c.keys[i] }, () => {})));
   const config: LazyConfig = {
     items, placer, axis: "vertical", isBoxed: false, initialCount: minimum, minimum, keepAll: false, isQuietWhenShort: true,
   };
@@ -43,7 +45,11 @@ const TableRows = <T>({ c, columns, config, holder, tail }: TableRowsProps<T>): 
   for (const { id, place, key: rowKey, element, extra, spacer, hasHole } of slots) {
     key(id, () => {
       if (hasHole) SpacerRow(spacer, columns.length);
-      holder.ReusableStateProvider(rowKey, () => TableRow({ c, columns, row: c.rows[place], rowKey, place, element, extra }));
+      const entry = c.entries?.[place];
+      holder.ReusableStateProvider(rowKey, () => {
+        if (entry?.group) GroupRow({ c, columns, group: entry.group, place, element });
+        else TableRow({ c, columns, row: entry ? entry.row : c.rows[place], rowKey, place, element, extra });
+      });
     });
   }
   if (c.layout.isLazy) SpacerRow(tail, columns.length);
@@ -70,13 +76,12 @@ const TableRow = <T>(r: TableRowProps<T>): void => {
   const chosen = remember(rowKey, () => derivedStateOf(() => isSelected(state.selection, rowKey))).value;
   const isOpen = remember(rowKey, () => derivedStateOf(() => state.expandedRows.has(rowKey))).value;
   const detailsId = rememberId("details");
-  const title = columns.find((x) => x.column)?.id;
 
   const { parts = {}, rowModifier } = p;
 
   Element("tr", {
     ref: r.element, modifier: rowModifier ? (parts.row ?? Modifier).overrideWith(rowModifier(row, { isSelected: chosen })) : parts.row,
-    attrs: { role: "row", "data-k-row": place, "aria-rowindex": c.before + place + 2, "data-k-selected": chosen ? "" : null, "aria-selected": c.isGrid && p.selectable ? String(chosen) as "true" : null },
+    attrs: { role: "row", "data-k-row": place, "aria-rowindex": c.entries ? null : c.before + place + 2, "data-k-selected": chosen ? "" : null, "aria-selected": c.isGrid && p.selectable ? String(chosen) as "true" : null },
   }, () => {
     columns.forEach((placed, i) => key(placed.id, () => {
       const { column } = placed;
@@ -93,7 +98,7 @@ const TableRow = <T>(r: TableRowProps<T>): void => {
         const text = column.cell ? column.cell(row) : textOf(column.value?.(row));
         if (text !== undefined) Text(text);
       };
-      if (placed.id === title) Element("th", { modifier, attrs: { role: "rowheader", scope: "row" } }, content);
+      if (placed.id === c.titleId) Element("th", { modifier, attrs: { role: "rowheader", scope: "row" } }, content);
       else Element("td", { modifier, attrs: { role, "data-label": column.header } }, content);
     }));
   });

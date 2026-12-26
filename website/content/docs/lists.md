@@ -9,8 +9,8 @@ description: From five rows to ten thousand. Which component to take, and what e
 | Up to about a hundred items | a loop with `key()` in a `Column` or `Grid` |
 | Many items that are all there already | `LazyColumn`, `LazyRow`, or a lazy grid |
 | Items that come page by page from a server | a `Pager` with `InfiniteList`, or `Pagination` |
-| A few columns to read | `Table` |
-| Rows to sort, filter, or select | `DataTable` |
+| Rows to read, and to sort by a column | `Table` |
+| Rows to search, filter, select, or arrange | `DataTable` |
 
 Start with the loop. Everything is in the HTML, the search of the browser finds it, and links to an item work. A lazy list gives some of that up to stay fast.
 
@@ -92,4 +92,4 @@ A list that never ends hides the footer. For results that people compare or come
 
 Both are real tables for a screen reader. Live examples are on the page about [tables](/components/tables).
 
-`Table` shows what you give it. `DataTable` does the work on rows that are in the browser. When there are too many to download, pass `pagination` for a server and ask it in `onQueryChange`; the table then shows the rows as they come.
+`Table` shows what you give it, and sorts it when a column has `sortBy`. `DataTable` does the work on rows that are in the browser. When there are too many to download, pass `pagination` for a server and ask it in `onQueryChange`; the table then shows the rows as they come.

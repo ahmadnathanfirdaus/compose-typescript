@@ -5,41 +5,142 @@
   "keywords": ["jetpack-compose", "compose", "declarative-ui", "ui", "framework", "typescript", "vite-plugin", "ssr", "ssg"],
   "license": "Apache-2.0",
   "homepage": "https://ahmadnathanfirdaus.github.io/compose-typescript/",
-  "repository": { "type": "git", "url": "git+https://github.com/ahmadnathanfirdaus/compose-typescript.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmadnathanfirdaus/compose-typescript.git"
+  },
   "bugs": "https://github.com/ahmadnathanfirdaus/compose-typescript/issues",
   "type": "module",
   "sideEffects": false,
   "files": ["src", "types", "plugin", "cli", "NOTICE"],
-  "bin": { "compose-typescript": "cli/index.js" },
+  "bin": {
+    "compose-typescript": "cli/index.js"
+  },
   "exports": {
-    ".": { "types": "./types/index.d.ts", "default": "./src/index.ts" },
-    "./ui": { "types": "./types/ui/index.d.ts", "default": "./src/ui/index.ts" },
-    "./ui/date": { "types": "./types/ui/date/index.d.ts", "default": "./src/ui/date/index.ts" },
-    "./ui/video": { "types": "./types/ui/video/index.d.ts", "default": "./src/ui/video/index.ts" },
-    "./ui/audio": { "types": "./types/ui/audio/index.d.ts", "default": "./src/ui/audio/index.ts" },
-    "./ui/files": { "types": "./types/ui/files/index.d.ts", "default": "./src/ui/files/index.ts" },
-    "./ui/image": { "types": "./types/ui/image/index.d.ts", "default": "./src/ui/image/index.ts" },
-    "./building-blocks": { "types": "./types/building-blocks/index.d.ts", "default": "./src/building-blocks/index.ts" },
-    "./runtime": { "types": "./types/runtime/composer.d.ts", "default": "./src/runtime/composer.ts" },
-    "./hot": { "types": "./types/runtime/hot.d.ts", "default": "./src/runtime/hot.ts" },
-    "./network": { "types": "./types/network/index.d.ts", "default": "./src/network/index.ts" },
-    "./log": { "types": "./types/log/index.d.ts", "default": "./src/log/index.ts" },
-    "./testing": { "types": "./types/testing/index.d.ts", "default": "./src/testing/index.ts" },
-    "./viewmodel": { "types": "./types/viewmodel/index.d.ts", "default": "./src/viewmodel/index.ts" },
-    "./files": { "types": "./types/files/index.d.ts", "default": "./src/files/index.ts" },
-    "./image": { "types": "./types/image/index.d.ts", "default": "./src/image/index.ts" },
-    "./video": { "types": "./types/video/index.d.ts", "default": "./src/video/index.ts" },
-    "./audio": { "types": "./types/audio/index.d.ts", "default": "./src/audio/index.ts" },
-    "./permissions": { "types": "./types/permissions/index.d.ts", "default": "./src/permissions/index.ts" },
-    "./device": { "types": "./types/device/index.d.ts", "default": "./src/device/index.ts" },
-    "./date": { "types": "./types/date/index.d.ts", "default": "./src/date/index.ts" },
-    "./pwa": { "types": "./types/pwa/index.d.ts", "default": "./src/pwa/index.ts" },
-    "./pwa/worker": { "types": "./types/pwa/worker/index.d.ts", "default": "./src/pwa/worker/index.ts" },
-    "./permissions/testing": { "types": "./types/permissions/testing.d.ts", "default": "./src/permissions/testing.ts" },
-    "./device/testing": { "types": "./types/device/testing.d.ts", "default": "./src/device/testing.ts" },
-    "./lazy/testing": { "types": "./types/lazy/testing.d.ts", "default": "./src/lazy/testing.ts" },
-    "./video/testing": { "types": "./types/video/testing.d.ts", "default": "./src/video/testing.ts" },
-    "./audio/testing": { "types": "./types/audio/testing.d.ts", "default": "./src/audio/testing.ts" },
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.ts"
+    },
+    "./ui": {
+      "types": "./types/ui/index.d.ts",
+      "default": "./src/ui/index.ts"
+    },
+    "./ui/date": {
+      "types": "./types/ui/date/index.d.ts",
+      "default": "./src/ui/date/index.ts"
+    },
+    "./ui/video": {
+      "types": "./types/ui/video/index.d.ts",
+      "default": "./src/ui/video/index.ts"
+    },
+    "./ui/audio": {
+      "types": "./types/ui/audio/index.d.ts",
+      "default": "./src/ui/audio/index.ts"
+    },
+    "./ui/files": {
+      "types": "./types/ui/files/index.d.ts",
+      "default": "./src/ui/files/index.ts"
+    },
+    "./ui/image": {
+      "types": "./types/ui/image/index.d.ts",
+      "default": "./src/ui/image/index.ts"
+    },
+    "./ui/qr": {
+      "types": "./types/ui/qr/index.d.ts",
+      "default": "./src/ui/qr/index.ts"
+    },
+    "./building-blocks": {
+      "types": "./types/building-blocks/index.d.ts",
+      "default": "./src/building-blocks/index.ts"
+    },
+    "./runtime": {
+      "types": "./types/runtime/composer.d.ts",
+      "default": "./src/runtime/composer.ts"
+    },
+    "./hot": {
+      "types": "./types/runtime/hot.d.ts",
+      "default": "./src/runtime/hot.ts"
+    },
+    "./network": {
+      "types": "./types/network/index.d.ts",
+      "default": "./src/network/index.ts"
+    },
+    "./log": {
+      "types": "./types/log/index.d.ts",
+      "default": "./src/log/index.ts"
+    },
+    "./testing": {
+      "types": "./types/testing/index.d.ts",
+      "default": "./src/testing/index.ts"
+    },
+    "./viewmodel": {
+      "types": "./types/viewmodel/index.d.ts",
+      "default": "./src/viewmodel/index.ts"
+    },
+    "./files": {
+      "types": "./types/files/index.d.ts",
+      "default": "./src/files/index.ts"
+    },
+    "./image": {
+      "types": "./types/image/index.d.ts",
+      "default": "./src/image/index.ts"
+    },
+    "./video": {
+      "types": "./types/video/index.d.ts",
+      "default": "./src/video/index.ts"
+    },
+    "./audio": {
+      "types": "./types/audio/index.d.ts",
+      "default": "./src/audio/index.ts"
+    },
+    "./permissions": {
+      "types": "./types/permissions/index.d.ts",
+      "default": "./src/permissions/index.ts"
+    },
+    "./device": {
+      "types": "./types/device/index.d.ts",
+      "default": "./src/device/index.ts"
+    },
+    "./qr": {
+      "types": "./types/qr/index.d.ts",
+      "default": "./src/qr/index.ts"
+    },
+    "./date": {
+      "types": "./types/date/index.d.ts",
+      "default": "./src/date/index.ts"
+    },
+    "./pwa": {
+      "types": "./types/pwa/index.d.ts",
+      "default": "./src/pwa/index.ts"
+    },
+    "./pwa/worker": {
+      "types": "./types/pwa/worker/index.d.ts",
+      "default": "./src/pwa/worker/index.ts"
+    },
+    "./permissions/testing": {
+      "types": "./types/permissions/testing.d.ts",
+      "default": "./src/permissions/testing.ts"
+    },
+    "./device/testing": {
+      "types": "./types/device/testing.d.ts",
+      "default": "./src/device/testing.ts"
+    },
+    "./lazy/testing": {
+      "types": "./types/lazy/testing.d.ts",
+      "default": "./src/lazy/testing.ts"
+    },
+    "./video/testing": {
+      "types": "./types/video/testing.d.ts",
+      "default": "./src/video/testing.ts"
+    },
+    "./qr/testing": {
+      "types": "./types/qr/testing.d.ts",
+      "default": "./src/qr/testing.ts"
+    },
+    "./audio/testing": {
+      "types": "./types/audio/testing.d.ts",
+      "default": "./src/audio/testing.ts"
+    },
     "./vite": {
       "types": "./plugin/index.d.ts",
       "default": "./plugin/index.js"
@@ -52,16 +153,21 @@
     "postpack": "node -e \"fs.rmSync('types', { recursive: true, force: true })\""
   },
   "dependencies": {
-    "magic-string": "^0.30.0"
+    "magic-string": "^0.30.0",
+    "qr": "0.7.2"
   },
   "peerDependencies": {
     "vite": ">=8",
     "vitest": ">=5"
   },
   "peerDependenciesMeta": {
-    "vitest": { "optional": true }
+    "vitest": {
+      "optional": true
+    }
   },
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "packageManager": "bun@1.3.12",
   "devDependencies": {
     "typescript": "^7.1.2",

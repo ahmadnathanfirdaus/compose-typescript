@@ -8,9 +8,9 @@ import { Text } from "../text/text.ts";
 import { holdsThumb, movesThumb, thumbLook, THUMB_DOWN } from "./thumb.ts";
 
 /** `indicator` is the chosen part of the track, and `edge` the side of the thumb. */
-export type SliderColors = "track" | "indicator" | "thumb" | "edge" | "mark" | "label";
+export type SliderColors = "track" | "indicator" | "thumb" | "edge" | "mark" | "label" | "error";
 /** `value` is the chosen value in words, next to the label. `shape` belongs to the thumb, and `textStyle` to both texts. */
-export interface SliderLook extends Omit<Look<SliderColors, "track" | "indicator" | "thumb" | "mark" | "label" | "value">, "contentPadding"> {}
+export interface SliderLook extends Omit<Look<SliderColors, "track" | "indicator" | "thumb" | "mark" | "label" | "value" | "message">, "contentPadding"> {}
 
 /** For every slider. */
 export interface SliderMarks {

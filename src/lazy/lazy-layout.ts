@@ -122,6 +122,8 @@ export class LazyLayout {
   /** Units on the page, and others that are kept for a reason. */
   private window: readonly [number, number] | null = null;
   private extra: number[] = [];
+  /** Asked for by elementAt(), so nothing takes it away before it was found. */
+  private asked: number | null = null;
   private columns = 1;
   private gap = 0;
   private canMeasure = true;
@@ -447,9 +449,14 @@ export class LazyLayout {
     const key = items.keyAt(items.mirror(index));
     const find = () => this.slots.shown.find((slot) => slot.key === key)?.element.current ?? null;
     if (find() || !this.model || !this.list) return find();
-    this.extra.push(this.model.unitOf(items.mirror(index)));
+    this.asked = this.model.unitOf(items.mirror(index));
+    this.extra.push(this.asked);
     this.rerender();
-    flushSync();
+    try {
+      flushSync();
+    } finally {
+      this.asked = null;
+    }
     return find();
   }
 
@@ -773,6 +780,7 @@ export class LazyLayout {
     if (++this.passes > MAX_PASSES) return;
     const next = windowOf(model, view, overscan);
     const extra = new Set(header === null ? [] : [header]);
+    if (this.asked !== null && this.asked < model.count) extra.add(this.asked);
     for (const slot of this.slots.shown) {
       const unit = model.unitOf(slot.place);
       const el = slot.element.current;

@@ -23,7 +23,8 @@ const LAYERS = {
   active: when(":active"),
   expanded: when(":is([aria-expanded=true],[open])"),
   checked: when(":is(:checked,[aria-checked=true],[aria-pressed=true])"),
-  indeterminate: when(":is(:indeterminate,[aria-checked=mixed])"),
+  // Browsers also call every radio button of a group that, while none is chosen.
+  indeterminate: when(":is(:indeterminate:not([type=radio]),[aria-checked=mixed])"),
   selected: when(':is([aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""]))'),
   invalid: when("[aria-invalid=true]"),
   // :focus-within would also apply after a click with the mouse. Firefox knows :has() since 121.

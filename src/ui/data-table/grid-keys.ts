@@ -53,7 +53,8 @@ const startGrid = (table: HTMLElement, read: () => GridBehavior): (() => void) =
   };
   const cellAt = ({ row, column }: GridPlace): HTMLElement | undefined => {
     const line = row < 0 ? table.querySelector("thead tr") : read().layout.elementAt(row);
-    return line?.children[column] as HTMLElement | undefined;
+    // The head of a group has fewer cells.
+    return line?.children[Math.min(column, line.children.length - 1)] as HTMLElement | undefined;
   };
   const enter = (cell: HTMLElement | undefined) => {
     if (!cell) return;

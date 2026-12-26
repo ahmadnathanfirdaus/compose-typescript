@@ -10,10 +10,11 @@ export interface ResizeHandleProps<T> {
   column: DataColumn<T>;
   state: DataTableState;
   label: string;
+  hasMenu?: boolean;
 }
 /** Drag it, or use the arrow keys. Double-click or Home gives the column its first width back. */
-export const ResizeHandle = <T>({ column, state, label }: ResizeHandleProps<T>): void => {
-  const min = minWidthOf(column);
+export const ResizeHandle = <T>({ column, state, label, hasMenu }: ResizeHandleProps<T>): void => {
+  const min = minWidthOf(column, hasMenu);
   const width = state.widths[column.id] ?? column.width;
   const set = (next: number) => state.setWidth(column.id, Math.min(MAX_WIDTH, Math.max(min, next)));
   const isMirrored = (el: HTMLElement) => getComputedStyle(el).direction === "rtl";

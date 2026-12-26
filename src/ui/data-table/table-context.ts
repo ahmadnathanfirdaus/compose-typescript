@@ -2,6 +2,7 @@ import type { LazyItemKey, ModifierChain, SortOrder } from "../../framework.ts";
 import type { LazyLayout } from "../../building-blocks/index.ts";
 import type { DataTableLabels } from "./data-table-labels.ts";
 import type { DataTableState } from "./data-table-state.ts";
+import type { TableEntry } from "./row-groups.ts";
 import type { DataColumn, DataTableProps, DataTableQuery, DataTableSelection } from "./types.ts";
 
 export const SELECT = "\u0000select";
@@ -9,6 +10,7 @@ export const DETAILS = "\u0000details";
 
 /** What the parts of one table share. A new one is made when rows, columns, or the order change. */
 export interface TableContext<T> {
+  /** `columns` are in the order that people gave them. */
   p: DataTableProps<T>;
   state: DataTableState;
   labels: DataTableLabels;
@@ -26,7 +28,11 @@ export interface TableContext<T> {
   isGrid: boolean;
   sort: readonly SortOrder[];
   onSort: (sort: readonly SortOrder[]) => void;
+  /** Rows and the heads of groups, or null for rows without groups. */
+  entries: readonly TableEntry<T>[] | null;
   tools: readonly string[];
+  /** The column that names the rows. It stays the same one wherever people put it. */
+  titleId: string | undefined;
   nameOf: (row: T) => string;
   /** `contentPadding`, for every cell. */
   padding: ModifierChain | undefined;
