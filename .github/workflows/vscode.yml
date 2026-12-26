@@ -75,6 +75,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build
       - run: xvfb-run -a node tests/editor/run.mjs ${{ matrix.editor }}
+        timeout-minutes: 5
 
   # Neither job has a password or a token. GitHub vouches for this workflow, and the stores give out a key for a few minutes.
   marketplace:

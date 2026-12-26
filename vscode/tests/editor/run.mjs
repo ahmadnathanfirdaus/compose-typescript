@@ -34,9 +34,10 @@ const suite = join(run, "suite.js");
 await build({ entryPoints: [join(import.meta.dirname, "suite.ts")], outfile: suite, bundle: true, platform: "node", format: "cjs", external: ["vscode"], logLevel: "warning" });
 
 const vscodeExecutablePath = await downloadAndUnzipVSCode({ version, cachePath: join(folder, "vscode") });
-process.exitCode = await runTests({
+// Older versions sometimes leave a process behind that would keep this one waiting for hours.
+process.exit(await runTests({
   vscodeExecutablePath, extensionDevelopmentPath: root, extensionTestsPath: suite,
   extensionTestsEnv: { COMPOSE_TSC: isNative ? resolve(root, "node_modules/typescript/bin/tsc") : "" },
   launchArgs: [workspace, "--user-data-dir", profile, "--extensions-dir", join(run, "extensions"), "--disable-workspace-trust", "--skip-welcome", "--skip-release-notes", "--disable-telemetry", "--disable-updates",
     ...(isNative ? ["--disable-extension", "vscode.typescript-language-features"] : [])],
-});
+}));
