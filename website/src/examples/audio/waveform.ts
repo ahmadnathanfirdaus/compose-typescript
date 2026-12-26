@@ -1,8 +1,9 @@
 import {
-  Colors, Column, LaunchedEffect, Modifier, Text, mutableStateOf, publicUrl,
-  remember,
+  Column, LaunchedEffect, Modifier, mutableStateOf, publicUrl, remember,
 } from "compose-typescript";
-import { Waveform, computeWaveform } from "compose-typescript/audio";
+import { Colors, Text } from "compose-typescript/ui";
+import { computeWaveform } from "compose-typescript/audio";
+import { Waveform } from "compose-typescript/ui/audio";
 
 const Picture = () => {
   const peaks = remember(() => mutableStateOf<number[]>([]));

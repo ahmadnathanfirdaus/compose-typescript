@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  AnimatedContent, AnimatedVisibility, Box, CompositionLocalProvider, Element as Html, LocalRouter, Modifier, PageTransition, SharedTransitionLayout, Text, animateBounds, flushSync, key, mutableStateOf, pageTransition, renderComposable,
+  AnimatedContent, AnimatedVisibility, Box, CompositionLocalProvider, Element as Html, LocalRouter, Modifier, PageTransition, SharedTransitionLayout, animateBounds, flushSync, key, mutableStateOf, pageTransition, renderComposable,
   renderToString, sharedBounds, sharedElement, type Composition, type SharedTransitionScope,
 } from "../src/index.ts";
-import { ImageViewer } from "../src/image/index.ts";
+import { Text } from "../src/ui/index.ts";
+import { ImageViewer } from "../src/ui/image/index.ts";
 import { paintedBounds, remainingShift, shiftBetween } from "../src/animation/shared/geometry.ts";
 import { PageHistory, pageEffects } from "../src/animation/shared/page-transition.ts";
 import { copyOf } from "../src/animation/shared/top-layer.ts";

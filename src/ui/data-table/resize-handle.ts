@@ -1,4 +1,4 @@
-import { Element } from "../element.ts";
+import { Element } from "../../framework.ts";
 import { minWidthOf } from "./column-layout.ts";
 import type { DataTableState } from "./data-table-state.ts";
 import type { DataColumn } from "./types.ts";

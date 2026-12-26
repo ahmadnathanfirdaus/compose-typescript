@@ -1,7 +1,7 @@
+import { Modifier, numberedPages, rememberPager } from "compose-typescript";
 import {
-  Colors, HorizontalDivider, InfiniteList, Modifier, Text, numberedPages,
-  rememberPager,
-} from "compose-typescript";
+  Colors, HorizontalDivider, InfiniteList, Text,
+} from "compose-typescript/ui";
 
 /** Stands in for a server that has 45 messages, in pages of 10. */
 const askServer = async (page: number, pageSize: number) => {

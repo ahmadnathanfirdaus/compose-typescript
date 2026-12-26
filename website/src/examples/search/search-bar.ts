@@ -1,7 +1,9 @@
 import {
-  Column, HighlightedText, Modifier, SearchBar, SearchSuggestion,
-  SearchSuggestionList, Text, key, mutableStateOf, remember,
+  Column, Modifier, key, mutableStateOf, remember,
 } from "compose-typescript";
+import {
+  HighlightedText, SearchBar, SearchSuggestion, SearchSuggestionList, Text,
+} from "compose-typescript/ui";
 
 const DISHES = [
   "Gado-gado",

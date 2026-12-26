@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Element, Text, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/index.ts";
+import { Element, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 import {
-  FileDropZone, FileThumbnail, UploadItem, UploadList, UploadSummary, checkFiles, createUploadManager, onPasteFiles, rememberFilePicker,
-  type FileDropZoneProps, type FilePickerOptions, type PickedFiles, type PlainUpload, type UploadLabels,
+  checkFiles, createUploadManager, onPasteFiles, rememberFilePicker, type FilePickerOptions, type PickedFiles, type PlainUpload,
 } from "../src/files/index.ts";
-import { TransferRate, secondsLeft } from "../src/files/ui/transfer-rate.ts";
+import {
+  FileDropZone, FileThumbnail, UploadItem, UploadList, UploadSummary, type FileDropZoneProps, type UploadLabels,
+} from "../src/ui/files/index.ts";
+import { TransferRate, secondsLeft } from "../src/files/transfer-rate.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;

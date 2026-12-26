@@ -1,11 +1,7 @@
-import { BasicTriStateCheckbox } from "../../basic/choice/checkbox.ts";
-import type { ToggleableState } from "../../style/modifier/selection.ts";
-import { Element, type WithModifier } from "../element.ts";
+import { BasicTriStateCheckbox, Element, type ToggleableState, type WithModifier } from "../../framework.ts";
 import { useTouchCss } from "../overlay/touch-size.ts";
 import { Text } from "../text/text.ts";
 import { choiceInput, choiceRow } from "./choice.ts";
-
-export { toggleableStateOf } from "../../basic/choice/checkbox.ts";
 
 export interface TriStateCheckboxProps extends WithModifier {
   state: ToggleableState;

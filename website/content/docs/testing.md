@@ -23,7 +23,8 @@ export default defineConfig({
 `renderWithRouter()` from `compose-typescript/testing` puts content on the page, as if it were shown at an address. State changes appear a moment later; `flushSync()` applies them at once.
 
 ```ts tests/counter.test.ts
-import { Button, Text, flushSync, mutableStateOf, remember } from "compose-typescript";
+import { flushSync, mutableStateOf, remember } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 import { renderWithRouter } from "compose-typescript/testing";
 import { expect, test } from "vitest";
 
@@ -51,7 +52,8 @@ A simulated browser has no layout: every width is 0. Test what depends on sizes,
 `renderToString()` runs a composable the way the build does. Use it to check that content is in the HTML before any script runs.
 
 ```ts tests/html.test.ts
-import { Text, renderToString } from "compose-typescript";
+import { renderToString } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { expect, test } from "vitest";
 
 test("is a heading", () => {
@@ -65,7 +67,8 @@ test("is a heading", () => {
 A small change should stay small. `countRuns()` counts the composables that an action makes run.
 
 ```ts tests/runs.test.ts
-import { Button, Column, Text, mutableStateOf, type MutableState } from "compose-typescript";
+import { Column, mutableStateOf, type MutableState } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 import { countRuns, renderWithRouter } from "compose-typescript/testing";
 import { expect, test } from "vitest";
 

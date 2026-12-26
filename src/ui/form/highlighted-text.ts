@@ -1,6 +1,5 @@
-import { Modifier } from "../../style/modifier.ts";
+import { Modifier, findMatches } from "../../framework.ts";
 import { RichText, Text, type TextProps } from "../text/text.ts";
-import { findMatches } from "./search-text.ts";
 
 export interface HighlightedTextProps extends TextProps {
   query: string;

@@ -1,7 +1,5 @@
-import { MenuSurface } from "../../basic/overlay/menu-surface.ts";
-import { rememberPresence } from "../../basic/overlay/presence.ts";
-import type { Content } from "../../runtime/composer.ts";
-import type { WithModifier } from "../element.ts";
+import type { Content, WithModifier } from "../../framework.ts";
+import { MenuSurface, rememberPresence } from "../../building-blocks/index.ts";
 import { floating, floatingMotion } from "./popup-surface.ts";
 import { useTouchCss } from "./touch-size.ts";
 

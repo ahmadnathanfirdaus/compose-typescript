@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
-  Element, HorizontalPager, PagerIndicator, PagerState, flushSync, mutableStateOf, rememberPagerState, rememberSaveable, renderComposable, renderToString,
+  Element, HorizontalPager, PagerState, flushSync, mutableStateOf, rememberPagerState, rememberSaveable, renderComposable, renderToString,
   type Composition,
 } from "../src/index.ts";
+import { PagerIndicator } from "../src/ui/index.ts";
 import { pageAt } from "../src/lazy/pager-state.ts";
 
 let app: Composition | undefined;

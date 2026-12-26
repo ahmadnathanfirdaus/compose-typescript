@@ -1,10 +1,7 @@
-import type { Content } from "../../runtime/composer.ts";
-import { Alignment, Arrangement } from "../../style/arrangement.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Typography } from "../../style/theme.ts";
+import { Alignment, Arrangement, Modifier, Column, Row, type Content } from "../../framework.ts";
+import { Colors, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
-import { Column, Row } from "../layout/flex.ts";
 import { Text } from "../text/text.ts";
 
 const CenteredNotice = (content: Content): void => {

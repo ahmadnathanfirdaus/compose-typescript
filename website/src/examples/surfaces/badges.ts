@@ -1,6 +1,5 @@
-import {
-  Arrangement, Badge, BadgedBox, Icon, IconButton, Row,
-} from "compose-typescript";
+import { Arrangement, Icon, Row } from "compose-typescript";
+import { Badge, BadgedBox, IconButton } from "compose-typescript/ui";
 
 const BELL = ["M6 16V11a6 6 0 0 1 12 0v5l2 2H4z", "M10 21h4"];
 

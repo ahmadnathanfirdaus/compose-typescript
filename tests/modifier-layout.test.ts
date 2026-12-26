@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Box, BoxWithConstraints, DisableSelection, Element, Layout, SubcomposeLayout, Modifier, Text, flushSync, mutableStateOf, remember,
+  Box, BoxWithConstraints, DisableSelection, Element, Layout, SubcomposeLayout, Modifier, flushSync, mutableStateOf, remember,
   renderComposable, renderToString, type Composition, type MeasurePolicy,
 } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 
 let app: Composition | undefined;
 let width = 200;

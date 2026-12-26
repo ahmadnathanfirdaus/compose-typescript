@@ -1,12 +1,9 @@
-import type { Content } from "../../runtime/composer.ts";
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
+import { Modifier, Element, rememberIsCurrentPath, type Content, type ModifierChain } from "../../framework.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 import { BadgedBox } from "../content/badge.ts";
 import { Pressable, type PressableProps } from "../content/pressable.ts";
 import { stateLayer } from "../content/state-layer.ts";
-import { Element } from "../element.ts";
 import { Text } from "../text/text.ts";
-import { rememberIsCurrentPath } from "./current-path.ts";
 
 export interface NavigationItemProps extends PressableProps {
   label: string;

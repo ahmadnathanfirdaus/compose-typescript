@@ -1,6 +1,7 @@
 import {
-  AlertDialog, Button, Text, mutableStateOf, remember, rememberCoroutineScope,
+  mutableStateOf, remember, rememberCoroutineScope,
 } from "compose-typescript";
+import { AlertDialog, Button, Text } from "compose-typescript/ui";
 
 const DeleteDraft = () => {
   const isOpen = remember(() => mutableStateOf(false));

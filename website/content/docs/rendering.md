@@ -13,7 +13,8 @@ Every page can choose with one line. The default is `"export"`.
 | `"browser"` | on the device | tools and pages behind a sign-in that nobody searches for |
 
 ```ts src/pages/dashboard.ts
-import { Text, redirect, type PageProps, type ServerLoadContext } from "compose-typescript";
+import { redirect, type PageProps, type ServerLoadContext } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { dashboardOf } from "../data/dashboard.ts";
 
 export const rendering = "server";

@@ -1,11 +1,14 @@
 import {
-  Arrangement, Column, CompositionLocalProvider, Modifier, Text, mutableStateOf,
+  Arrangement, Column, CompositionLocalProvider, Modifier, mutableStateOf,
   remember,
 } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import {
-  DatePickerField, DateTimePickerField, LocalDateLabels, TimePickerField,
   type LocalDate, type LocalDateTime, type LocalTime,
 } from "compose-typescript/date";
+import {
+  DatePickerField, DateTimePickerField, LocalDateLabels, TimePickerField,
+} from "compose-typescript/ui/date";
 import { dateLabels } from "./labels.ts";
 
 const Appointment = () => {

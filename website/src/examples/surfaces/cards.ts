@@ -1,7 +1,7 @@
 import {
-  Arrangement, Card, Colors, Grid, Modifier, Surface, Text, Typography,
-  mutableStateOf, remember,
+  Arrangement, Grid, Modifier, mutableStateOf, remember,
 } from "compose-typescript";
+import { Card, Colors, Surface, Text, Typography } from "compose-typescript/ui";
 
 const Cards = () => {
   const presses = remember(() => mutableStateOf(0));

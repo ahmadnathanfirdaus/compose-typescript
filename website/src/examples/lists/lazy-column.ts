@@ -1,7 +1,8 @@
 import {
-  Arrangement, Button, Colors, Column, LazyColumn, Modifier, Row, Text, Typography,
-  derivedStateOf, remember, rememberCoroutineScope, rememberLazyListState,
+  Arrangement, Column, LazyColumn, Modifier, Row, derivedStateOf, remember,
+  rememberCoroutineScope, rememberLazyListState,
 } from "compose-typescript";
+import { Button, Colors, Text, Typography } from "compose-typescript/ui";
 
 const COUNT = 10_000;
 

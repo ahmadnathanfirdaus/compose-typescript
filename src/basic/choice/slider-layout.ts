@@ -1,8 +1,9 @@
 import { key, type Content } from "../../runtime/composer.ts";
 import { widgetCss } from "../../style/css-registry.ts";
+import { FOCUS_COLOR } from "../../style/focus-color.ts";
 import { pointerInput } from "../../style/modifier/pointer-input.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Element } from "../../ui/element.ts";
+import { Element } from "../../foundation/element.ts";
 import { fractionOf, type Range, type Scale } from "./slider-math.ts";
 import type { SliderDrag } from "./slider-drag.ts";
 
@@ -55,7 +56,7 @@ const useSliderCss = widgetCss("slider", [
   "[data-k-slider]>input::-moz-range-track{background:none}",
   // The ring of the focus goes to what people drew, so it follows its corners. Every other element has the same one.
   "[data-k-slider]>[data-k-ringless]:focus-visible{outline:none}",
-  "[data-k-ringless]:focus-visible+[data-k-part=thumb]>*{outline:2px solid var(--k-primary,Highlight);outline-offset:2px}",
+  `[data-k-ringless]:focus-visible+[data-k-part=thumb]>*{outline:2px solid ${FOCUS_COLOR};outline-offset:2px}`,
   // With forced colors, as in the contrast themes of Windows, browsers take away backgrounds, and nothing would be left.
   "[data-k-part]{position:absolute;inset:0;display:grid;pointer-events:none;forced-color-adjust:none}",
   "[data-k-slider=horizontal]>[data-k-part]{align-items:center}[data-k-slider=vertical]>[data-k-part]{justify-items:center}",

@@ -1,7 +1,10 @@
 import {
-  Colors, FloatingActionButton, Icon, IconButton, Modifier, NavigationBar,
-  NavigationBarItem, Scaffold, Text, TopAppBar, key, mutableStateOf, remember,
+  Icon, Modifier, key, mutableStateOf, remember,
 } from "compose-typescript";
+import {
+  Colors, FloatingActionButton, IconButton, NavigationBar, NavigationBarItem,
+  Scaffold, Text, TopAppBar,
+} from "compose-typescript/ui";
 
 const ICONS = {
   menu: ["M4 7h16", "M4 12h16", "M4 17h16"],

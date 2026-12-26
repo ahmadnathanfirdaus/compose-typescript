@@ -2,7 +2,7 @@ import type { Content } from "../../runtime/composer.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
 import { remember, rememberElementRef, rememberId } from "../../runtime/remember.ts";
 import { Modifier } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../../ui/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 import type { PopupPlacement } from "./popup-position.ts";
 import { PopupSurface, type PopupMotion } from "./popup-surface.ts";
 import { rememberPresence } from "./presence.ts";

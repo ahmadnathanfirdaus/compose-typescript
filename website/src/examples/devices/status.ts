@@ -1,4 +1,5 @@
-import { Arrangement, Button, Column, Row, Text } from "compose-typescript";
+import { Arrangement, Column, Row } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 import {
   rememberClipboard, rememberNetworkStatus, rememberPageVisibility, rememberShare,
 } from "compose-typescript/device";

@@ -1,7 +1,8 @@
 import {
-  Arrangement, Button, Column, Modifier, ReusableContent, ReusableContentHost, Row,
-  Text, TextField, mutableStateOf, remember,
+  Arrangement, Column, Modifier, ReusableContent, ReusableContentHost, Row,
+  mutableStateOf, remember,
 } from "compose-typescript";
+import { Button, Text, TextField } from "compose-typescript/ui";
 
 const Note = (label: string) => {
   const text = remember(() => mutableStateOf(""));

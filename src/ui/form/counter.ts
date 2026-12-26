@@ -1,6 +1,5 @@
-import { BasicTextCounter, type BasicTextCounterProps } from "../../basic/text/basic-text-counter.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
+import { BasicTextCounter, Modifier, type BasicTextCounterProps } from "../../framework.ts";
+import { Colors } from "../theme/theme.ts";
 
 export type CounterProps = Pick<BasicTextCounterProps, "used" | "max" | "counterLabel">;
 

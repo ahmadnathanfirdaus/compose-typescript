@@ -98,6 +98,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
           define: {
             // Exported pages and those of the request handler have their styles in them.
             "import.meta.env.COMPOSE_TS_PAGES_HAVE_CSS": JSON.stringify(command === "build" && prerender),
+            "import.meta.env.COMPOSE_TS_BUILD": JSON.stringify(command === "build"),
             // Without the option, everything about the service worker is dropped from the browser bundle.
             "import.meta.env.COMPOSE_TS_PWA": JSON.stringify(Boolean(pwaOptions && !pwaOptions.remove && (command === "build" || pwaOptions.dev))),
           },

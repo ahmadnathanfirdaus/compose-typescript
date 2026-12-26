@@ -1,13 +1,7 @@
-import { copyText } from "../../device/copy-text.ts";
-import { rememberCoroutineScope } from "../../runtime/effects.ts";
-import { remember } from "../../runtime/remember.ts";
-import { mutableStateOf } from "../../runtime/state.ts";
-import { Alignment, Arrangement } from "../../style/arrangement.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Shapes, Typography } from "../../style/theme.ts";
+import { rememberCoroutineScope, remember, mutableStateOf, Alignment, Arrangement, Modifier, Row, Announcement } from "../../framework.ts";
+import { copyText } from "../../device/index.ts";
+import { Colors, Shapes, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
-import { Row } from "../layout/flex.ts";
-import { Announcement } from "../loading/announcement.ts";
 import { Text } from "../text/text.ts";
 import { toClipboardText } from "./csv.ts";
 import { selectionOf, visibleColumns, type TableContext } from "./table-context.ts";

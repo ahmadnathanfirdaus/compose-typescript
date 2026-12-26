@@ -1,7 +1,5 @@
-import type { Content } from "../../runtime/composer.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
+import { Modifier, Element, type Content, type WithModifier } from "../../framework.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 
 export interface BadgeProps extends WithModifier {
   /** Shows nothing at 0. Leave it out for a dot. */

@@ -4,7 +4,7 @@ import { numberFormatOf, toClipboardText, toCsv } from "../src/ui/data-table/csv
 import { nextCell } from "../src/ui/data-table/grid-keys.ts";
 import { isSelected, NOTHING, rangeBetween, select } from "../src/ui/data-table/selection.ts";
 import { filterRows, isBlank, nextSort, searchRows, sortRows } from "../src/ui/data-table/table-query.ts";
-import type { DataColumn } from "../src/index.ts";
+import type { DataColumn } from "../src/ui/index.ts";
 
 interface Person { name: string; age: number | null; city: string; active: boolean; joined: Date }
 const people: Person[] = [

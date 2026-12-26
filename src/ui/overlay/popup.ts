@@ -1,10 +1,6 @@
-import { closeWhenLeft, holdFocus } from "../../basic/overlay/hold-focus.ts";
-import type { PopupPlacement } from "../../basic/overlay/popup-position.ts";
-import { rememberPresence } from "../../basic/overlay/presence.ts";
-import type { ElementRef } from "../../host/types.ts";
-import type { Content } from "../../runtime/composer.ts";
-import type { WithModifier } from "../element.ts";
-import { floating, floatingMotion, PopupSurface } from "./popup-surface.ts";
+import type { PopupPlacement, ElementRef, Content, WithModifier } from "../../framework.ts";
+import { closeWhenLeft, holdFocus, rememberPresence, PopupSurface } from "../../building-blocks/index.ts";
+import { floating, floatingMotion } from "./popup-surface.ts";
 
 export interface PopupProps extends WithModifier, PopupPlacement {
   expanded: boolean;

@@ -1,19 +1,10 @@
-import type { ElementRef } from "../../host/types.ts";
-import { collectItems } from "../../lazy/lazy-items.ts";
-import type { LazyConfig } from "../../lazy/lazy-layout.ts";
-import { lazyAttachment } from "../../lazy/lazy-list.ts";
-import { rowPlacer } from "../../lazy/lazy-placer.ts";
-import type { LazyItemKey } from "../../lazy/types.ts";
-import { key } from "../../runtime/composer.ts";
-import { SideEffect } from "../../runtime/effects.ts";
-import { remember, rememberElementRef, rememberId } from "../../runtime/remember.ts";
-import { derivedStateOf } from "../../runtime/state.ts";
-import { rememberSaveableStateHolder, type SaveableStateHolder } from "../../saveable/state-holder.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
-import { Element } from "../element.ts";
+import {
+  key, SideEffect, remember, rememberElementRef, rememberId, derivedStateOf, rememberSaveableStateHolder, Modifier, Element, Icon,
+  type ElementRef, type LazyItemKey, type SaveableStateHolder,
+} from "../../framework.ts";
+import { collectItems, lazyAttachment, rowPlacer, type LazyConfig } from "../../building-blocks/index.ts";
+import { Colors } from "../theme/theme.ts";
 import { choiceInput, choiceRow } from "../form/choice.ts";
-import { Icon } from "../media/media.ts";
 import { Text } from "../text/text.ts";
 import type { PlacedColumn } from "./column-layout.ts";
 import { isSelected } from "./selection.ts";

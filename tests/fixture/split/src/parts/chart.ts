@@ -1,4 +1,5 @@
-import { Text, lazyComposable } from "compose-typescript";
+import { lazyComposable } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 
 const Legend = lazyComposable(() => import("./legend.ts").then((m) => m.Legend));
 

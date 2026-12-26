@@ -1,8 +1,10 @@
 import {
-  Box, Button, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuGroup,
-  DropdownMenuItem, DropdownMenuRadioItem, DropdownSubMenu, Modifier, Text, key,
-  mutableStateOf, remember,
+  Box, Modifier, key, mutableStateOf, remember,
 } from "compose-typescript";
+import {
+  Button, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuGroup,
+  DropdownMenuItem, DropdownMenuRadioItem, DropdownSubMenu, Text,
+} from "compose-typescript/ui";
 
 const ViewMenu = () => {
   const isOpen = remember(() => mutableStateOf(false));

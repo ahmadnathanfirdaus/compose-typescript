@@ -1,7 +1,7 @@
 import {
-  Arrangement, Column, Slider, Text, derivedStateOf, mutableStateOf, remember,
-  type State,
+  Arrangement, Column, derivedStateOf, mutableStateOf, remember, type State,
 } from "compose-typescript";
+import { Slider, Text } from "compose-typescript/ui";
 
 /**
  * Reads only `isTooFast`, so it runs again when that changes and not for every step of

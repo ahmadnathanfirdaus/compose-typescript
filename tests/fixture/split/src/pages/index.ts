@@ -1,4 +1,5 @@
-import { Button, Text, lazyComposable, mutableStateOf, remember, type LoadContext, type PageProps } from "compose-typescript";
+import { lazyComposable, mutableStateOf, remember, type LoadContext, type PageProps } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 
 export const load = ({ locale }: LoadContext) => ({ greeting: `Hello ${locale}` });
 export const meta = { title: "Home" };

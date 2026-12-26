@@ -1,8 +1,11 @@
 import {
-  Arrangement, Column, Icon, IconToggleButton, MultiChoiceSegmentedButtonRow, Row,
-  SegmentedButton, SingleChoiceSegmentedButtonRow, Text, ToggleButton, key,
-  mutableStateListOf, mutableStateOf, remember,
+  Arrangement, Column, Icon, Row, key, mutableStateListOf, mutableStateOf,
+  remember,
 } from "compose-typescript";
+import {
+  IconToggleButton, MultiChoiceSegmentedButtonRow, SegmentedButton,
+  SingleChoiceSegmentedButtonRow, Text, ToggleButton,
+} from "compose-typescript/ui";
 
 const STAR =
   "M12 4l2.500 5.200 5.700.700-4.200 3.900 1.100 5.600L12 16.600l-5.100 2.800L8 13.800 3.800 9.900l5.700-.7z";

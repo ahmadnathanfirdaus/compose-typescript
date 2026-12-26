@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  BasicText, Colors, copyTheme, defineTheme, flushSync, LocalContentColor, LocalTextStyle, mix, Modifier, Box, mutableStateOf, ProvideTextStyle,
-  renderComposable, renderToString, Text, type AppTheme, type TextStyle,
+  BasicText, copyTheme, defineTheme, flushSync, LocalContentColor, LocalTextStyle, mix, Modifier, Box, mutableStateOf, ProvideTextStyle,
+  renderComposable, renderToString, type AppTheme, type TextStyle,
 } from "../src/index.ts";
-import { buildBaseCss } from "../src/style/base-css.ts";
-import { defaultDark, defaultLight, defaultMotion, defaultShapes, DERIVED, kebab, Typography } from "../src/style/theme.ts";
+import { Colors, composeUiTheme, Typography, Text } from "../src/ui/index.ts";
 import { themeDataOf, type ThemeData } from "../src/style/theme/theme-data.ts";
 import { countRuns } from "../src/testing/index.ts";
+import { MORE_CONTRAST, TEXT_STYLES, VARIABLES } from "./theme-of-0.1.ts";
 
 const define = () => defineTheme({
   colors: {
@@ -209,21 +209,8 @@ describe("ThemeScope", () => {
   });
 });
 
-describe("the theme of today, made with defineTheme", () => {
-  const pairs = Object.fromEntries((Object.keys(defaultLight) as (keyof typeof defaultLight)[]).map((role) => [role, { light: defaultLight[role]!, dark: defaultDark[role]! }]));
-  const own = (css: string) => css.replace(/var\(--k-([\w-]+)\)/g, (_, name: string) => `var(--ui-colors-${name.replace(/-(\w)/g, (_m, c: string) => c.toUpperCase())})`);
-  const PARTS = { fontFamily: "font", fontSize: "size", fontWeight: "weight", lineHeight: "line", letterSpacing: "spacing" } as const;
-  const text = Object.fromEntries(Object.entries(Typography).map(([name, style]) =>
-    [name, Object.fromEntries(Object.entries(style).map(([part, v]) => [PARTS[part as keyof typeof PARTS], part === "fontFamily" ? "heading" : v]))]));
-  const { theme } = defineTheme({
-    name: "ui",
-    colors: { ...pairs, ...Object.fromEntries(Object.entries(DERIVED).map(([role, css]) => [role, own(css)])) } as Record<string, string>,
-    fonts: { body: "system-ui,sans-serif", heading: (t) => t.fonts.body },
-    text: text as Record<string, { font?: "heading"; size?: string }>,
-    corners: defaultShapes, motion: defaultMotion,
-    page: { background: "background", color: "onSurface" },
-    moreContrast: { colors: { muted: (t) => mix(t.colors.muted, 35, t.colors.onSurface), outline: (t) => t.colors.muted, outlineVariant: (t) => t.colors.muted } },
-  });
+describe("Compose UI, made with defineTheme", () => {
+  const theme = composeUiTheme();
 
   /** All variables of a block, worked out until no variable is left, for one mode. */
   const valuesOf = (css: string, mode: 0 | 1): Map<string, string> => {
@@ -238,19 +225,29 @@ describe("the theme of today, made with defineTheme", () => {
   const modern = (css: string) => css.replace(/@supports not \(color:light-dark\(#000,#fff\)\)\{:root,\[data-k-mode\]\{[^{}]*\}\}/g, "");
   const rootOf = (css: string) => modern(css).match(/:root\{[^{}]*\}/g)!.filter((rule) => /primary|colors-/.test(rule))[0];
   const contrastOf = (css: string) => /@media \(prefers-contrast:more\)\{(:root\{[^{}]*\})/.exec(modern(css))![1];
+  const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
   const nameOf = (old: string) => old.replace(/^--k-(font|shape|motion)-/, (_, g: string) => `--ui-${{ font: "fonts", shape: "corners", motion: "motion" }[g]}-`).replace(/^--k-/, "--ui-colors-");
 
   it.each([["light", 0], ["dark", 1]] as const)("has the same values in %s mode, with and without more contrast", (_mode, side) => {
-    const [before, after] = [buildBaseCss(), renderToString(() => {}, { themes: [theme] }).css.split("--k-css-theme-ui:1").at(-1)!];
+    const after = renderToString(() => {}, { themes: [theme] }).css.split("--k-css-theme-ui:1").at(-1)!;
     const compare = (oldCss: string, newCss: string, count: number) => {
       const [old, now] = [valuesOf(oldCss, side), new Map([...valuesOf(newCss, side)].map(([name, value]) => [kebab(name), value]))];
       expect(old.size).toBe(count);
       for (const [name, value] of old) expect([name, now.get(nameOf(name))]).toEqual([name, value]);
     };
-    const root = rootOf(before);
+    const root = `:root{${VARIABLES.join(";")}`;
     compare(root, rootOf(after), Object.keys(Colors).length + 2 + 5 + 5);
-    compare(root.slice(0, -1) + ";" + contrastOf(before).slice(6), rootOf(after).slice(0, -1) + ";" + contrastOf(after).slice(6), Object.keys(Colors).length + 12); // the later value of a name counts
+    // The later value of a name counts.
+    compare(`${root};${MORE_CONTRAST.join(";")}`, `${rootOf(after).slice(0, -1)};${contrastOf(after).slice(6)}`, Object.keys(Colors).length + 12);
     expect(themeDataOf(theme) satisfies ThemeData | undefined).toBeDefined();
+  });
+
+  it("has the text styles of 0.1", () => {
+    const values = valuesOf(rootOf(renderToString(() => {}, theme).css), 0);
+    const written = Object.fromEntries(Object.entries(Typography).map(([name, style]) =>
+      [name, Object.fromEntries(Object.entries(style).map(([part, css]) => [part, values.get(css.slice("var(".length, -1))]))]));
+    expect(written).toEqual(Object.fromEntries(Object.entries(TEXT_STYLES).map(([name, style]) =>
+      [name, Object.fromEntries(Object.entries(style).map(([part, v]) => [part, part === "fontFamily" ? "system-ui,sans-serif" : String(v)]))])));
   });
 });
 

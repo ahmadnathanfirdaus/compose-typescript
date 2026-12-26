@@ -1,12 +1,12 @@
-import { widgetCss } from "../../style/css-registry.ts";
-import { Colors, Motion, Shapes } from "../../style/theme.ts";
+import { widgetCss } from "../../framework.ts";
+import { Colors, Motion, Shapes } from "../theme/theme.ts";
 
 const CELL = ":is(td,th)";
 const HEADER_TOP = "calc(var(--k-top-bar-height,0px) + env(safe-area-inset-top,0px))";
 
 /** Written as rules, because container queries, pinned columns, and the change to cards cannot be atomic classes. */
 export const useTableCss = widgetCss("data-table", [
-  "[data-k-dt]{container:k-dt/inline-size;--k-dt-surface:var(--k-surface);--k-dt-pad:12px}[data-k-dt=compact]{--k-dt-pad:4px}",
+  "[data-k-dt]{container:k-dt/inline-size;--k-dt-surface:var(--ui-colors-surface);--k-dt-pad:12px}[data-k-dt=compact]{--k-dt-pad:4px}",
   "[data-k-dt-card-only]{display:none}",
   // Without its own height only the sideways direction scrolls. The other one has to say so, or it counts as scrolling too.
   "[data-k-dt-box]{overflow:auto hidden;overscroll-behavior-x:contain;border-radius:inherit}[data-k-dt-box=tall]{overflow:auto;overscroll-behavior:contain;scroll-padding-top:52px}",

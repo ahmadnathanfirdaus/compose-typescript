@@ -1,7 +1,5 @@
-import {
-  Colors, Column, DisposableEffect, HighlightedText, LocalRouter, Modifier, SearchBar, SearchSuggestion, SearchSuggestionList, Text, flushSync, key, mutableStateOf,
-  remember, widgetCss,
-} from "compose-typescript";
+import { Column, DisposableEffect, LocalRouter, Modifier, flushSync, key, mutableStateOf, remember, widgetCss } from "compose-typescript";
+import { Colors, HighlightedText, SearchBar, SearchSuggestion, SearchSuggestionList, Text } from "compose-typescript/ui";
 import { needsScript } from "../article/code-block.ts";
 import { Type } from "../theme/theme.ts";
 import type { SearchEntry } from "./entries.ts";
@@ -35,7 +33,7 @@ const isTyping = (target: EventTarget | null): boolean => target instanceof HTML
 /** The ring goes around the whole field. Around the text alone it is cut off by the edges. */
 const useSearchCss = widgetCss("site-search", [
   "[data-site-search] input:focus-visible{outline:none}",
-  "@media (min-width:48rem){[data-site-search]:has(input:focus-visible)>div:first-child{outline:2px solid var(--k-primary);outline-offset:1px}}",
+  "@media (min-width:48rem){[data-site-search]:has(input:focus-visible)>div:first-child{outline:2px solid var(--ui-colors-primary);outline-offset:1px}}",
 ]);
 
 export const SearchBox = () => {

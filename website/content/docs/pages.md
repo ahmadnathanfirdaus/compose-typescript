@@ -19,7 +19,8 @@ A fixed name wins over one in brackets. The folder must be called `pages`, and t
 ## What a page exports
 
 ```ts src/pages/projects/[slug].ts
-import { Text, notFound, type LoadContext, type PageMetaBuilder, type PageProps } from "compose-typescript";
+import { notFound, type LoadContext, type PageMetaBuilder, type PageProps } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { findProject, listProjects } from "../../data/projects.ts";
 
 export const staticPaths = async () => (await listProjects()).map(({ slug }) => ({ slug }));

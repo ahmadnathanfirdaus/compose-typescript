@@ -40,6 +40,7 @@ const decode = (text: string): string => {
 /** A name is only a name: no folders and no control characters. */
 const cleanName = (name: string): string => name.replace(/^.*[\\/]/, "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
 
+/** The name the server gives a file, or else the last part of the address. */
 export const fileNameOf = (response: Response, url: string): string => {
   const header = response.headers.get("Content-Disposition") ?? "";
   const encoded = /filename\*\s*=\s*(?:utf-8|iso-8859-1)'[^']*'([^;]+)/i.exec(header)?.[1];

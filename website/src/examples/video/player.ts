@@ -1,9 +1,7 @@
-import {
-  Arrangement, Button, Modifier, Row, Text, publicUrl,
-} from "compose-typescript";
-import {
-  VideoPlayer, formatMediaTime, rememberPlayerState,
-} from "compose-typescript/video";
+import { Arrangement, Modifier, Row, publicUrl } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
+import { formatMediaTime, rememberPlayerState } from "compose-typescript/video";
+import { VideoPlayer } from "compose-typescript/ui/video";
 
 const Clip = () => {
   const player = rememberPlayerState();

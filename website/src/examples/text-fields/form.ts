@@ -1,7 +1,7 @@
 import {
-  Arrangement, Button, Column, Form, Modifier, Text, TextField, mutableStateOf,
-  remember,
+  Arrangement, Column, Form, Modifier, mutableStateOf, remember,
 } from "compose-typescript";
+import { Button, Text, TextField } from "compose-typescript/ui";
 
 const SignUp = () => {
   const email = remember(() => mutableStateOf(""));

@@ -1,4 +1,4 @@
-import type { SortOrder } from "../../paging/remember-pagination.ts";
+import type { SortOrder } from "../../framework.ts";
 import type { CellValue, DataColumn, NumberRange } from "./types.ts";
 
 /** Without capitals and accents: "Ngurah Rai" is found with "ngurah", "Malmö" with "malmo". */

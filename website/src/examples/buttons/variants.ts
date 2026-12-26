@@ -1,6 +1,5 @@
-import {
-  Arrangement, Button, Icon, IconButton, LinkButton, Row, Text,
-} from "compose-typescript";
+import { Arrangement, Icon, Row } from "compose-typescript";
+import { Button, IconButton, LinkButton, Text } from "compose-typescript/ui";
 
 const PLUS = ["M12 5v14", "M5 12h14"];
 

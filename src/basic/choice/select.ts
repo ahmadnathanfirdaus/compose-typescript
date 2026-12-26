@@ -1,7 +1,7 @@
 import { key } from "../../runtime/composer.ts";
 import { widgetCss } from "../../style/css-registry.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Element } from "../../ui/element.ts";
+import { Element } from "../../foundation/element.ts";
 import type { ChoiceProps } from "./choice-input.ts";
 
 export interface SelectOption {

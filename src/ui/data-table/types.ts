@@ -1,9 +1,5 @@
-import type { Content } from "../../runtime/composer.ts";
-import type { PaginationLabels, PaginationProps } from "../../paging/pagination.ts";
-import type { SortOrder } from "../../paging/remember-pagination.ts";
-import type { LazyItemKey } from "../../lazy/types.ts";
-import type { Size } from "../../style/modifier.ts";
-import type { WithModifier } from "../element.ts";
+import type { Content, SortOrder, LazyItemKey, Size, WithModifier } from "../../framework.ts";
+import type { PaginationLabels, PaginationProps } from "../paging/pagination.ts";
 import type { Option } from "../form/choice.ts";
 import type { DataTableState } from "./data-table-state.ts";
 import type { DataTableLabels } from "./data-table-labels.ts";

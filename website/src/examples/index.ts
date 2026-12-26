@@ -1,4 +1,5 @@
-import { Skeleton, lazyComposable } from "compose-typescript";
+import { lazyComposable } from "compose-typescript";
+import { Skeleton } from "compose-typescript/ui";
 
 /** Room for an example while its code is on the way. Only seen when moving between pages; the exported HTML has the example. */
 const placeholder = () => Skeleton({ height: 120 });

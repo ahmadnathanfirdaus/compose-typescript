@@ -1,6 +1,6 @@
 import type { Content } from "../../runtime/composer.ts";
 import { remember } from "../../runtime/remember.ts";
-import type { WithModifier } from "../../ui/element.ts";
+import type { WithModifier } from "../../foundation/element.ts";
 import type { Point } from "./popup-anchor.ts";
 import type { PopupPlacement } from "./popup-position.ts";
 import { PopupSurface, type PopupMotion } from "./popup-surface.ts";

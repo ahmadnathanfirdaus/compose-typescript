@@ -1,9 +1,10 @@
 import {
-  Arrangement, Button, Row, Text, key, mutableStateOf, publicUrl, remember,
+  Arrangement, Row, key, mutableStateOf, publicUrl, remember,
 } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 import {
   ImageViewer, type ImageViewerLabels, type ViewerItem,
-} from "compose-typescript/image";
+} from "compose-typescript/ui/image";
 
 const PHOTOS: ViewerItem[] = [
   {

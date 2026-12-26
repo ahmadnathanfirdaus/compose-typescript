@@ -1,7 +1,7 @@
 import type { Content } from "../../runtime/composer.ts";
 import { widgetCss } from "../../style/css-registry.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../../ui/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 
 /** What checkboxes, switches, and radio buttons share. */
 export interface ChoiceProps extends WithModifier {

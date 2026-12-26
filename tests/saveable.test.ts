@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
-  Column, LocalRouter, Text, createApp, derivedStateOf, flushSync, key, listSaver, mapSaver, mutableStateListOf, mutableStateMapOf, mutableStateOf,
+  Column, LocalRouter, createApp, derivedStateOf, flushSync, key, listSaver, mapSaver, mutableStateListOf, mutableStateMapOf, mutableStateOf,
   mutableStateSetOf, neverEqualPolicy, remember, rememberQuery, rememberSaveable, rememberSaveableStateHolder, renderComposable, retain,
   type MutableState, type SaveableOptions, type Saver, type SnapshotStateList,
 } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 import type { Router } from "../src/router/router.ts";
 import { EntryStorage, newEntryId } from "../src/saveable/entry-storage.ts";
 

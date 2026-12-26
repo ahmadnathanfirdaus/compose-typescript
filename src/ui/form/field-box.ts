@@ -1,8 +1,5 @@
-import type { Content } from "../../runtime/composer.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Colors, Motion, Shapes } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
+import { widgetCss, Modifier, Element, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
+import { Colors, Motion, Shapes } from "../theme/theme.ts";
 import { fieldBorder } from "./field.ts";
 
 /** What can be placed around the text of a field. */
@@ -22,7 +19,7 @@ export const isDecorated = (p: FieldDecoration): boolean => Boolean(p.leadingIco
 /** For an element with the attribute data-k-field: it shows the focus in place of the text inside it, because it looks like the field. */
 export const useFieldCss = widgetCss("field", [
   "@supports selector(:has(*)){[data-k-field] :is(input,textarea):focus-visible{outline:none}" +
-  "[data-k-field]:has(:is(input,textarea):focus-visible){outline:2px solid var(--k-primary);outline-offset:2px}}",
+  "[data-k-field]:has(:is(input,textarea):focus-visible){outline:2px solid var(--ui-colors-primary);outline-offset:2px}}",
 ]);
 
 const slot = Modifier.css({ display: "flex", "align-items": "center", "justify-content": "center", "min-width": "44px", "flex-shrink": "0" }).color(Colors.muted);

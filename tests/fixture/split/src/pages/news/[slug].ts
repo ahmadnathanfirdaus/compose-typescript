@@ -1,4 +1,5 @@
-import { Text, notFound, type PageProps, type ServerLoadContext } from "compose-typescript";
+import { notFound, type PageProps, type ServerLoadContext } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 
 export const rendering = "server";
 export const cacheControl = "public, s-maxage=60";

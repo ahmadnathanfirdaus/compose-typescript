@@ -1,13 +1,20 @@
-import { emit } from "../../runtime/composer.ts";
-import { Modifier, px, type Size } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
-import type { WithModifier } from "../element.ts";
-import { Divider } from "../layout/box.ts";
+import { emit, Modifier, px, type Size, type WithModifier } from "../../framework.ts";
+import { Colors } from "../theme/theme.ts";
 
 export interface DividerProps extends WithModifier {
   color?: string;
   thickness?: Size;
 }
+/** A line as wide as the Column it is in. */
+export const Divider = (p: DividerProps = {}): void => {
+  emit("hr", Modifier
+    .css({ border: "0", "align-self": "stretch", "flex-shrink": "0" })
+    .height(px(p.thickness ?? 1))
+    .background(p.color ?? Colors.outline)
+    .then(p.modifier)
+    .toProps());
+};
+
 /** A line between rows, without space around it. */
 export const HorizontalDivider = (p: DividerProps = {}): void =>
   Divider({ ...p, modifier: Modifier.margin(0).then(p.modifier) });

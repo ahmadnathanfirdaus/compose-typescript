@@ -4,8 +4,9 @@ import { DisposableEffect } from "../../runtime/effects.ts";
 import { remember } from "../../runtime/remember.ts";
 import type { MutableState } from "../../runtime/state.ts";
 import { widgetCss } from "../../style/css-registry.ts";
+import { FOCUS_COLOR } from "../../style/focus-color.ts";
 import type { ModifierChain } from "../../style/modifier.ts";
-import { Element } from "../../ui/element.ts";
+import { Element } from "../../foundation/element.ts";
 import type { TextElement } from "./text-input.ts";
 
 /** What a decoration can follow. The value is not in here, because it belongs to whoever draws the field. */
@@ -24,7 +25,7 @@ const useDecorationCss = widgetCss("text-decoration", [
   "[data-k-decorated]{width:100%;min-width:0;flex:1 9999 auto;margin:0;padding:0;border:0;background:none;appearance:none}",
   "[data-k-decorated]::-webkit-search-cancel-button{display:none}",
   "@supports selector(:has(*)){[data-k-decorated]:focus-visible{outline:none}" +
-  "[data-k-decoration]:has([data-k-decorated]:focus-visible){outline:2px solid var(--k-primary);outline-offset:2px}}",
+  `[data-k-decoration]:has([data-k-decorated]:focus-visible){outline:2px solid ${FOCUS_COLOR};outline-offset:2px}}`,
 ]);
 
 const APART = "dialog,[popover]";

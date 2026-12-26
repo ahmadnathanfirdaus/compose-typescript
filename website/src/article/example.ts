@@ -1,4 +1,5 @@
-import { Colors, Element, Modifier, Text, type Content } from "compose-typescript";
+import { Element, Modifier, type Content } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { Token } from "../content/highlight.ts";
 import { examples } from "../examples/index.ts";
 import { Type } from "../theme/theme.ts";

@@ -1,20 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Text, createManualFrameClock, flushSync, mutableStateOf, renderComposable, renderToString, setFrameClock,
+  createManualFrameClock, flushSync, mutableStateOf, renderComposable, renderToString, setFrameClock,
   type Composition, type Content, type ManualFrameClock,
 } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 
 const estimateSize = vi.hoisted(() => vi.fn());
 vi.mock("../src/image/estimate-size.ts", () => ({ estimateSize }));
 
+import { ImageCropperState, readImageQuality } from "../src/image/index.ts";
 import {
-  ImageCropper, ImageCropperState, ImageQualityPicker, ImageViewer, readImageQuality,
-  type ImageCropperProps, type ImageViewerProps, type ViewerItem,
-} from "../src/image/index.ts";
+  ImageCropper, ImageQualityPicker, ImageViewer, type ImageCropperProps,
+  type ImageViewerProps, type ViewerItem,
+} from "../src/ui/image/index.ts";
 import { planImage } from "../src/image/processing/plan.ts";
-import { fitView, pictureTransform, type CropView } from "../src/image/ui/crop-geometry.ts";
-import { pageAfterSwipe } from "../src/image/ui/viewer-gestures.ts";
-import { fittedSize, zoomAround, zoomRules } from "../src/image/ui/viewer-zoom.ts";
+import { fitView, pictureTransform, type CropView } from "../src/image/crop-geometry.ts";
+import { pageAfterSwipe } from "../src/ui/image/viewer-gestures.ts";
+import { fittedSize, zoomAround, zoomRules } from "../src/ui/image/viewer-zoom.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;

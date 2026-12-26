@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  LaunchedEffect, Text, UiState, ViewModel, flushSync, mutableStateOf, rememberViewModel, renderComposable, renderToString,
+  LaunchedEffect, UiState, ViewModel, flushSync, mutableStateOf, rememberViewModel, renderComposable, renderToString,
 } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 import { HttpError, createHttpClient } from "../src/network/index.ts";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });

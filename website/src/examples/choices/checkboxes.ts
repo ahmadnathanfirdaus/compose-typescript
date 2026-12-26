@@ -1,7 +1,7 @@
 import {
-  Checkbox, Column, Modifier, Switch, TriStateCheckbox, key, mutableStateOf,
-  remember, toggleableStateOf,
+  Column, Modifier, key, mutableStateOf, remember, toggleableStateOf,
 } from "compose-typescript";
+import { Checkbox, Switch, TriStateCheckbox } from "compose-typescript/ui";
 
 const TOPICS = ["Comments", "Messages", "Events"];
 

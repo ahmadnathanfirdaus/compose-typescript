@@ -1,6 +1,4 @@
-import { prefersReducedMotion } from "../../animation/reduced-motion.ts";
-import { remember } from "../../runtime/remember.ts";
-import { mutableStateOf } from "../../runtime/state.ts";
+import { prefersReducedMotion, remember, mutableStateOf } from "../../framework.ts";
 import { itemStyleAt, keyframesOf, nearestStop, planCarousel, stopsOf, type CarouselItemStyle, type CarouselPlan, type CarouselVariant } from "./carousel-layout.ts";
 
 export interface TrackOptions {

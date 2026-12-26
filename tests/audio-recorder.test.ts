@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AudioPlayer, rememberAudioPlayerState, rememberAudioRecorder, type AudioPlayerState, type AudioRecorderOptions, type AudioRecorderState } from "../src/audio/index.ts";
+import { rememberAudioPlayerState, rememberAudioRecorder, type AudioPlayerState, type AudioRecorderOptions, type AudioRecorderState } from "../src/audio/index.ts";
+import { AudioPlayer } from "../src/ui/audio/index.ts";
 import { captureAsWav, wavFile } from "../src/audio/wav-capture.ts";
 import { createFakeAudioDecoder, createFakePlayback, createFakeRecorder } from "../src/audio/testing.ts";
 import { createFakeMediaDevices, replaceInBrowser, type FakeMediaOptions } from "../src/device/testing.ts";

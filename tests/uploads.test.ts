@@ -1,7 +1,8 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Text, flushSync, renderComposable, snapshotFlow } from "../src/index.ts";
+import { flushSync, renderComposable, snapshotFlow } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 import {
   checkFile, createUploadManager, formatBytes, localUploadRecords, matchesAccept, uploadRecordKey,
   type PlainUpload, type ResumableSession, type ResumableTransport, type UploadHandle, type UploadManagerConfig, type UploadStatus,

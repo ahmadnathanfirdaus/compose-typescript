@@ -1,11 +1,6 @@
-import type { Content } from "../../runtime/composer.ts";
-import { DisposableEffect } from "../../runtime/effects.ts";
-import { rememberElementRef } from "../../runtime/remember.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier, px } from "../../style/modifier.ts";
-import { Colors, Motion } from "../../style/theme.ts";
+import { DisposableEffect, rememberElementRef, widgetCss, Modifier, px, Element, type Content } from "../../framework.ts";
+import { Colors, Motion } from "../theme/theme.ts";
 import { contentColorFor } from "../content/content-color.ts";
-import { Element } from "../element.ts";
 import type { DismissibleNavigationDrawerProps } from "./navigation-drawer.ts";
 
 const MODAL = "[data-k-drawer=modal]";
@@ -14,7 +9,7 @@ const slide = (name: string) => `${name} ${Motion.medium} ${Motion.standard}`;
 const discrete = `overlay ${Motion.medium} allow-discrete,display ${Motion.medium} allow-discrete`;
 const useModalCss = widgetCss("modal-drawer", [
   `${MODAL}{--k-away:-100%;margin:0;margin-inline-end:auto;height:100dvh}[dir=rtl] ${MODAL}{--k-away:100%}`,
-  `${MODAL}::backdrop{background:var(--k-scrim)}`,
+  `${MODAL}::backdrop{background:var(--ui-colors-scrim)}`,
   `@media (prefers-reduced-motion:no-preference){${MODAL}{translate:var(--k-away) 0;transition:${slide("translate")},${discrete}}` +
     `${MODAL}::backdrop{opacity:0;transition:${slide("opacity")},${discrete}}` +
     `${MODAL}[open]{translate:0 0}${MODAL}[open]::backdrop{opacity:1}` +

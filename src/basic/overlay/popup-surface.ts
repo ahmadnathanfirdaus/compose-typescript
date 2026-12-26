@@ -4,7 +4,7 @@ import { DisposableEffect } from "../../runtime/effects.ts";
 import { remember, rememberUpdatedState } from "../../runtime/remember.ts";
 import type { State } from "../../runtime/state.ts";
 import { Modifier } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../../ui/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 import { holds } from "./holds.ts";
 import { isInLayerAbove, isTopLayer, pushLayer } from "./layers.ts";
 import { elementAt, followAnchor, type Point } from "./popup-anchor.ts";

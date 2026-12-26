@@ -1,10 +1,5 @@
-import type { ElementRef } from "../../host/types.ts";
-import { flushSync } from "../../runtime/composer.ts";
-import type { State } from "../../runtime/state.ts";
-import { screenFrom } from "../../style/breakpoints.ts";
-import { addBackEntry } from "../../basic/overlay/back-entry.ts";
-import { isTopLayer, pushLayer } from "../../basic/overlay/layers.ts";
-import { lockPageScroll } from "../../basic/overlay/page-scroll.ts";
+import { flushSync, screenFrom, type ElementRef, type State } from "../../framework.ts";
+import { addBackEntry, isTopLayer, pushLayer, lockPageScroll } from "../../building-blocks/index.ts";
 
 /** Screens from this width on, named like the methods of Modifier. */
 export type SearchWidth = "sm" | "md" | "lg";

@@ -5,7 +5,8 @@ A TypeScript web framework that is written like Jetpack Compose. The result is p
 Status: **prototype**. So far it runs a company website exported to HTML, and a social network that runs as an app in the browser. It is not ready for large production apps.
 
 ```ts
-import { Button, Column, Modifier, Text, mutableStateOf, remember } from "compose-typescript";
+import { Column, Modifier, mutableStateOf, remember } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 
 const HomePage = () => {
   const count = remember(() => mutableStateOf(0));
@@ -84,6 +85,7 @@ cd create && npm publish
 
 ```text
 create/                npm create compose-typescript, and its templates
+cli/                   npx compose-typescript migrate
 plugin/                Vite plugin: call-site keys, lambda memoization, HTML export, server output, hot reload, PWA
 src/runtime/           state, composer, remember, effects
 src/saveable/          rememberSaveable, retain
@@ -91,7 +93,10 @@ src/host/              render targets: the browser DOM and an HTML string
 src/style/             Modifier, theme, atomic CSS
 src/animation/         springs, tweens, transitions
 src/html/              typed HTML attributes
-src/ui/                widgets: layout, text, media, form, navigation, overlay, feedback, display
+src/foundation/        elements, layout, pictures, drag and drop, without a look
+src/basic/             behavior without a look: buttons, fields, dialogs, menus, tables
+src/building-blocks/   what Basic components are made of, for packages of components
+src/ui/                Compose UI: the components with a look, and their theme
 src/lazy/, src/paging/ long lists and paged data
 src/router/            routes from the pages folder
 src/app/               createApp, <head>, sitemap, pages per request
@@ -102,7 +107,9 @@ src/network/           HttpClient, realtime connection
 src/testing/           helpers for testing apps
 ```
 
-Larger features have their own import, so apps only load what they use: `compose-typescript/network`, `/files`, `/image`, `/video`, `/audio`, `/permissions`, `/device`, `/date`, `/pwa`.
+The framework (`compose-typescript`) and its design system, Compose UI (`compose-typescript/ui`), are two things. The framework has no look, and an app that only uses that downloads nothing of Compose UI. `npx compose-typescript migrate` changes the imports of an app that was written for 0.1.
+
+Larger features have their own import, so apps only load what they use: `compose-typescript/network`, `/files`, `/image`, `/video`, `/audio`, `/permissions`, `/device`, `/date`, `/pwa`. What people see of them is in `compose-typescript/ui/files`, `/ui/image`, `/ui/video`, `/ui/audio`, and `/ui/date`.
 
 What comes next is in [docs/roadmap.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/roadmap.md). What still needs a check on a phone or in Safari is in [docs/device-checks.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/device-checks.md).
 

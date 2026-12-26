@@ -1,16 +1,12 @@
-import type { ElementRef } from "../../host/types.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { rememberElementRef, rememberId } from "../../runtime/remember.ts";
-import { Alignment, Arrangement } from "../../style/arrangement.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Typography } from "../../style/theme.ts";
+import {
+  rememberElementRef, rememberId, Alignment, Arrangement, Modifier, Box, Column, Row, type ElementRef, type Content,
+} from "../../framework.ts";
+import { ModalSurface, type ModalProps } from "../../building-blocks/index.ts";
+import { Colors, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
-import { Box } from "../layout/box.ts";
-import { Column, Row } from "../layout/flex.ts";
 import { Text } from "../text/text.ts";
 import { centered } from "./dialog.ts";
-import { ModalSurface, type ModalProps } from "./modal-surface.ts";
 
 export interface AlertDialogProps extends ModalProps {
   /** Say what will happen: "Delete this post?". */

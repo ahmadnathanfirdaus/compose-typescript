@@ -1,6 +1,6 @@
 import type { Content } from "../../runtime/composer.ts";
 import { widgetCss } from "../../style/css-registry.ts";
-import { Element } from "../../ui/element.ts";
+import { Element } from "../../foundation/element.ts";
 
 /** The same as the sort of rememberPagination(). */
 export interface TableSort {

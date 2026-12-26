@@ -1,8 +1,10 @@
 import {
-  Badge, Button, Colors, Column, DismissibleNavigationDrawer, Icon,
-  ModalNavigationDrawer, Modifier, NavigationDrawerItem, Row, Text, key,
-  mutableStateOf, remember,
+  Column, Icon, Modifier, Row, key, mutableStateOf, remember,
 } from "compose-typescript";
+import {
+  Badge, Button, Colors, DismissibleNavigationDrawer, ModalNavigationDrawer,
+  NavigationDrawerItem, Text,
+} from "compose-typescript/ui";
 
 const INBOX = ["M4 13V5h16v8", "M4 13h5l1 3h4l1-3h5v6H4z"];
 const FOLDERS = ["Inbox", "Sent", "Trash"];

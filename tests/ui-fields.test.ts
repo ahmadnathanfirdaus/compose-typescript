@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  FieldIconButton, NumberVisualTransformation, PasswordVisualTransformation, PatternVisualTransformation, RangeSlider, SecureTextField, Text, TextArea,
-  TextField, TriStateCheckbox, VerticalSlider, allCaps, digitsOnly, flushSync, keepOnly, mutableStateOf, renderComposable, renderToString, toggleableStateOf,
-  type Composition, type Content, type TextFieldProps, type ToggleableState, type VisualTransformation,
+  NumberVisualTransformation, PasswordVisualTransformation, PatternVisualTransformation, allCaps, digitsOnly, flushSync, keepOnly, mutableStateOf,
+  renderComposable, renderToString, toggleableStateOf, type Composition, type Content, type ToggleableState, type VisualTransformation,
 } from "../src/index.ts";
-import { moveEnd, nearestEnd, snapToStep } from "../src/ui/form/slider-parts.ts";
-import { applyEdit } from "../src/ui/form/text-edit.ts";
+import {
+  FieldIconButton, RangeSlider, SecureTextField, Text, TextArea, TextField, TriStateCheckbox, VerticalSlider, type TextFieldProps,
+} from "../src/ui/index.ts";
+import { moveEnd, nearestEnd, snapToStep } from "../src/basic/choice/slider-math.ts";
+import { applyEdit } from "../src/basic/text/text-edit.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;

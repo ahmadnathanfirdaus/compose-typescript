@@ -1,4 +1,5 @@
-import { Box, DropdownMenu, DropdownMenuGroup, DropdownMenuRadioItem, Icon, IconButton, Modifier, Text, key, mutableStateOf, remember, rememberColorMode, setColorMode, type ColorMode } from "compose-typescript";
+import { Box, Icon, Modifier, key, mutableStateOf, remember, rememberColorMode, setColorMode, type ColorMode } from "compose-typescript";
+import { DropdownMenu, DropdownMenuGroup, DropdownMenuRadioItem, IconButton, Text } from "compose-typescript/ui";
 import { needsScript } from "../article/code-block.ts";
 
 const MODES: { mode: ColorMode; label: string }[] = [{ mode: "system", label: "Same as device" }, { mode: "light", label: "Light" }, { mode: "dark", label: "Dark" }];

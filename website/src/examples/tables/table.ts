@@ -1,6 +1,5 @@
-import {
-  Column, Modifier, Pagination, Table, mutableStateOf, remember,
-} from "compose-typescript";
+import { Column, Modifier, mutableStateOf, remember } from "compose-typescript";
+import { Pagination, Table } from "compose-typescript/ui";
 
 const FERRIES = Array.from({ length: 23 }, (_, i) => ({
   id: i + 1,

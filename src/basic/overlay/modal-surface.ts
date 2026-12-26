@@ -3,7 +3,7 @@ import { DisposableEffect } from "../../runtime/effects.ts";
 import { remember, rememberUpdatedState } from "../../runtime/remember.ts";
 import { widgetCss } from "../../style/css-registry.ts";
 import { Modifier } from "../../style/modifier.ts";
-import { Element } from "../../ui/element.ts";
+import { Element } from "../../foundation/element.ts";
 import { holds } from "./holds.ts";
 import { ModalController, type ModalParts, type ModalProps } from "./modal-controller.ts";
 import { rememberWhileOpen } from "./presence.ts";

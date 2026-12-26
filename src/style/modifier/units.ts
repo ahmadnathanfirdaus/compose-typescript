@@ -1,5 +1,6 @@
 /** Numbers mean px. Strings pass through unchanged: "50%", "2rem", "auto". */
 export type Size = number | string;
+/** A number as px, a string as it is. */
 export const px = (v: Size) => (typeof v === "number" ? `${v}px` : v);
 
 export interface Sides {

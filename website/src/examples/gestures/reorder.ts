@@ -1,7 +1,8 @@
 import {
-  Alignment, Box, Colors, Icon, Modifier, ReorderableColumn, Row, Shapes, Text,
-  moveItem, mutableStateOf, remember, type ReorderLabels,
+  Alignment, Box, Icon, Modifier, ReorderableColumn, Row, moveItem,
+  mutableStateOf, remember, type ReorderLabels,
 } from "compose-typescript";
+import { Colors, Shapes, Text } from "compose-typescript/ui";
 
 const GRIP = [
   "M9 6h.01",

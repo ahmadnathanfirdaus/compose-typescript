@@ -1,8 +1,6 @@
-import type { Content } from "../../runtime/composer.ts";
-import { Alignment, type Arrangement } from "../../style/arrangement.ts";
-import { Modifier, px, type Sides, type Size } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
-import { splitArgs, type ContainerWidget } from "../element.ts";
+import { Alignment, Modifier, px, type Content, type Arrangement, type Sides, type Size } from "../../framework.ts";
+import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 import { Surface, type SurfaceProps } from "./surface.ts";
 
 export type CardVariant = "filled" | "elevated" | "outlined";

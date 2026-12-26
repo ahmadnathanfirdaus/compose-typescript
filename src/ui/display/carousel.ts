@@ -1,17 +1,10 @@
-import { forcedShape } from "../../style/forced-colors.ts";
-import { prefersReducedMotion } from "../../animation/reduced-motion.ts";
-import { key } from "../../runtime/composer.ts";
-import { DisposableEffect } from "../../runtime/effects.ts";
-import { remember, rememberElementRef, rememberUpdatedState } from "../../runtime/remember.ts";
-import { derivedStateOf, mutableStateOf } from "../../runtime/state.ts";
-import { Alignment, Arrangement } from "../../style/arrangement.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier, px, type ModifierChain, type Size } from "../../style/modifier.ts";
-import { Colors, Motion, Shapes, Typography } from "../../style/theme.ts";
+import {
+  prefersReducedMotion, key, DisposableEffect, remember, rememberElementRef, rememberUpdatedState, derivedStateOf, mutableStateOf,
+  Alignment, Arrangement, widgetCss, Modifier, px, Element, Column, Row, Icon, type ModifierChain, type Size, type WithModifier,
+} from "../../framework.ts";
+import { forcedShape } from "../../building-blocks/index.ts";
+import { Colors, Motion, Shapes, Typography } from "../theme/theme.ts";
 import { IconButton } from "../button/button.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Column, Row } from "../layout/flex.ts";
-import { Icon } from "../media/media.ts";
 import { Text } from "../text/text.ts";
 import type { CarouselVariant } from "./carousel-layout.ts";
 import { rememberCarouselState, type CarouselState } from "./carousel-state.ts";

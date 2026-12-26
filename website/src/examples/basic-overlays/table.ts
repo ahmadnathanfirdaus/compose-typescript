@@ -1,6 +1,7 @@
 import {
-  BasicTable, Colors, Modifier, mutableStateOf, remember, type TableSort,
+  BasicTable, Modifier, mutableStateOf, remember, type TableSort,
 } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 
 const PEAKS = [
   { name: "Kerinci", height: 3805 },

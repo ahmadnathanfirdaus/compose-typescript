@@ -1,6 +1,6 @@
 import { remember, rememberUpdatedState } from "../../runtime/remember.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import type { WithModifier } from "../../ui/element.ts";
+import type { WithModifier } from "../../foundation/element.ts";
 import { SliderDrag, type DragTarget } from "./slider-drag.ts";
 import { isDrawn, RangeInput, SliderLayout, thumbSizeOf, upright, type SliderInput, type SliderOrientation, type SliderSlots } from "./slider-layout.ts";
 import { snapToStep } from "./slider-math.ts";

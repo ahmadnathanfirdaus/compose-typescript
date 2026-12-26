@@ -1,7 +1,7 @@
 import {
-  Box, Button, Colors, Column, Modifier, SwipeToDismissBox, Text, key,
-  mutableStateOf, remember,
+  Box, Column, Modifier, key, mutableStateOf, remember,
 } from "compose-typescript";
+import { Button, Colors, SwipeToDismissBox, Text } from "compose-typescript/ui";
 
 const ALL = ["Water the fern", "Call the ferry office", "Buy rice"];
 

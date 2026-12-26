@@ -3,7 +3,7 @@ import { remember, rememberElementRef, rememberUpdatedState } from "../../runtim
 import type { State } from "../../runtime/state.ts";
 import { LocalRouter, type Router } from "../../router/router.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../../ui/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 import { fadeIn, fadeOut, slideInHorizontally, slideOutHorizontally, type EnterTransition, type ExitTransition } from "../enter-exit.ts";
 import { PresenceAnimator } from "../presence-animator.ts";
 import { prefersReducedMotion } from "../reduced-motion.ts";

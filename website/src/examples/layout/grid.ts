@@ -1,4 +1,5 @@
-import { Colors, Grid, Modifier, Shapes, Text, key } from "compose-typescript";
+import { Grid, Modifier, key } from "compose-typescript";
+import { Colors, Shapes, Text } from "compose-typescript/ui";
 
 const ROOMS = ["Kitchen", "Garden", "Library", "Workshop", "Attic", "Cellar"];
 

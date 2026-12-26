@@ -1,8 +1,8 @@
 import {
-  AnimatedContent, Button, Column, Element, Modifier, Row, Shapes,
-  SharedTransitionLayout, Text, Typography, key, mutableStateOf, remember,
-  sharedElement,
+  AnimatedContent, Column, Element, Modifier, Row, SharedTransitionLayout, key,
+  mutableStateOf, remember, sharedElement,
 } from "compose-typescript";
+import { Button, Shapes, Text, Typography } from "compose-typescript/ui";
 
 const COLORS = {
   Moss: "oklch(0.5 0.09 140)",

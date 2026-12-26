@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Carousel, Text, flushSync, rememberCarouselState, renderComposable, renderToString, type CarouselProps, type CarouselState, type Composition } from "../src/index.ts";
+import { flushSync, renderComposable, renderToString, type Composition } from "../src/index.ts";
+import { Carousel, Text, rememberCarouselState, type CarouselProps, type CarouselState } from "../src/ui/index.ts";
 import { itemStyleAt, keyframesOf, nearestStop, planCarousel, stopsOf, type CarouselMeasure } from "../src/ui/display/carousel-layout.ts";
 
 const near = (value: number) => Math.round(value * 100) / 100;

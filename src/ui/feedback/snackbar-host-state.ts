@@ -1,4 +1,4 @@
-import { mutableStateOf, type State } from "../../runtime/state.ts";
+import { mutableStateOf, type State } from "../../framework.ts";
 
 export interface SnackbarMessage {
   text: string;

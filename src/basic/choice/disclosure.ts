@@ -3,7 +3,7 @@ import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/comp
 import { remember, rememberId, rememberUpdatedState } from "../../runtime/remember.ts";
 import { mutableStateOf } from "../../runtime/state.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../../ui/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 
 /** Parts with the same name open one at a time. */
 const LocalGroup = compositionLocalOf<string | undefined>(() => undefined);

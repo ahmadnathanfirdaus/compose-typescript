@@ -1,7 +1,5 @@
-import { key, type Content } from "../../runtime/composer.ts";
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
-import { Element } from "../element.ts";
+import { key, Modifier, Element, type Content, type ModifierChain } from "../../framework.ts";
+import { Colors } from "../theme/theme.ts";
 import { Skeleton } from "../feedback/progress.ts";
 import { Text } from "../text/text.ts";
 

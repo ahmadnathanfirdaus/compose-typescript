@@ -1,4 +1,4 @@
-import { Text, Typography } from "compose-typescript";
+import { Text, Typography } from "compose-typescript/ui";
 
 export const meta = { title: "About", description: "What this website is about." };
 

@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  AlertDialog, BottomSheetScaffold, Box, Button, Dialog, Drawer, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuGroup, DropdownMenuItem,
-  DropdownMenuRadioItem, DropdownSubMenu, Element, FullScreenDialog, ModalBottomSheet, Modifier, Popup, RichTooltip, SheetState, Text, Tooltip,
-  flushSync, mutableStateOf, rememberElementRef, renderComposable, renderToString, type Composition, type Content,
+  Box, Element, Modifier, SheetState, flushSync, mutableStateOf, rememberElementRef, renderComposable, renderToString, type Composition,
+  type Content,
 } from "../src/index.ts";
+import {
+  AlertDialog, BottomSheetScaffold, Button, Dialog, Drawer, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuGroup, DropdownMenuItem,
+  DropdownMenuRadioItem, DropdownSubMenu, FullScreenDialog, ModalBottomSheet, Popup, RichTooltip, Text, Tooltip,
+} from "../src/ui/index.ts";
 import { observeRuns } from "../src/runtime/composer.ts";
-import { addBackEntry } from "../src/ui/overlay/back-entry.ts";
-import { lockPageScroll } from "../src/ui/overlay/page-scroll.ts";
-import { positionPopup, type PositionInput } from "../src/ui/overlay/popup-position.ts";
+import { addBackEntry } from "../src/basic/overlay/back-entry.ts";
+import { lockPageScroll } from "../src/basic/overlay/page-scroll.ts";
+import { positionPopup, type PositionInput } from "../src/basic/overlay/popup-position.ts";
 
 /** happy-dom has no top layer and does not run animations, so both are recorded here. */
 class FakeAnimation {

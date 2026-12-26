@@ -1,4 +1,5 @@
-import { Image, Modifier, Shapes, publicUrl } from "compose-typescript";
+import { Image, Modifier, publicUrl } from "compose-typescript";
+import { Shapes } from "compose-typescript/ui";
 
 const Photo = () => {
   Image({

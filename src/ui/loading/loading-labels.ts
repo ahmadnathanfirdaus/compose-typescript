@@ -1,4 +1,4 @@
-import { compositionLocalOf } from "../../runtime/composition-local.ts";
+import { compositionLocalOf } from "../../framework.ts";
 
 /** Words used while loading. The framework has none of its own, because it does not know the language. */
 export interface LoadingLabels {

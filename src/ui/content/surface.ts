@@ -1,11 +1,8 @@
-import { useForcedColors } from "../../style/forced-colors.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { Modifier, type ModifierChain, type Size } from "../../style/modifier.ts";
-import { selectedAttribute } from "../../style/modifier/semantics.ts";
-import { Colors } from "../../style/theme.ts";
-import { Element, splitArgs, type ContainerWidget, type WithTag } from "../element.ts";
+import { Modifier, Element, type Content, type ModifierChain, type Size, type WithTag } from "../../framework.ts";
+import { useForcedColors, selectedAttribute, splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
+import { Colors, type Elevation } from "../theme/theme.ts";
 import { contentColorFor } from "./content-color.ts";
-import { shadowOf, type Elevation } from "./elevation.ts";
+import { shadowOf } from "./elevation.ts";
 import { Pressable, type PressableProps } from "./pressable.ts";
 import { stateLayer } from "./state-layer.ts";
 

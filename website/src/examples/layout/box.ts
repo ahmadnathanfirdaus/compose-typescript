@@ -1,4 +1,5 @@
-import { Alignment, Box, Colors, Modifier, Shapes, Text } from "compose-typescript";
+import { Alignment, Box, Modifier } from "compose-typescript";
+import { Colors, Shapes, Text } from "compose-typescript/ui";
 
 const Poster = () => {
   Box(

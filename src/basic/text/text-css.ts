@@ -1,4 +1,4 @@
-import type { TextStyle } from "../../style/theme.ts";
+import type { TextStyle } from "../../style/text-style.ts";
 
 export interface TextLook {
   /** Merged with the style from ProvideTextStyle(): what is set here wins. */

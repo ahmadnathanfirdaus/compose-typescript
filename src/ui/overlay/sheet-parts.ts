@@ -1,11 +1,6 @@
-import { scrollStop } from "../../basic/overlay/scroll-stop.ts";
-import { dragsSheet, SheetScroll } from "../../basic/overlay/sheet-drag.ts";
-import type { SheetState } from "../../basic/overlay/sheet-state.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { remember } from "../../runtime/remember.ts";
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
+import { remember, Modifier, Element, type SheetState, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
+import { scrollStop, dragsSheet, SheetScroll } from "../../building-blocks/index.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 
 export const sheetLook = Modifier
   .css({ display: "flex", "flex-direction": "column", "min-height": "0", "border-radius": `${Shapes.extraLarge} ${Shapes.extraLarge} 0 0`, overflow: "hidden" })

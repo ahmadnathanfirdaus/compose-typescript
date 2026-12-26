@@ -1,7 +1,7 @@
 import {
-  Alignment, Arrangement, Colors, Column, HorizontalDivider, Modifier, Row, Spacer,
-  Text,
+  Alignment, Arrangement, Column, Modifier, Row, Spacer,
 } from "compose-typescript";
+import { Colors, HorizontalDivider, Text } from "compose-typescript/ui";
 
 const Line = (name: string, price: string) => {
   Row(

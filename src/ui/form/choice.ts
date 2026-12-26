@@ -1,17 +1,9 @@
-import { BasicCheckbox } from "../../basic/choice/checkbox.ts";
-import { BasicRadio, BasicRadioGroup } from "../../basic/choice/radio.ts";
-import { BasicSelect } from "../../basic/choice/select.ts";
-import { BasicSlider } from "../../basic/choice/slider.ts";
-import { forcedShape } from "../../style/forced-colors.ts";
-import { key } from "../../runtime/composer.ts";
-import { rememberId } from "../../runtime/remember.ts";
-import { Alignment, Arrangement } from "../../style/arrangement.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Typography } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Box } from "../layout/box.ts";
-import { Column, Row } from "../layout/flex.ts";
-import { Icon } from "../media/media.ts";
+import {
+  BasicCheckbox, BasicRadio, BasicRadioGroup, BasicSelect, BasicSlider, key, rememberId, Alignment, Arrangement, Modifier, Element, Box,
+  Column, Row, Icon, type WithModifier,
+} from "../../framework.ts";
+import { forcedShape } from "../../building-blocks/index.ts";
+import { Colors, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import { touchSize, useTouchCss } from "../overlay/touch-size.ts";
 import { FieldFrame, fieldAria, fieldLook, type FieldProps } from "./field.ts";

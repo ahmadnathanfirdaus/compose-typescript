@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  CircularProgressIndicator, CompositionLocalProvider, Element, LinearProgressIndicator, LoadingOverlay, LocalLoadingLabels, NavigationProgress,
-  SkeletonAvatar, SkeletonCard, SkeletonListItem, SkeletonTable, SkeletonText, Table, Text, UiState, UiStateContent,
-  flushSync, mutableStateOf, rememberDelayedVisible, renderComposable, renderToString,
-  type Composition, type Content, type UiStateContentProps,
+  CompositionLocalProvider, Element, UiState, flushSync, mutableStateOf, rememberDelayedVisible, renderComposable, renderToString,
+  type Composition, type Content,
 } from "../src/index.ts";
+import {
+  CircularProgressIndicator, LinearProgressIndicator, LoadingOverlay, LocalLoadingLabels, NavigationProgress, SkeletonAvatar, SkeletonCard,
+  SkeletonListItem, SkeletonTable, SkeletonText, Table, Text, UiStateContent, type UiStateContentProps,
+} from "../src/ui/index.ts";
 import { renderWithRouter } from "../src/testing/index.ts";
 
 let box: HTMLElement;

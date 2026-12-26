@@ -7,18 +7,17 @@ import { logHandled, tell, wasReported } from "../runtime/failures.ts";
 import { remember } from "../runtime/remember.ts";
 import { LocalSaveableStateRegistry } from "../saveable/registry.ts";
 import { LocalRetainedValuesStore } from "../saveable/retained-values.ts";
-import { Button } from "../ui/button/button.ts";
-import { Column } from "../ui/layout/flex.ts";
-import { Text } from "../ui/text/text.ts";
+import { Element } from "../foundation/element.ts";
 import { LocalRouter, type ActivePage, type Router } from "./router.ts";
 
 export type Layout<D = any> = (page: Content, data: D) => void;
 export type ErrorScreen = (error: unknown, retry: () => void) => void;
 
+/** Plain HTML, because the framework has no look, and what is broken may be the look of the app. */
 export const DefaultErrorScreen: ErrorScreen = (_error, retry) => {
-  Column({ as: "section" }, () => {
-    Text("This page could not be loaded.", { as: "h1" });
-    Button({ onClick: retry }, () => Text("Try again"));
+  Element("section", {}, () => {
+    Element("h1", { text: "This page could not be loaded." });
+    Element("button", { attrs: { type: "button" }, on: { click: retry }, text: "Try again" });
   });
 };
 

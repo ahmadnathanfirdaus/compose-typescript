@@ -1,7 +1,7 @@
+import { Column, Icon, Modifier } from "compose-typescript";
 import {
-  BottomAppBar, Button, Column, FloatingActionButton, Icon, IconButton, Modifier,
-  Text, TopAppBar,
-} from "compose-typescript";
+  BottomAppBar, Button, FloatingActionButton, IconButton, Text, TopAppBar,
+} from "compose-typescript/ui";
 
 const ICONS = {
   back: ["M19 12H5", "M12 19l-7-7 7-7"],

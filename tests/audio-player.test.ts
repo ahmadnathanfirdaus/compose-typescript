@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mutableStateOf, renderToString } from "../src/index.ts";
 import {
-  AudioPlayer, WaveformBar, computeWaveform, rememberAudioPlayerState, rememberPlaylistState, rememberSoundEffects,
-  type AudioPlayerProps, type AudioPlayerState, type AudioTrack, type PlaylistOptions, type PlaylistState, type SoundEffectsState,
+  computeWaveform, rememberAudioPlayerState, rememberPlaylistState, rememberSoundEffects, type AudioPlayerState, type AudioTrack,
+  type PlaylistOptions, type PlaylistState, type SoundEffectsState,
 } from "../src/audio/index.ts";
+import { AudioPlayer, WaveformBar, type AudioPlayerProps } from "../src/ui/audio/index.ts";
 import { resampleLevels, waveformOfLevels } from "../src/audio/waveform.ts";
 import { createFakeAudioDecoder, createFakePlayback, createFakeSoundOutput } from "../src/audio/testing.ts";
 import { replaceInBrowser } from "../src/device/testing.ts";

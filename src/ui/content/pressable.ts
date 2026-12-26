@@ -1,9 +1,5 @@
-import { emitButton } from "../../basic/choice/button.ts";
-import { pressReset } from "../../basic/choice/press-reset.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { Link } from "../../router/link.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../element.ts";
+import { Link, Modifier, Element, type Content, type WithModifier } from "../../framework.ts";
+import { emitButton, pressReset } from "../../building-blocks/index.ts";
 
 /** Shared by everything that is either a button or a link. */
 export interface PressableProps extends WithModifier {

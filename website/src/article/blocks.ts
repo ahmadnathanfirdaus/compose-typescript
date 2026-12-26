@@ -1,4 +1,5 @@
-import { Colors, Column, Element, Modifier, key, type ModifierChain } from "compose-typescript";
+import { Column, Element, Modifier, key, type ModifierChain } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 import type { Block, DocBlock, Inline } from "../content/blocks.ts";
 import { Type, Width } from "../theme/theme.ts";
 import { CodeBlock } from "./code-block.ts";

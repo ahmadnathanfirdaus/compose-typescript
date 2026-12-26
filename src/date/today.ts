@@ -30,10 +30,3 @@ export const rememberToday = (timeZone?: string): State<LocalDate | null> => {
   });
   return today;
 };
-
-/** false in exported HTML and in the first composition, which have to be the same. */
-export const rememberMounted = (): State<boolean> => {
-  const mounted = remember(() => mutableStateOf(false));
-  DisposableEffect(mounted, () => { mounted.value = true; });
-  return mounted;
-};

@@ -1,7 +1,7 @@
 import {
-  Column, LaunchedEffect, Modifier, PullToRefreshBox, Text, key, mutableStateOf,
-  remember,
+  Column, LaunchedEffect, Modifier, key, mutableStateOf, remember,
 } from "compose-typescript";
+import { PullToRefreshBox, Text } from "compose-typescript/ui";
 
 const News = () => {
   const headlines = remember(() =>

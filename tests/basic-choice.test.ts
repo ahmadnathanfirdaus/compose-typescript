@@ -1,11 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import {
-  Accordion, BasicAccordion, BasicButton, BasicCheckbox, BasicDisclosure, BasicRadio, BasicRadioGroup, BasicRangeSlider, BasicSelect, BasicSlider,
-  BasicSwitch, BasicTab, BasicTabList, BasicTabPanel, BasicTabs, BasicToggleButton, BasicTriStateCheckbox, Button, Checkbox, Element as Tag, IconButton,
-  IconToggleButton, Modifier, RadioGroup, RangeSlider, Select, Slider, Switch, Tabs, Text, ToggleButton, TriStateCheckbox, VerticalSlider,
-  flushSync, key, mutableStateOf, renderToString, touchTarget, type Content, type SliderMark,
+  BasicAccordion, BasicButton, BasicCheckbox, BasicDisclosure, BasicRadio, BasicRadioGroup, BasicRangeSlider, BasicSelect, BasicSlider, BasicSwitch,
+  BasicTab, BasicTabList, BasicTabPanel, BasicTabs, BasicToggleButton, BasicTriStateCheckbox, Element as Tag, Modifier, flushSync, key, mutableStateOf,
+  renderToString, touchTarget, type Content, type SliderMark,
 } from "../src/index.ts";
+import {
+  Accordion, Button, Checkbox, IconButton, IconToggleButton, RadioGroup, RangeSlider, Select, Slider, Switch, Tabs, Text, ToggleButton,
+  TriStateCheckbox, VerticalSlider,
+} from "../src/ui/index.ts";
 import {
   behavesLikeButton, behavesLikeCheckbox, behavesLikeDisclosure, behavesLikeRadioGroup, behavesLikeRangeSlider, behavesLikeSelect, behavesLikeSlider,
   behavesLikeSwitch, behavesLikeTabs, behavesLikeToggleButton, behavesLikeTriState, pointer, press, screen,
@@ -280,7 +283,7 @@ describe("every Basic choice", () => {
   /** Taking something away is no look, and neither is putting a handle in the middle of its place. */
   const NOTHING = /^(0|none|transparent|inherit|auto|calc\(var\(--k-slider-thumb\)\/-2\))$/;
   // The ring of the focus is the one of the base CSS, only moved. The options of a drawn select get back the colors of the browser.
-  const ALLOWED = ["outline:2px solid var(--k-primary,Highlight)", "outline-offset:2px", "color:CanvasText", "background:Canvas"];
+  const ALLOWED = ["outline:2px solid var(--k-ring,CanvasText)", "outline-offset:2px", "color:CanvasText", "background:Canvas"];
   it.each(Object.entries(EVERYTHING))("%s has no look", (_, App) => {
     const base = renderToString(none).css;
     const { css } = renderToString(App);
@@ -299,7 +302,7 @@ describe("every Basic choice", () => {
     const folder = "src/basic/choice";
     for (const file of readdirSync(folder)) {
       const imports = [...readFileSync(`${folder}/${file}`, "utf8").matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
-      expect(imports.filter((x) => x.includes("/ui/") && !/\/ui\/(element\.ts|layout\/)/.test(x)), file).toEqual([]);
+      expect(imports.filter((x) => x.includes("/ui/")), file).toEqual([]);
     }
   });
 });

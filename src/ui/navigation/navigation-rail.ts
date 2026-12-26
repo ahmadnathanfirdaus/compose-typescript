@@ -1,8 +1,6 @@
-import type { Content } from "../../runtime/composer.ts";
-import { Modifier, px, type ModifierChain, type Size } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
+import { Modifier, px, Element, type Content, type ModifierChain, type Size } from "../../framework.ts";
+import { Colors } from "../theme/theme.ts";
 import { contentColorFor } from "../content/content-color.ts";
-import { Element } from "../element.ts";
 import type { NavigationContainerProps } from "./navigation-bar.ts";
 import { StackedNavigationItem, type NavigationItemProps } from "./navigation-item.ts";
 

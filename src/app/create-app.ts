@@ -7,7 +7,7 @@ import { onErrorReport } from "../runtime/error-report.ts";
 import { setErrorLog, type ErrorHandler } from "../runtime/failures.ts";
 import { setBreakpoints, type Breakpoints } from "../style/breakpoints.ts";
 import type { PageStyle } from "../style/page-css.ts";
-import type { Palette } from "../style/theme.ts";
+import type { BarColors } from "./bar-colors.ts";
 import type { HeadConfig, SiteConfig } from "./head.ts";
 import { createServerApp } from "./server-app.ts";
 import { startInBrowser } from "./start-in-browser.ts";
@@ -56,8 +56,8 @@ export interface PageInfo {
 
 /** Used by the Vite plugin for HTML export and the dev server, and by the request handler of the build. */
 export interface ComposeApp {
-  /** With the defaults filled in, for the manifest of an installable app. */
-  readonly colors: { light: Palette; dark: Palette };
+  /** For the manifest of an installable app. */
+  readonly colors: BarColors;
   readonly locales: string[];
   listRoutes(): Promise<PageInfo[]>;
   /** HTML without a page in it, for addresses whose page is rendered in the browser. null when every page has HTML. */
@@ -109,5 +109,5 @@ export const createApp = <L = undefined>(options: AppOptions<L>): CreatedApp => 
     if (!container) throw new Error('index.html needs a <div id="app"></div>.');
     void startInBrowser(container, parts);
   }
-  return HAS_SERVER_CODE ? { ...createServerApp(parts), setErrorLog } : ({} as CreatedApp);
+  return HAS_SERVER_CODE ? Object.assign(createServerApp(parts), { setErrorLog }) : ({} as CreatedApp);
 };

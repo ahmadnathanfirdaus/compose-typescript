@@ -1,7 +1,8 @@
 import {
-  AnimatedVisibility, Button, Colors, Column, Modifier, Shapes, Text,
-  expandVertically, fadeIn, fadeOut, mutableStateOf, remember, shrinkVertically,
+  AnimatedVisibility, Column, Modifier, expandVertically, fadeIn, fadeOut,
+  mutableStateOf, remember, shrinkVertically,
 } from "compose-typescript";
+import { Button, Colors, Shapes, Text } from "compose-typescript/ui";
 
 const Details = () => {
   const isOpen = remember(() => mutableStateOf(false));

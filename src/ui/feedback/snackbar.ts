@@ -1,15 +1,10 @@
-import { AnimatedVisibility } from "./animated-visibility.ts";
-import { key } from "../../runtime/composer.ts";
-import { DisposableEffect } from "../../runtime/effects.ts";
-import { remember, rememberElementRef } from "../../runtime/remember.ts";
-import { Alignment, Arrangement } from "../../style/arrangement.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
+import {
+  AnimatedVisibility, key, DisposableEffect, remember, rememberElementRef, Alignment, Arrangement, Modifier, Element, Row, Icon,
+  type WithModifier,
+} from "../../framework.ts";
+import { announce, prepareLiveRegion } from "../../building-blocks/index.ts";
+import { Colors } from "../theme/theme.ts";
 import { Button, IconButton } from "../button/button.ts";
-import { announce, prepareLiveRegion } from "../gesture/drag/live-region.ts";
-import { Row } from "../layout/flex.ts";
-import { Icon } from "../media/media.ts";
 import { Text } from "../text/text.ts";
 import type { SnackbarHostState } from "./snackbar-host-state.ts";
 

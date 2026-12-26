@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LocalLocale } from "../src/i18n/locale.ts";
-import { CompositionLocalProvider, Text, createStringResources, renderToString } from "../src/index.ts";
+import { CompositionLocalProvider, createStringResources, renderToString } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 
 const id = {
   home: "Beranda",

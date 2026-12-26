@@ -1,8 +1,10 @@
 import {
-  Arrangement, Button, ButtonGroup, Column, DropdownMenuItem,
-  ExtendedFloatingActionButton, FloatingActionButton, Icon, Row, SplitButton, Text,
-  mutableStateOf, remember,
+  Arrangement, Column, Icon, Row, mutableStateOf, remember,
 } from "compose-typescript";
+import {
+  Button, ButtonGroup, DropdownMenuItem, ExtendedFloatingActionButton,
+  FloatingActionButton, SplitButton, Text,
+} from "compose-typescript/ui";
 
 const PEN = "M5 19l1-4L16 5l3 3L9 18z";
 

@@ -1,7 +1,8 @@
 import {
   Arrangement, Column, Element, LazyRow, LazyVerticalStaggeredGrid, Modifier,
-  Shapes, type ModifierChain,
+  type ModifierChain,
 } from "compose-typescript";
+import { Shapes } from "compose-typescript/ui";
 
 const Tile = (i: number, modifier: ModifierChain) => {
   Element("div", {

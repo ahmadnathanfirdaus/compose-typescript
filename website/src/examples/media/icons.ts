@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Icon, Modifier, Row } from "compose-typescript";
+import { Arrangement, Icon, Modifier, Row } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 
 /** The "d" attributes of an SVG that is drawn with lines on a field of 24 by 24. */
 const LEAF = ["M5 19C5 9 11 5 20 4c0 9-4 15-13 15", "M5 21c1-6 4-9 9-11"];

@@ -110,8 +110,9 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
         config.logger.warn(`  ${url} shows the fallback of an ErrorBoundary: ${text}`);
       }
     };
-    const template = pwa ? pwa.addTags(written, app.colors) : written;
     const routes = await explain(config, "Could not read the pages", () => app.listRoutes());
+    // After the pages, because a theme is only known once something uses it.
+    const template = pwa ? pwa.addTags(written, app.colors) : written;
     const moduleOf = (file) => join(file.startsWith("/") ? config.root : dirname(join(config.root, entry)), file).replaceAll("\\", "/");
     const files = {
       template, lazy: lazyCode.filesOfParts(),

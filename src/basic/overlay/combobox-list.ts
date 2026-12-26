@@ -1,7 +1,7 @@
 import { key } from "../../runtime/composer.ts";
 import { rememberId } from "../../runtime/remember.ts";
 import type { ModifierChain } from "../../style/modifier.ts";
-import { Element } from "../../ui/element.ts";
+import { Element } from "../../foundation/element.ts";
 import type { ComboboxOption } from "./remember-combobox.ts";
 
 /** What an option can show. */

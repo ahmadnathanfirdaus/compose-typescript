@@ -1,9 +1,11 @@
-export { Element, type ElementProps, type WithModifier, type WithTag } from "./element.ts";
-export * from "./layout/index.ts";
+/**
+ * Compose UI, the design system: components with a look, and the theme they take it from. It is made with the names of
+ * compose-typescript and compose-typescript/building-blocks, like the design system of anybody else.
+ */
+export * from "./theme/index.ts";
 export * from "./scaffold/index.ts";
 export * from "./content/index.ts";
 export * from "./text/index.ts";
-export * from "./media/index.ts";
 export * from "./button/index.ts";
 export * from "./form/index.ts";
 export * from "./navigation/index.ts";
@@ -14,3 +16,6 @@ export * from "./display/index.ts";
 export * from "./table/index.ts";
 export * from "./data-table/index.ts";
 export * from "./gesture/index.ts";
+export * from "./lazy/index.ts";
+export * from "./paging/index.ts";
+export * from "./permissions/index.ts";

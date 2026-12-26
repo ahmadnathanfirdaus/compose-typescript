@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import {
-  Button, Column, DisposableEffect, ErrorBoundary, LaunchedEffect, Link, Text, createApp, flushSync, mutableStateOf, remember,
+  Column, DisposableEffect, ErrorBoundary, LaunchedEffect, Link, createApp, flushSync, mutableStateOf, remember,
   type AppOptions, type Content, type ErrorReport,
 } from "../src/index.ts";
+import { Button, Text } from "../src/ui/index.ts";
 import { activeCompositions } from "../src/runtime/composer.ts";
 import { applyUpdate, registerModule, setReloadPage } from "../src/runtime/hot.ts";
 import { collectListeners, fakeHistory, settle } from "./fake-history.ts";

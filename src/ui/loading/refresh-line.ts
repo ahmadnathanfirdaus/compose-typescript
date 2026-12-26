@@ -1,6 +1,5 @@
-import { Modifier } from "../../style/modifier.ts";
+import { Modifier, rememberDelayedVisible } from "../../framework.ts";
 import { LinearProgressIndicator } from "../feedback/progress.ts";
-import { rememberDelayedVisible } from "./delayed-visible.ts";
 
 /** A thin line over the top edge of content that is being refreshed, so nothing moves. The parent needs a position. */
 export const RefreshLine = (active: boolean, label: string): void => {

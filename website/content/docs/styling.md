@@ -78,17 +78,19 @@ const Note = (text: string) => {
 
 ## Theme
 
-`createApp({ theme })` sets colors, fonts, corners, and speeds. You give what differs from the default.
+The components of `compose-typescript/ui` have a theme. It comes along by itself. `composeUiTheme()` gives it other values, for `createApp({ theme })`. You write what differs from the default.
 
 ```ts
-import type { Theme } from "compose-typescript";
+import { composeUiTheme } from "compose-typescript/ui";
 
-export const theme: Theme = {
-  fontFamily: "Charter, serif",
-  light: { primary: "#0b6b4a", background: "#fbfcfb" },
-  dark: { primary: "#74d3a8", background: "#101513" },
-  shapes: { medium: "6px" },
-};
+export const theme = composeUiTheme({
+  fonts: { body: "Charter, serif" },
+  colors: {
+    primary: { light: "#0b6b4a", dark: "#74d3a8" },
+    background: { light: "#fbfcfb", dark: "#101513" },
+  },
+  corners: { medium: 6 },
+});
 ```
 
 In your composables, use the names and not the values: `Colors.primary`, `Shapes.medium`, `Motion.fast`, `Typography.title`. The names are CSS variables, so changing the theme does not run any composable.
@@ -101,7 +103,7 @@ The page follows the device. `setColorMode("dark")` overrides that and remembers
 
 ### For a part of the page
 
-`MaterialTheme` takes the same options and applies them to what is inside. There is an example on the page about [providers](/components/composition).
+`ComposeUiTheme` takes the same options and applies them to what is inside. With `mode: "dark"` a part is dark on a light page. There is an example on the page about [providers](/components/composition).
 
 ## A theme of your own
 `defineTheme` gives names to the values of your app. Each one becomes a CSS variable, so a change runs no composable.
@@ -123,7 +125,7 @@ createApp({ pages, theme });
 ```
 
 Numbers mean px, and milliseconds in `motion`. Write a text for a number without a unit: `layers: { top: "10" }`.
-`page` says how the page looks where nothing else is said. `moreContrast` holds values for people who asked their device for more contrast.
+`page` says how the page looks where nothing else is said. With `ring`, `placeholder`, and `link` it also sets the colors of the focus, of empty fields, and of links. `moreContrast` holds values for people who asked their device for more contrast.
 Two themes on one page need a different `name`.
 
 ### Other values inside

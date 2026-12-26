@@ -1,4 +1,4 @@
-import { Colors, type ColorRole } from "../../style/theme.ts";
+import { Colors, type ColorRole } from "../theme/theme.ts";
 
 const ON: Partial<Record<ColorRole, ColorRole>> = {
   background: "onSurface", surface: "onSurface", surfaceVariant: "onSurface", surfaceContainer: "onSurface", surfaceContainerHigh: "onSurface",

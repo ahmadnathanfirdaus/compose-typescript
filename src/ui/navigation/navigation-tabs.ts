@@ -1,12 +1,5 @@
-import { key } from "../../runtime/composer.ts";
-import { DisposableEffect } from "../../runtime/effects.ts";
-import { remember, rememberElementRef } from "../../runtime/remember.ts";
-import { LocalRouter } from "../../router/router.ts";
-import { Modifier } from "../../style/modifier.ts";
+import { key, DisposableEffect, remember, rememberElementRef, rememberIsCurrentPath, Modifier, Row, type WithModifier } from "../../framework.ts";
 import { Pressable } from "../content/pressable.ts";
-import type { WithModifier } from "../element.ts";
-import { Row } from "../layout/flex.ts";
-import { isCurrentHref } from "./current-path.ts";
 import { revealTab, tabContent, tabLook, tabRowLook, type TabContent, type TabsLook } from "./tab-item.ts";
 
 export interface NavigationTab extends TabContent {
@@ -22,11 +15,10 @@ export interface NavigationTabsProps extends WithModifier, TabsLook {
 }
 /** Tabs that are links: they work without JavaScript, and each one has its own address. */
 export const NavigationTabs = (p: NavigationTabsProps): void => {
-  const router = LocalRouter.current;
   const rowRef = rememberElementRef();
   const shown = remember(() => ({ before: false }));
   // "/a?tab=b" also matches the tab of "/a", so the most precise address wins.
-  const byAddress = p.tabs.filter((t) => isCurrentHref(router, t.href, true)).sort((a, b) => b.href.length - a.href.length)[0];
+  const byAddress = p.tabs.filter((t) => rememberIsCurrentPath(t.href, true)).sort((a, b) => b.href.length - a.href.length)[0];
   const current = p.tabs.find((t) => t.selected) ?? byAddress;
   Row({ as: "nav", modifier: tabRowLook.semantics(p.label).ref(rowRef).then(p.modifier) }, () => {
     for (const tab of p.tabs) {

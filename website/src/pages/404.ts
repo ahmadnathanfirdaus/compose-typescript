@@ -1,4 +1,5 @@
-import { Element, Link, Modifier, Text } from "compose-typescript";
+import { Element, Link, Modifier } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { PageColumn } from "../article/article-page.ts";
 import { textLink } from "../article/inline.ts";
 import { Type } from "../theme/theme.ts";

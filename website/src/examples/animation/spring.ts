@@ -1,7 +1,8 @@
 import {
-  Box, Button, Colors, Column, Modifier, Shapes, Text, animateColorAsState,
-  animateDpAsState, animatedStyle, mutableStateOf, remember, spring,
+  Box, Column, Modifier, animateColorAsState, animateDpAsState, animatedStyle,
+  mutableStateOf, remember, spring,
 } from "compose-typescript";
+import { Button, Colors, Shapes, Text } from "compose-typescript/ui";
 
 const Marble = () => {
   const isRight = remember(() => mutableStateOf(false));

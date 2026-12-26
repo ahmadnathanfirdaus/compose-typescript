@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Button, Column, CompositionLocalProvider, DisposableEffect, Element, Modifier, ReusableContent, ReusableContentHost, Row, Text,
-  compositionLocalOf, flushSync, key, movableContentOf, mutableStateOf, remember, renderComposable, renderToString, staticCompositionLocalOf,
-  type Composition, type Content,
+  Column, CompositionLocalProvider, DisposableEffect, Element, Modifier, ReusableContent, ReusableContentHost, Row, compositionLocalOf,
+  flushSync, key, movableContentOf, mutableStateOf, remember, renderComposable, renderToString, staticCompositionLocalOf, type Composition,
+  type Content,
 } from "../src/index.ts";
+import { Button, Text } from "../src/ui/index.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;

@@ -1,9 +1,7 @@
-import { BasicTab, BasicTabList, BasicTabPanel, BasicTabs } from "../../basic/choice/tabs.ts";
-import { key } from "../../runtime/composer.ts";
-import { DisposableEffect } from "../../runtime/effects.ts";
-import { remember, rememberElementRef, rememberId } from "../../runtime/remember.ts";
-import { Modifier } from "../../style/modifier.ts";
-import type { WithModifier } from "../element.ts";
+import {
+  BasicTab, BasicTabList, BasicTabPanel, BasicTabs, key, DisposableEffect, remember, rememberElementRef, rememberId, Modifier,
+  type WithModifier,
+} from "../../framework.ts";
 import { revealTab, tabContent, tabLook, tabRowLook, type TabContent, type TabsLook } from "./tab-item.ts";
 
 export type { TabContent, TabsLook, TabsVariant } from "./tab-item.ts";

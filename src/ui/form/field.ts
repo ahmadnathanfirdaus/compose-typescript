@@ -1,9 +1,5 @@
-import { type Content } from "../../runtime/composer.ts";
-import { Arrangement } from "../../style/arrangement.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Shapes, Typography } from "../../style/theme.ts";
-import type { WithModifier } from "../element.ts";
-import { Column, Row } from "../layout/flex.ts";
+import { Arrangement, Modifier, Column, Row, type Content, type WithModifier } from "../../framework.ts";
+import { Colors, Shapes, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import { Counter, type CounterProps } from "./counter.ts";
 

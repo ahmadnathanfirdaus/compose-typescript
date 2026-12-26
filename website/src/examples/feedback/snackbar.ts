@@ -1,7 +1,9 @@
 import {
-  Arrangement, Button, LoadingOverlay, Row, SnackbarHost, SnackbarHostState, Text,
-  mutableStateOf, remember, rememberCoroutineScope,
+  Arrangement, Row, mutableStateOf, remember, rememberCoroutineScope,
 } from "compose-typescript";
+import {
+  Button, LoadingOverlay, SnackbarHost, SnackbarHostState, Text,
+} from "compose-typescript/ui";
 
 const Messages = () => {
   const snackbar = remember(() => new SnackbarHostState());

@@ -1,12 +1,9 @@
-import type { Content } from "../../runtime/composer.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier, type Size } from "../../style/modifier.ts";
-import { Colors, Motion } from "../../style/theme.ts";
+import { touchTarget, widgetCss, Modifier, Element, type Content, type Size } from "../../framework.ts";
+import { Colors, Motion, type Elevation } from "../theme/theme.ts";
 import { contentColorFor } from "../content/content-color.ts";
-import { shadowOf, type Elevation } from "../content/elevation.ts";
+import { shadowOf } from "../content/elevation.ts";
 import { Pressable, type PressableProps } from "../content/pressable.ts";
-import { stateLayer, touchTarget } from "../content/state-layer.ts";
-import { Element } from "../element.ts";
+import { stateLayer } from "../content/state-layer.ts";
 
 interface FabLook extends PressableProps {
   color?: string;

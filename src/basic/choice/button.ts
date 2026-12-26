@@ -1,6 +1,6 @@
 import { emit, type Content } from "../../runtime/composer.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import type { WithModifier } from "../../ui/element.ts";
+import type { WithModifier } from "../../foundation/element.ts";
 import { longClick } from "./long-click.ts";
 import { pressReset } from "./press-reset.ts";
 

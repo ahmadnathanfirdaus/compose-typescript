@@ -1,6 +1,7 @@
 import {
-  Button, Colors, Element, Modifier, Row, Text, key, mutableStateOf, remember, rememberCoroutineScope, type ModifierChain,
+  Element, Modifier, Row, key, mutableStateOf, remember, rememberCoroutineScope, type ModifierChain,
 } from "compose-typescript";
+import { Button, Colors, Text } from "compose-typescript/ui";
 import { rememberClipboard } from "compose-typescript/device";
 import { plainCode, type Token, type TokenKind } from "../content/highlight.ts";
 import { Type, codeColor } from "../theme/theme.ts";

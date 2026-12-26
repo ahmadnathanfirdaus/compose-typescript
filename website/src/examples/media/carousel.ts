@@ -1,4 +1,5 @@
-import { Box, Carousel, Modifier, Shapes, Text } from "compose-typescript";
+import { Box, Modifier } from "compose-typescript";
+import { Carousel, Shapes, Text } from "compose-typescript/ui";
 
 const DAYS = [
   "Monday",

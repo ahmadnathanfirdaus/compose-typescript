@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Column, Element as UiElement, Modifier, PullToRefreshBox, SwipeToDismissBox, Text, createManualFrameClock, flushSync, key, mutableStateListOf, mutableStateOf,
-  renderComposable, renderToString, setFrameClock, type Composition, type ManualFrameClock, type SwipeToDismissState,
+  Column, Element as UiElement, Modifier, createManualFrameClock, flushSync, key, mutableStateListOf, mutableStateOf, renderComposable, renderToString,
+  setFrameClock, type Composition, type ManualFrameClock,
 } from "../src/index.ts";
+import { PullToRefreshBox, SwipeToDismissBox, Text, type SwipeToDismissState } from "../src/ui/index.ts";
 import { pullIntent, pullOffset } from "../src/ui/gesture/pull-distance.ts";
 import { isAtTop } from "../src/ui/gesture/pull-to-refresh.ts";
 import { limitSwipe, releaseSwipe, type SwipeRelease } from "../src/ui/gesture/swipe-rules.ts";

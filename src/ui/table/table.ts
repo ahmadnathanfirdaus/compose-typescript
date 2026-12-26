@@ -1,14 +1,9 @@
-import { BasicTable } from "../../basic/table/basic-table.ts";
-import { textCss } from "../../basic/text/text-css.ts";
-import { Pagination, type PaginationProps } from "../../paging/pagination.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { Arrangement } from "../../style/arrangement.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Typography } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Column } from "../layout/flex.ts";
-import { Announcement } from "../loading/announcement.ts";
-import { rememberDelayedVisible } from "../loading/delayed-visible.ts";
+import {
+  BasicTable, Arrangement, Modifier, Element, Column, Announcement, rememberDelayedVisible, type Content, type WithModifier,
+} from "../../framework.ts";
+import { textCss } from "../../building-blocks/index.ts";
+import { Pagination, type PaginationProps } from "../paging/pagination.ts";
+import { Colors, Typography } from "../theme/theme.ts";
 import { rememberLabels, type LoadingLabels } from "../loading/loading-labels.ts";
 import { RefreshLine } from "../loading/refresh-line.ts";
 import { Text } from "../text/text.ts";

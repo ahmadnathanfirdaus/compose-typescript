@@ -1,6 +1,5 @@
-import {
-  Colors, Layout, Modifier, Shapes, Text, key, type MeasurePolicy,
-} from "compose-typescript";
+import { Layout, Modifier, key, type MeasurePolicy } from "compose-typescript";
+import { Colors, Shapes, Text } from "compose-typescript/ui";
 
 /** Every child starts where the one before it ended, a step to the right. */
 const staircase: MeasurePolicy = (children, { maxWidth }) => {

@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  AssistChip, Badge, BadgedBox, BulletList, Button, Card, ChipGroup, Colors, CompositionLocalProvider, FilterChip, HorizontalDivider, InputChip, ListItem,
-  LocalRouter, Modifier, Shapes, SuggestionChip, Surface, Text, VerticalDivider,
-  contentColorFor, flushSync, key, mutableStateListOf, mutableStateOf, renderComposable, renderToString,
-  type Composition, type Content,
+  CompositionLocalProvider, LocalRouter, Modifier, flushSync, key, mutableStateListOf, mutableStateOf, renderComposable, renderToString, type Composition,
+  type Content,
 } from "../src/index.ts";
+import {
+  AssistChip, Badge, BadgedBox, BulletList, Button, Card, ChipGroup, Colors, FilterChip, HorizontalDivider, InputChip, ListItem, Shapes, SuggestionChip,
+  Surface, Text, VerticalDivider, contentColorFor,
+} from "../src/ui/index.ts";
 import { matchRoute } from "../src/router/routes.ts";
 import { Router } from "../src/router/router.ts";
 
@@ -86,7 +88,7 @@ describe("Surface and Card", () => {
 
   it("keeps its shadow while hovering", () => {
     const { css } = html(() => Card({ variant: "elevated", onClick: () => {} }, () => Text("a")));
-    expect(css).toMatch(/:hover\{box-shadow:0 1px 2px light-dark\([^}]*inset 0 0 0 999px/);
+    expect(css).toMatch(/:hover\{box-shadow:var\(--ui-shadows-level1\)[^}]*inset 0 0 0 999px/);
   });
 
   it("can look like the card of an app through parameters alone", () => {

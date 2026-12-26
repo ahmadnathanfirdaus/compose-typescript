@@ -1,9 +1,11 @@
 import {
-  Arrangement, Button, Column, DisposableEffect, Modifier, Text, remember,
+  Arrangement, Column, DisposableEffect, Modifier, remember,
 } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
+import { createUploadManager } from "compose-typescript/files";
 import {
-  UploadList, UploadSummary, createUploadManager, type UploadLabels,
-} from "compose-typescript/files";
+  UploadList, UploadSummary, type UploadLabels,
+} from "compose-typescript/ui/files";
 
 const labels: UploadLabels = {
   waiting: "Waiting",

@@ -1,8 +1,6 @@
-import type { Content } from "../../runtime/composer.ts";
-import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/composition-local.ts";
-import { Modifier, px, type Size } from "../../style/modifier.ts";
-import { focusGroup } from "../../style/modifier/focus.ts";
-import { Element, type WithModifier } from "../element.ts";
+import {
+  CompositionLocalProvider, compositionLocalOf, Modifier, px, focusGroup, Element, type Content, type Size, type WithModifier,
+} from "../../framework.ts";
 
 export type ChipSelection = "none" | "single" | "multiple";
 /** Tells the chips inside whether they are radio buttons or separate switches. */

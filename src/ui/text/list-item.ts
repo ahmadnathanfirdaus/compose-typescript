@@ -1,11 +1,8 @@
-import { emit, type Content } from "../../runtime/composer.ts";
-import { Alignment } from "../../style/arrangement.ts";
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Colors, Shapes, Typography, type TextStyle } from "../../style/theme.ts";
+import { emit, Alignment, Modifier, Element, Column, type Content, type ModifierChain, type TextStyle } from "../../framework.ts";
+import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
+import { Colors, Shapes, Typography } from "../theme/theme.ts";
 import { Pressable, type PressableProps } from "../content/pressable.ts";
 import { stateLayer } from "../content/state-layer.ts";
-import { Element, splitArgs, type ContainerWidget } from "../element.ts";
-import { Column } from "../layout/flex.ts";
 import { Text } from "./text.ts";
 
 export interface ListItemProps extends PressableProps {

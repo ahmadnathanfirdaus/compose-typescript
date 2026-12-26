@@ -1,4 +1,5 @@
-import { Button, Modifier, Text } from "compose-typescript";
+import { Modifier } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 import { PageColumn } from "./article-page.ts";
 
 export const ErrorPage = (retry: () => void) => {

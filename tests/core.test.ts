@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Button, Checkbox, Column, CompositionLocalProvider, DisposableEffect, Element, LaunchedEffect, Modifier, Row, Text, TextField,
-  compositionLocalOf, derivedStateOf, flushSync, key, mutableStateOf, remember, renderComposable, renderToString,
-  type Composition, type Content,
+  Column, CompositionLocalProvider, DisposableEffect, Element, LaunchedEffect, Modifier, Row, compositionLocalOf,
+  derivedStateOf, flushSync, key, mutableStateOf, remember, renderComposable, renderToString, type Composition, type Content,
 } from "../src/index.ts";
+import { Button, Checkbox, Text, TextField } from "../src/ui/index.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;

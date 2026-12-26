@@ -1,7 +1,7 @@
 import {
-  Arrangement, Autocomplete, Column, Modifier, Text, mutableStateOf, remember,
-  rememberSuggestions,
+  Arrangement, Column, Modifier, mutableStateOf, remember, rememberSuggestions,
 } from "compose-typescript";
+import { Autocomplete, Text } from "compose-typescript/ui";
 
 const CITIES = [
   "Ambon",

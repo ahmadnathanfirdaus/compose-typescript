@@ -1,21 +1,14 @@
-import { rememberPresence } from "../../basic/overlay/presence.ts";
-import { rememberCombobox, type ComboboxBehavior } from "../../basic/overlay/remember-combobox.ts";
-import { key, type Content } from "../../runtime/composer.ts";
-import { rememberElementRef, rememberId } from "../../runtime/remember.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
-import { Element } from "../element.ts";
+import { visuallyHidden, key, rememberElementRef, rememberId, Modifier, Element, Icon, type Content, type TextInputBehavior } from "../../framework.ts";
+import { rememberPresence, rememberCombobox, TextInput, PopupSurface, type ComboboxBehavior } from "../../building-blocks/index.ts";
+import { Colors } from "../theme/theme.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
-import { Icon } from "../media/media.ts";
-import { floating, floatingMotion, PopupSurface } from "../overlay/popup-surface.ts";
+import { floating, floatingMotion } from "../overlay/popup-surface.ts";
 import { useTouchCss } from "../overlay/touch-size.ts";
 import { Text } from "../text/text.ts";
 import { FieldFrame, fieldAria, type FieldProps } from "./field.ts";
 import { bareInput, FieldBox, type FieldDecoration } from "./field-box.ts";
-import { hiddenText } from "./hidden-text.ts";
 import { HighlightedText } from "./highlighted-text.ts";
 import { OptionRow } from "./option-row.ts";
-import { TextInput, type TextInputBehavior } from "./text-input.ts";
 
 export interface AutocompleteProps<T> extends ComboboxBehavior<T>, Omit<FieldProps, "enabled">, FieldDecoration, Omit<TextInputBehavior, "value" | "onValueChange"> {
   /** Chosen options, drawn before the text. */
@@ -66,7 +59,7 @@ export const Autocomplete = <T>(p: AutocompleteProps<T>): void => {
     });
   }, { inputId, labelId });
   // Always there, because screen readers only announce changes inside an existing role=status.
-  Element("span", { modifier: hiddenText, attrs: { role: "status" }, text: expanded ? status ?? "" : "" });
+  Element("span", { modifier: visuallyHidden, attrs: { role: "status" }, text: expanded ? status ?? "" : "" });
 
   const presence = rememberPresence(expanded);
   if (!presence) return;

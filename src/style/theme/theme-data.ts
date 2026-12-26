@@ -1,7 +1,7 @@
 import { checkedValue } from "../css-value.ts";
 import { fallbackName, quoted, type FontFamily } from "./fonts.ts";
 import { tokenValue, type TokenValues, type TokenValue } from "./token-value.ts";
-import { TEXT_PARTS } from "./theme-types.ts";
+import { TEXT_PARTS, type ThemeDefinition } from "./theme-types.ts";
 
 /** Everything known about a theme besides its names. */
 export interface ThemeData {
@@ -13,12 +13,22 @@ export interface ThemeData {
   moreContrast: AnyDefinition[];
   contrastValues: TokenValues;
   families: ReadonlyMap<string, FontFamily>;
-  page: { background?: string; color?: string; text?: string };
+  page: { background?: string; color?: string; text?: string; ring?: string; placeholder?: string; link?: string; bars?: string };
+  /** What `page` says also counts when the app did not name this theme. */
+  ownsPage: boolean;
+  /** Rules that come along with the variables. */
+  css: readonly string[];
+  /** What `page` means, in CSS. */
+  look: Record<string, string>;
+  /** A file can run again in the dev server, which makes the same names once more. */
+  isSame: (other: ThemeData) => boolean;
+  /** @deprecated Until 0.3.0. This theme with the values from what createApp() took as `theme` in 0.1. */
+  fromOldOptions?: (options: object) => ThemeData;
   /** Its CSS. A function that comes with the theme, so an app without one does not download the code for it. */
   rules: () => string[];
 }
 /** What a theme is worked out from. */
-export type ThemeSource = Omit<ThemeData, "contrastValues" | "rules">;
+export type ThemeSource = Omit<ThemeData, "contrastValues" | "rules" | "look" | "isSame" | "fromOldOptions"> & { readOldOptions?: AnyDefinition["readOldOptions"] };
 export type AnyTokens = Record<string, Record<string, any>>;
 
 type Make = (tokens: AnyTokens) => string;
@@ -29,6 +39,9 @@ export interface AnyDefinition {
   name?: string;
   page?: ThemeData["page"];
   moreContrast?: AnyDefinition;
+  ownsPage?: boolean;
+  css?: readonly string[];
+  readOldOptions?: ThemeDefinition<string, string, {}, string, string, string, string, {}, any>["readOldOptions"];
   groups?: Record<string, Group>;
   [group: string]: unknown;
 }

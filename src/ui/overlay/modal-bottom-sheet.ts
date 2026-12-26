@@ -1,14 +1,10 @@
-import { fadeIn, fadeOut, slideInVertically, slideOutVertically } from "../../animation/enter-exit.ts";
-import { DismissWhenHidden, measureSheet } from "../../basic/overlay/draggable-sheet.ts";
-import { SheetState } from "../../basic/overlay/sheet-state.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { remember, rememberUpdatedState } from "../../runtime/remember.ts";
-import { mutableStateOf } from "../../runtime/state.ts";
-import { screenFrom } from "../../style/breakpoints.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Shapes } from "../../style/theme.ts";
+import {
+  fadeIn, fadeOut, slideInVertically, slideOutVertically, SheetState, remember, rememberUpdatedState, mutableStateOf, screenFrom, Modifier,
+  type Content,
+} from "../../framework.ts";
+import { DismissWhenHidden, measureSheet, ModalSurface } from "../../building-blocks/index.ts";
+import { Shapes } from "../theme/theme.ts";
 import type { DialogProps } from "./dialog.ts";
-import { ModalSurface } from "./modal-surface.ts";
 import { shaded } from "./scrim.ts";
 import { SheetBody, SheetHandle, sheetLook } from "./sheet-parts.ts";
 

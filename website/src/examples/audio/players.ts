@@ -1,5 +1,5 @@
 import { Arrangement, Column, Modifier, publicUrl } from "compose-typescript";
-import { AudioPlayer } from "compose-typescript/audio";
+import { AudioPlayer } from "compose-typescript/ui/audio";
 
 /**
  * Made once with computeWaveform() and stored next to the file, so nobody has to load

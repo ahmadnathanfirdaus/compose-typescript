@@ -1,7 +1,7 @@
 import {
-  Colors, DisposableEffect, Element, Icon, Link, ModalNavigationDrawer, Modifier, NavigationProgress, Row, Scaffold, Text, mutableStateOf, remember, rememberElementRef,
-  rememberRoute, visibleIn, type Content,
+  DisposableEffect, Element, Icon, Link, Modifier, Row, mutableStateOf, remember, rememberElementRef, rememberRoute, visibleIn, type Content,
 } from "compose-typescript";
+import { Colors, ModalNavigationDrawer, NavigationProgress, Scaffold, Text } from "compose-typescript/ui";
 import { version } from "../../../package.json";
 import { SearchBox } from "../search/site-search.ts";
 import { MONO, Type, Width } from "../theme/theme.ts";

@@ -1,5 +1,5 @@
 import { Modifier } from "../style/modifier.ts";
-import { Element, type WithModifier } from "../ui/element.ts";
+import { Element, type WithModifier } from "../foundation/element.ts";
 import type { CameraState } from "./camera.ts";
 
 export interface CameraPreviewProps extends WithModifier {

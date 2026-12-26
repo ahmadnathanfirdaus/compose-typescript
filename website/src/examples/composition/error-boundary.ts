@@ -1,7 +1,7 @@
 import {
-  Arrangement, Button, Column, ErrorBoundary, Row, Text,
-  mutableStateOf, remember,
+  Arrangement, Column, ErrorBoundary, Row, mutableStateOf, remember,
 } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 
 const Weather = (city: string) => {
   if (city === "Atlantis") throw new Error("No weather station there");

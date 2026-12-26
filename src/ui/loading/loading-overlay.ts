@@ -1,17 +1,11 @@
-import type { Content } from "../../runtime/composer.ts";
-import { DisposableEffect } from "../../runtime/effects.ts";
-import { rememberElementRef } from "../../runtime/remember.ts";
-import { Alignment, Arrangement } from "../../style/arrangement.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Shapes, Typography } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
+import {
+  DisposableEffect, rememberElementRef, Alignment, Arrangement, widgetCss, Modifier, Element, Box, Row, Announcement,
+  rememberDelayedVisible, type Content, type WithModifier, type DelayedVisibleOptions,
+} from "../../framework.ts";
+import { useMotionCss } from "../theme/motion-css.ts";
+import { Colors, Shapes, Typography } from "../theme/theme.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
-import { Box } from "../layout/box.ts";
-import { Row } from "../layout/flex.ts";
 import { Text } from "../text/text.ts";
-import { Announcement } from "./announcement.ts";
-import { rememberDelayedVisible, type DelayedVisibleOptions } from "./delayed-visible.ts";
 
 export interface LoadingOverlayProps extends WithModifier, DelayedVisibleOptions {
   active: boolean;
@@ -37,6 +31,7 @@ export const LoadingOverlay: LoadingOverlay = (p: LoadingOverlayProps, content?:
 };
 
 const Spinner = (label: string): void => {
+  useMotionCss();
   Row({
     modifier: Modifier.background(Colors.surface).color(Colors.onSurface).borderRadius(Shapes.medium).padding({ horizontal: 16, vertical: 12 })
       .shadow("0 8px 24px rgb(0 0 0 / 0.2)").attr("data-k-motion", "enter"),

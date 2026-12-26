@@ -5,7 +5,6 @@ import { remember } from "../../runtime/remember.ts";
 import { currentRegistry } from "../css-registry.ts";
 import { Modifier } from "../modifier.ts";
 import { MODE_ATTRIBUTE } from "./modes.ts";
-import { useThemeData } from "./theme-css.ts";
 import { readValues, type AnyDefinition, type ThemeData } from "./theme-data.ts";
 import { followersOf, writeToken, type TokenValue, type TokenValues } from "./token-value.ts";
 
@@ -32,8 +31,9 @@ const ScopeContent = (content: Content): void => content();
 const names = (css: string): string[] => [...css.matchAll(/--[\w-]+/g)].map(([name]) => name);
 
 export const AnyThemeScope = (data: ThemeData, { mode, as = "div", ...changes }: AnyDefinition & ScopeOptions, content: Content): void => {
-  useThemeData(data);
-  const { tokens, page } = currentRegistry();
+  const registry = currentRegistry();
+  registry.addTheme(data);
+  const { tokens, page } = registry;
   const around = LocalChanges.current;
   const own = readValues(data.name, changes, data.tokens);
   const all = new Map<string, TokenValue>([...tokens, ...around, ...own]);
@@ -43,7 +43,7 @@ export const AnyThemeScope = (data: ThemeData, { mode, as = "div", ...changes }:
   const touched = new Set(written);
   // Inherited color and font were worked out further up, with the values from there.
   const look = Object.fromEntries(Object.entries(page).filter(([property, css]) =>
-    property !== "background" && ((property === "color" && mode) || names(css).some((name) => touched.has(name)))));
+    property !== "background" && (((property === "color" || property.startsWith("--")) && mode) || names(css).some((name) => touched.has(name)))));
   const m = Modifier.css({ display: "contents", ...look }).attrs({ "data-k-through": "", [MODE_ATTRIBUTE]: mode })
     .style(Object.fromEntries(written.map((name) => [name, writeToken(all.get(name)!)])));
   emit(as, m.toProps(), () => {

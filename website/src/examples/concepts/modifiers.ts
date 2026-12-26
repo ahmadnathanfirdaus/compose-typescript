@@ -1,4 +1,5 @@
-import { Colors, Modifier, Row, Shapes, Text } from "compose-typescript";
+import { Modifier, Row } from "compose-typescript";
+import { Colors, Shapes, Text } from "compose-typescript/ui";
 
 const tag = Modifier.padding({ horizontal: 14, vertical: 8 })
   .background(Colors.surfaceVariant)

@@ -1,7 +1,9 @@
 import {
-  Colors, Icon, Modifier, NavigationRail, NavigationRailItem, Row, Text, key,
-  mutableStateOf, remember,
+  Icon, Modifier, Row, key, mutableStateOf, remember,
 } from "compose-typescript";
+import {
+  Colors, NavigationRail, NavigationRailItem, Text,
+} from "compose-typescript/ui";
 
 const PLACES = {
   Home: "M4 11l8-7 8 7v9H4z",

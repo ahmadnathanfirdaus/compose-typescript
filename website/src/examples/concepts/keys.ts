@@ -1,6 +1,7 @@
 import {
-  Arrangement, Button, Column, Row, Text, key, mutableStateOf, remember,
+  Arrangement, Column, Row, key, mutableStateOf, remember,
 } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 
 const Guest = (name: string) => {
   const isHere = remember(() => mutableStateOf(false));

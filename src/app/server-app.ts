@@ -9,9 +9,8 @@ import { fillPattern, isDynamic, matchRoute, renderingOf, type RouteMatch } from
 import { withBase } from "../router/urls.ts";
 import { COLOR_MODE_SCRIPT } from "../style/color-mode.ts";
 import { LAYER_ORDER, STYLE_ID } from "../style/css-registry.ts";
-import { buildPageCss } from "../style/page-css.ts";
-import { defaultDark, defaultLight, type Theme } from "../style/theme.ts";
-import { themeDataOf } from "../style/theme/theme-data.ts";
+import { addDesignSystems, buildPageCss, createRegistry } from "../style/page-css.ts";
+import { barColorsOf } from "./bar-colors.ts";
 import type { AppParts, ComposeApp } from "./create-app.ts";
 import { buildHead, metaOf, renderHead } from "./head.ts";
 import { embedPayload } from "./payload.ts";
@@ -54,8 +53,11 @@ export const createServerApp = (app: AppParts): ComposeApp => {
   /** The same for every page, so it is made once. */
   let made: string | undefined;
   const pageCss = () => (made ??= LAYER_ORDER + buildPageCss(style));
-  const { theme } = style;
-  const colors = theme && !themeDataOf(theme) ? (theme as Theme) : undefined;
+  /**
+   * For a page that is made in the browser, so its background is there from the start. A build only runs the files of a theme that is
+   * used. The dev server runs all of them, so it cannot tell.
+   */
+  const shellCss = () => pageCss() + (import.meta.env.COMPOSE_TS_BUILD ? addDesignSystems(createRegistry(style)).toCss() : "");
 
   const parts: ServerParts = {
     resolve,
@@ -89,7 +91,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
 
       const isInBrowser = page.route !== null && !page.error && renderingOf(page.route) === "browser";
       const { html, css, lazy, fonts } = isInBrowser
-        ? { html: "", css: pageCss(), lazy: [], fonts: [] }
+        ? { html: "", css: shellCss(), lazy: [], fonts: [] }
         : await renderWhenReady(() => RouterHost(router, layout, ErrorView), style, pageCss());
 
       const needed = [...((page.route && files?.pages[page.route.pattern]) ?? []), ...lazy.flatMap((id) => files?.lazy[id] ?? [])];
@@ -109,7 +111,8 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     typeof page.route?.module?.meta === "object" ? renderHead(buildHead(page, app)) : `<title>${escapeHtml(site?.name ?? "")}</title>`;
 
   return {
-    colors: { light: { ...defaultLight, ...colors?.light }, dark: { ...defaultDark, ...colors?.dark } },
+    // Asked for after the pages were read, because only then every theme is known.
+    get colors() { return barColorsOf(addDesignSystems(createRegistry(style))); },
     locales: i18n.locales,
 
     async listRoutes() {
@@ -122,7 +125,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     renderShell(files) {
       if (routes.every((route) => renderingOf(route) !== "browser")) return null;
       const head = `<title>${escapeHtml(site?.name ?? "")}</title>${START_SCRIPT}${files ? preloadScript(routes, i18n, files) : ""}` +
-        styleTag(pageCss());
+        styleTag(shellCss());
       return { html: "", head, lang: i18n.locales[0] };
     },
 

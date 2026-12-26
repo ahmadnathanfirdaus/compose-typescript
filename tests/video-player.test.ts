@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Text, flushSync, mutableStateOf, renderComposable, renderToString } from "../src/index.ts";
+import { flushSync, mutableStateOf, renderComposable, renderToString } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 import { countRuns } from "../src/testing/index.ts";
-import { VideoPlayer, rememberPlayerState, type PlaybackOptions, type PlayerState, type VideoPlayerProps } from "../src/video/index.ts";
+import { rememberPlayerState, type PlaybackOptions, type PlayerState } from "../src/video/index.ts";
+import { VideoPlayer, type VideoPlayerProps } from "../src/ui/video/index.ts";
 import { createFakePlayback, type FakePlaybackOptions } from "../src/video/testing.ts";
 import { createFakeFullscreen, createFakePageVisibility, replaceInBrowser } from "../src/device/testing.ts";
 import { cleanUp, leave, nextFrame, settle, show } from "./device-screen.ts";

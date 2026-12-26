@@ -1,8 +1,5 @@
-import { BasicSlider } from "../../basic/choice/slider.ts";
-import { Alignment, Arrangement } from "../../style/arrangement.ts";
-import { Modifier, type Size } from "../../style/modifier.ts";
-import { Colors, Typography } from "../../style/theme.ts";
-import { Column } from "../layout/flex.ts";
+import { BasicSlider, Alignment, Arrangement, Modifier, Column, type Size } from "../../framework.ts";
+import { Colors, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import type { SliderProps } from "./choice.ts";
 

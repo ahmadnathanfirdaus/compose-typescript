@@ -3,7 +3,8 @@ import type { IncomingMessage } from "node:http";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JS module
 import { toRequest } from "../plugin/server/node-http.mjs";
-import { Element, Link, LocalRouter, Modifier, Text, createApp, redirect, renderToString } from "../src/index.ts";
+import { Element, Link, LocalRouter, Modifier, createApp, redirect, renderToString } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 
 describe("the address of a request", () => {
   const addressOf = (url: string, { host = "site.test", origin }: { host?: string; origin?: string } = {}) =>

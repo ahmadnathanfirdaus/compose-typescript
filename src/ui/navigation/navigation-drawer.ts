@@ -1,8 +1,5 @@
-import type { Content } from "../../runtime/composer.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { px, type Size } from "../../style/modifier.ts";
-import { Colors, Motion } from "../../style/theme.ts";
-import { Element } from "../element.ts";
+import { widgetCss, px, Element, type Content, type Size } from "../../framework.ts";
+import { Colors, Motion } from "../theme/theme.ts";
 import type { NavigationContainerProps } from "./navigation-bar.ts";
 import { sideColumn } from "./navigation-rail.ts";
 

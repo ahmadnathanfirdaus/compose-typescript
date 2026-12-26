@@ -1,4 +1,5 @@
-import { Element, Text } from "compose-typescript";
+import { Element } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 
 export default () => {
   Text("Αθήνα");

@@ -1,10 +1,9 @@
-import { key, type Content } from "../../runtime/composer.ts";
+import { key, visibleIn, type Content, type Breakpoint } from "../../framework.ts";
 import { NavigationBar, NavigationBarItem } from "../navigation/navigation-bar.ts";
 import { PermanentNavigationDrawer } from "../navigation/navigation-drawer.ts";
 import { NavigationDrawerItem, type NavigationItemProps } from "../navigation/navigation-item.ts";
 import { NavigationRail, NavigationRailItem } from "../navigation/navigation-rail.ts";
 import { Scaffold, type ScaffoldProps } from "./scaffold.ts";
-import { visibleIn, type Breakpoint } from "./visible-in.ts";
 
 export interface NavigationSuiteItem extends NavigationItemProps {
   /** Unique among the items. The default is href. */

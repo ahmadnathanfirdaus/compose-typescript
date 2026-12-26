@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Text, renderComposable, type Composition, type Content } from "../src/index.ts";
+import { renderComposable, type Composition, type Content } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 import { forgetAllAnswers } from "../src/permissions/permission-answers.ts";
 import { replaceInBrowser, restoreBrowser } from "../src/permissions/replace-browser.ts";
 import {

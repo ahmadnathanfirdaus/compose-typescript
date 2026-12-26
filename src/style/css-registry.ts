@@ -2,6 +2,7 @@
 import { screenFrom, type Breakpoint } from "./breakpoints.ts";
 import { isSingleValue } from "./css-value.ts";
 import { byMode } from "./theme/modes.ts";
+import { knownThemes } from "./theme/known-themes.ts";
 import type { ThemeData } from "./theme/theme-data.ts";
 import type { TokenValue } from "./theme/token-value.ts";
 
@@ -29,6 +30,8 @@ const LAYERS = {
   disabled: when(`:is(${OFF})`),
 } satisfies Record<string, Wrap>;
 export type Condition = keyof typeof LAYERS;
+/** For themes that came along with a component. Inside k.reset, where whatever is not in a layer of its own is stronger: that is what the app says. */
+const THEME_LAYER = "k.reset.theme";
 
 /** For elements that say how they look when they are switched off: they do not react to the pointer then. */
 const WHILE_ENABLED = {
@@ -58,14 +61,54 @@ export class StyleRegistry {
   private rules: string[] = [];
   /** What a class stands for. Only on the server, to find out which fonts a page needs. */
   readonly declarations = new Map<string, Declaration>();
-  /** The themes of this page, by name, and all their values. */
-  readonly themes = new Map<string, ThemeData>();
-  readonly tokens = new Map<string, TokenValue>();
-  /** What the page itself looks like. A ThemeScope writes the same again when it changes one of these values. */
-  page: Record<string, string> = { color: "var(--k-on-surface)", "font-family": "var(--k-font-body)" };
+  private readonly known = new Map<string, ThemeData>();
+  private readonly values = new Map<string, TokenValue>();
+  private look: Record<string, string> = {};
+  /** @deprecated Until 0.3.0: the object that createApp() took as `theme` in 0.1, for the first theme that can read it. */
+  oldOptions: object | undefined;
 
   constructor(private sheet: CSSStyleSheet | null = null, existingCss = "") {
     for (const m of existingCss.matchAll(/\.(k[a-z0-9]+)\b|--k-css-([\w-]+):/g)) this.seen.add(m[1] ?? `css:${m[2]}`);
+  }
+
+  /** The themes of this page, by name. */
+  get themes(): ReadonlyMap<string, ThemeData> { return this.settled().known; }
+  /** All their values. */
+  get tokens(): ReadonlyMap<string, TokenValue> { return this.settled().values; }
+  /** What the page itself looks like. A ThemeScope writes the same again when it changes one of these values. */
+  get page(): Readonly<Record<string, string>> { return this.settled().look; }
+
+  /** `isNamed`: the app gave it to createApp(), so it has the last word about the page. False when a theme of that name is there. */
+  addTheme(data: ThemeData, isNamed = false): boolean {
+    const before = this.known.get(data.name);
+    if (before) {
+      if (!data.isSame(before)) throw new Error(`Two themes are called "${data.name}". Give one of them another name: defineTheme({ name: "...", ... }).`);
+      return false;
+    }
+    const read = data.fromOldOptions;
+    const theme = !isNamed && this.oldOptions && read ? read(this.oldOptions) : data;
+    this.known.set(theme.name, theme);
+    for (const [name, value] of theme.values) this.values.set(name, value);
+    if (isNamed) this.look = { ...this.look, ...theme.look };
+    else {
+      if (theme.ownsPage) this.look = { ...theme.look, ...this.look };
+      this.addWidgetCss(`theme-${theme.name}`, theme.rules(), THEME_LAYER);
+    }
+    return true;
+  }
+
+  /** Brings the themes along whose values are used here, so nobody has to switch them on. */
+  addThemesOf(css: string): void {
+    if (this.known.size === knownThemes.size || !css?.includes("var(--")) return;
+    for (const theme of knownThemes.values()) {
+      if (!this.known.has(theme.name) && [...css.matchAll(/var\((--[\w-]+)/g)].some(([, name]) => theme.values.has(name))) this.addTheme(theme);
+    }
+  }
+
+  /** The styles of an exported page have themes that no class of this visit asked for yet. */
+  private settled(): this {
+    for (const theme of knownThemes.values()) if (!this.known.has(theme.name) && this.seen.has(`css:theme-${theme.name}`)) this.addTheme(theme);
+    return this;
   }
 
   /** `whileEnabled`: only while the element is not switched off. */
@@ -75,6 +118,7 @@ export class StyleRegistry {
     if (!this.seen.has(name)) {
       if (/[{}<]/.test(value) || !isSingleValue(value)) throw new Error(`Invalid CSS value for ${property}: ${value}`);
       this.seen.add(name);
+      this.addThemesOf(value);
       this.insert(`@layer k.${condition}{${wrap(`.${name}`, property, value)}}`);
       if (!this.sheet) this.declarations.set(name, [condition, property, value]);
     }
@@ -82,10 +126,13 @@ export class StyleRegistry {
   }
 
   /** Adds the rules of one widget, once. The marker tells the browser that the exported HTML already has them. */
-  addWidgetCss(name: string, rules: string[]): void {
+  addWidgetCss(name: string, rules: string[], layer = "k.reset"): void {
     if (this.seen.has(`css:${name}`)) return;
     this.seen.add(`css:${name}`);
-    for (const rule of [`:root{--k-css-${name}:1}`, ...rules]) this.insert(`@layer k.reset{${rule}}`);
+    for (const rule of [`:root{--k-css-${name}:1}`, ...rules]) {
+      this.addThemesOf(rule);
+      this.insert(`@layer ${layer}{${rule}}`);
+    }
   }
 
   private insert(rule: string): void {

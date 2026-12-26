@@ -2,9 +2,7 @@ import { reloadForNewCode, DownloadError } from "../router/page-code.ts";
 import { currentGroup } from "../runtime/composer.ts";
 import { DisposableEffect } from "../runtime/effects.ts";
 import { mutableStateOf } from "../runtime/state.ts";
-import { Button } from "../ui/button/button.ts";
-import { Column } from "../ui/layout/flex.ts";
-import { Text } from "../ui/text/text.ts";
+import { Element } from "../foundation/element.ts";
 
 type Composable<Args extends unknown[]> = (...args: Args) => void;
 /** A module whose default export is the composable, or the composable itself: `import("./a.ts").then((m) => m.Player)`. */
@@ -57,9 +55,9 @@ export const preloadLazy = async (ids: string[]): Promise<void> => {
 };
 
 const DefaultError = (_error: unknown, retry: () => void): void => {
-  Column({}, () => {
-    Text("This part could not be loaded.");
-    Button({ onClick: retry }, () => Text("Try again"));
+  Element("div", {}, () => {
+    Element("p", { text: "This part could not be loaded." });
+    Element("button", { attrs: { type: "button" }, on: { click: retry }, text: "Try again" });
   });
 };
 

@@ -3,7 +3,7 @@ import { remember } from "../runtime/remember.ts";
 import { rememberSaveableStateHolder } from "../saveable/state-holder.ts";
 import type { Arrangement } from "../style/arrangement.ts";
 import { Modifier, px, type ModifierChain, type Sides, type Size } from "../style/modifier.ts";
-import { Element, type WithModifier } from "../ui/element.ts";
+import { Element, type WithModifier } from "../foundation/element.ts";
 import type { Content } from "../runtime/composer.ts";
 import { ItemAnimator } from "./item-animator.ts";
 import { collectItems, type LazyItems } from "./lazy-items.ts";

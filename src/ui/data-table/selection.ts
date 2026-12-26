@@ -1,4 +1,4 @@
-import type { LazyItemKey } from "../../lazy/types.ts";
+import type { LazyItemKey } from "../../framework.ts";
 
 export interface Selection {
   readonly keys: ReadonlySet<LazyItemKey>;

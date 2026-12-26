@@ -1,7 +1,6 @@
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier, type Size } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
+import { widgetCss, Modifier, Element, type Size, type WithModifier } from "../../framework.ts";
+import { useMotionCss } from "../theme/motion-css.ts";
+import { Colors } from "../theme/theme.ts";
 
 export interface ProgressIndicatorProps extends WithModifier {
   /** What is going on, for screen readers. */
@@ -14,15 +13,15 @@ export interface ProgressIndicatorProps extends WithModifier {
 
 const useProgressCss = widgetCss("progress", [
   `@keyframes k-progress{from{background-position:150% 0}to{background-position:-50% 0}}`,
-  `progress[data-k-progress]{appearance:none;border:0;display:block;overflow:hidden;background-color:var(--k-surface-variant);border-radius:var(--k-shape-extra-small)}`,
+  `progress[data-k-progress]{appearance:none;border:0;display:block;overflow:hidden;background-color:var(--ui-colors-surfaceVariant);border-radius:var(--ui-corners-extraSmall)}`,
   `progress[data-k-progress]::-webkit-progress-bar{background:transparent}`,
-  `progress[data-k-progress]::-webkit-progress-value{background:var(--k-primary)}`,
-  `progress[data-k-progress]::-moz-progress-bar{background:var(--k-primary)}`,
+  `progress[data-k-progress]::-webkit-progress-value{background:var(--ui-colors-primary)}`,
+  `progress[data-k-progress]::-moz-progress-bar{background:var(--ui-colors-primary)}`,
   `progress[data-k-progress]:indeterminate::-moz-progress-bar{background:transparent}`,
-  `progress[data-k-progress]:indeterminate{background-image:linear-gradient(var(--k-primary),var(--k-primary));background-size:50% 100%;background-repeat:no-repeat;background-position:50% 0}`,
+  `progress[data-k-progress]:indeterminate{background-image:linear-gradient(var(--ui-colors-primary),var(--ui-colors-primary));background-size:50% 100%;background-repeat:no-repeat;background-position:50% 0}`,
   `@media (prefers-reduced-motion:no-preference){progress[data-k-progress]:indeterminate{animation:k-progress 1.4s ease-in-out infinite}` +
-    `progress[data-k-progress]::-webkit-progress-value{transition:width var(--k-motion-fast) linear}[data-k-progress] circle{transition:stroke-dashoffset var(--k-motion-fast) linear}}`,
-  "@media (forced-colors:active){progress[data-k-progress]{forced-color-adjust:none;background-color:Canvas;border:1px solid CanvasText;--k-primary:Highlight}}",
+    `progress[data-k-progress]::-webkit-progress-value{transition:width var(--ui-motion-fast) linear}[data-k-progress] circle{transition:stroke-dashoffset var(--ui-motion-fast) linear}}`,
+  "@media (forced-colors:active){progress[data-k-progress]{forced-color-adjust:none;background-color:Canvas;border:1px solid CanvasText;--ui-colors-primary:Highlight}}",
   // Nothing moves, but it still shows that something is going on.
   `@media (prefers-reduced-motion:reduce){progress[data-k-progress]:indeterminate,[data-k-progress=spin]{animation:k-pulse 2s ease-in-out infinite}}`,
 ]);
@@ -31,6 +30,7 @@ const percentOf = (progress: number): number => Math.round(Math.min(1, Math.max(
 
 export const CircularProgressIndicator = (p: ProgressIndicatorProps & { size?: number; strokeWidth?: number }): void => {
   useProgressCss();
+  useMotionCss();
   const { size = 24, strokeWidth = 3, progress } = p;
   if (progress === undefined) {
     Element("div", {
@@ -70,7 +70,7 @@ const useSkeletonCss = widgetCss("skeleton", [
   `@keyframes k-shimmer{from{translate:-100% 0}to{translate:100% 0}}`,
   `[data-k-skeleton]{position:relative;overflow:hidden}`,
   `@media (prefers-reduced-motion:no-preference){[data-k-skeleton]::after{content:"";position:absolute;inset:0;` +
-    `background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--k-on-surface) 8%,transparent),transparent);animation:k-shimmer 1.6s ease-in-out infinite}}`,
+    `background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--ui-colors-onSurface) 8%,transparent),transparent);animation:k-shimmer 1.6s ease-in-out infinite}}`,
 ]);
 
 /** Placeholder shape while content loads. */

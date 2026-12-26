@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  Box, Canvas, Element, Modifier, Shapes, Text, basicMarquee, drawBehind, flushSync, focusProperties, mutableStateOf, onKeyEvent,
+  Box, Canvas, Element, Modifier, basicMarquee, drawBehind, flushSync, focusProperties, mutableStateOf, onKeyEvent,
   renderComposable, renderToString, selectable, selectableGroup, toggleable, triStateToggleable, type Composition, type DrawScope,
   type ModifierChain,
 } from "../src/index.ts";
+import { Shapes, Text } from "../src/ui/index.ts";
 
 let app: Composition | undefined;
 let box: HTMLElement;
@@ -93,7 +94,7 @@ describe("other looks", () => {
     const css = (m: typeof Modifier) => renderToString(() => Box({ modifier: m })).css;
     expect(css(Modifier.clip())).toContain("overflow:hidden");
     expect(css(Modifier.clip())).not.toContain("border-radius");
-    expect(css(Modifier.clip(Shapes.medium))).toContain("border-radius:var(--k-shape-medium)");
+    expect(css(Modifier.clip(Shapes.medium))).toContain("border-radius:var(--ui-corners-medium)");
     expect(css(Modifier.clip({ path: "circle(50%)" }))).toContain("clip-path:circle(50%)");
     expect(css(Modifier.rotate(45).scale(2).blur(3))).toMatch(/rotate:45deg[^]*scale:2 2[^]*filter:blur\(3px\)/);
   });

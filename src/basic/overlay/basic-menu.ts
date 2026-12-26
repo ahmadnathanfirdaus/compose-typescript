@@ -1,7 +1,7 @@
 import type { Content } from "../../runtime/composer.ts";
 import { rememberId } from "../../runtime/remember.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../../ui/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 import { anchorOf, type PopupAnchor } from "./basic-popup.ts";
 import { MenuSurface } from "./menu-surface.ts";
 import { plain, usePlainCss } from "./plain.ts";

@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Badge, BottomAppBar, Button, DismissibleNavigationDrawer, FloatingActionButton, ModalNavigationDrawer, Modifier, NavigationBar, NavigationBarItem,
-  NavigationDrawerItem, NavigationRail, NavigationRailItem, NavigationSuiteScaffold, NavigationTabs, PermanentNavigationDrawer, Scaffold, ScaffoldDefaults,
-  Tabs, Text, TopAppBar, flushSync, mutableStateOf, renderComposable, renderToString, visibleIn, CompositionLocalProvider, LocalRouter,
-  type Content, type TabItem,
+  Modifier, flushSync, mutableStateOf, renderComposable, renderToString, visibleIn, CompositionLocalProvider, LocalRouter, type Content,
 } from "../src/index.ts";
+import {
+  Badge, BottomAppBar, Button, DismissibleNavigationDrawer, FloatingActionButton, ModalNavigationDrawer, NavigationBar, NavigationBarItem,
+  NavigationDrawerItem, NavigationRail, NavigationRailItem, NavigationSuiteScaffold, NavigationTabs, PermanentNavigationDrawer, Scaffold, ScaffoldDefaults,
+  Tabs, Text, TopAppBar, type TabItem,
+} from "../src/ui/index.ts";
 import { Router } from "../src/router/router.ts";
 import { matchRoute } from "../src/router/routes.ts";
 import { renderWithRouter, type TestScreen } from "../src/testing/index.ts";
@@ -284,8 +286,8 @@ describe("Tabs", () => {
 
   it("have a primary look, and icons without labels that keep a name", () => {
     const look = (more: object) => html(() => Tabs({ label: "T", tabs, selected: "a", onSelect: () => {}, ...more }, () => {}));
-    expect(look({ variant: "primary" }).css).toContain("border-bottom:3px solid var(--k-primary)");
-    expect(look({}).css).toContain("border-bottom:2px solid var(--k-primary)");
+    expect(look({ variant: "primary" }).css).toContain("border-bottom:3px solid var(--ui-colors-primary)");
+    expect(look({}).css).toContain("border-bottom:2px solid var(--ui-colors-primary)");
     expect(look({ hideLabels: true }).html).toMatch(/aria-label="C"/);
   });
 });

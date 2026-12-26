@@ -1,4 +1,4 @@
-import type { Content } from "../../runtime/composer.ts";
+import type { Content } from "../../framework.ts";
 import { Pressable, type PressableProps } from "../content/pressable.ts";
 import { ButtonDefaults, withIcons, type ButtonProps } from "./button.ts";
 

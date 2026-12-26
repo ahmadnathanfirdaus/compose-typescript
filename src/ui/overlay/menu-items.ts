@@ -1,12 +1,6 @@
-import { MenuSurface } from "../../basic/overlay/menu-surface.ts";
-import { rememberPresence } from "../../basic/overlay/presence.ts";
-import { rememberSubMenu } from "../../basic/overlay/remember-submenu.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { rememberId } from "../../runtime/remember.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Typography } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Icon } from "../media/media.ts";
+import { rememberId, Modifier, Element, Icon, type Content, type WithModifier } from "../../framework.ts";
+import { MenuSurface, rememberPresence, rememberSubMenu } from "../../building-blocks/index.ts";
+import { Colors, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import { menuLook } from "./dropdown-menu.ts";
 import { floatingMotion } from "./popup-surface.ts";

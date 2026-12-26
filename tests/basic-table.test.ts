@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { BasicTable, Element, Modifier, Table, flushSync, mutableStateOf, type BasicTableProps, type TableSort } from "../src/index.ts";
+import { BasicTable, Element, Modifier, flushSync, mutableStateOf, type BasicTableProps, type TableSort } from "../src/index.ts";
+import { Table } from "../src/ui/index.ts";
 import { $, all, button, click, focused, press, show, useScreen } from "./basic-overlay-behavior.ts";
 
 interface Person { id: number; name: string; age: number }

@@ -1,4 +1,5 @@
-import { Column, Link, Text, createApp } from "compose-typescript";
+import { Column, Link, createApp } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 
 export default createApp<{ year: number }>({
   pages: import.meta.glob("./pages/**/*.ts"),

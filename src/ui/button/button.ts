@@ -1,8 +1,8 @@
-import { emitButton, emitLoadingLabel, type PressProps } from "../../basic/choice/button.ts";
-import { emit, type Content } from "../../runtime/composer.ts";
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
-import { stateLayer, touchTarget } from "../content/state-layer.ts";
+import { touchTarget, emit, Modifier, type Content, type ModifierChain } from "../../framework.ts";
+import { emitButton, emitLoadingLabel, type PressProps } from "../../building-blocks/index.ts";
+import { useMotionCss } from "../theme/motion-css.ts";
+import { Colors } from "../theme/theme.ts";
+import { stateLayer } from "../content/state-layer.ts";
 import { shadowOf } from "../content/elevation.ts";
 
 export type ButtonVariant = "filled" | "tonal" | "elevated" | "outlined" | "text";
@@ -67,6 +67,7 @@ const withSpinner = (p: PressProps, content: Content): Content => () => {
   // Still there but not seen, so the button keeps its width and its name.
   emit("span", Modifier.css({ display: "inline-flex", "align-items": "center", "justify-content": "center", gap: "inherit" }).alpha(loading ? 0 : 1).toProps(), content);
   if (loading) {
+    useMotionCss();
     emit("span", {
       ...Modifier.position("absolute").size("1.15em").borderRadius("50%")
         .css({ inset: "0", margin: "auto", border: "2px solid currentColor", "border-top-color": "transparent" })

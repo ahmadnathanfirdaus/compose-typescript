@@ -1,7 +1,15 @@
 import type { Content } from "../runtime/composer.ts";
 import { CompositionLocalProvider, compositionLocalOf } from "../runtime/composition-local.ts";
 import { remember } from "../runtime/remember.ts";
-import type { TextStyle } from "./theme.ts";
+
+export interface TextStyle {
+  fontFamily?: string;
+  fontSize?: string;
+  /** A string is a token of a theme, as in theme.text.title. */
+  fontWeight?: number | string;
+  lineHeight?: number | string;
+  letterSpacing?: string;
+}
 
 /** The style of texts that do not bring one. Empty unless something above provides it. */
 export const LocalTextStyle = compositionLocalOf<TextStyle>(() => ({}));

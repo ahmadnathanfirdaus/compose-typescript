@@ -1,4 +1,5 @@
-import { BulletList, Link, ListItem, Text, Typography, key, type PageProps } from "compose-typescript";
+import { Link, key, type PageProps } from "compose-typescript";
+import { BulletList, ListItem, Text, Typography } from "compose-typescript/ui";
 import { listNotes } from "../../data/notes.ts";
 
 /** Runs while building, and in the dev server. The result is in the HTML. */

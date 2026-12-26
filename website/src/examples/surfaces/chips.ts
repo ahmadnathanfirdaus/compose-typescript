@@ -1,7 +1,9 @@
 import {
-  Arrangement, AssistChip, ChipGroup, Column, FilterChip, InputChip, SuggestionChip,
-  Text, key, mutableStateOf, remember,
+  Arrangement, Column, key, mutableStateOf, remember,
 } from "compose-typescript";
+import {
+  AssistChip, ChipGroup, FilterChip, InputChip, SuggestionChip, Text,
+} from "compose-typescript/ui";
 
 const KINDS = ["All", "Homes", "Rooms"];
 

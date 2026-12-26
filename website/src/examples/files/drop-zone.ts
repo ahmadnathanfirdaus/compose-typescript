@@ -1,9 +1,11 @@
 import {
-  Column, ListItem, Modifier, BulletList, Text, key, mutableStateOf, remember,
+  Column, Modifier, key, mutableStateOf, remember,
 } from "compose-typescript";
+import { ListItem, BulletList, Text } from "compose-typescript/ui";
 import {
-  FileDropZone, FileThumbnail, formatBytes, type PickedFiles, type PickProblem,
+  formatBytes, type PickedFiles, type PickProblem,
 } from "compose-typescript/files";
+import { FileDropZone, FileThumbnail } from "compose-typescript/ui/files";
 
 const REASONS: Record<PickProblem, string> = {
   type: "is not a picture",

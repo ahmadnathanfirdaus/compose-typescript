@@ -1,7 +1,7 @@
 const DISPLAYS = ["standalone", "fullscreen", "minimal-ui", "browser"];
 const TYPES = { svg: "image/svg+xml", png: "image/png", webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg" };
 /** The manifest is read before any CSS, so a color has to be a plain one. */
-const isPlainColor = (color) => /^(#[\da-f]{3,8}|(rgb|hsl|oklch|oklab)a?\([^()]*\)|[a-z]+)$/i.test(color);
+export const isPlainColor = (color) => /^(#[\da-f]{3,8}|(rgb|hsl|oklch|oklab)a?\([^()]*\)|[a-z]+)$/i.test(color);
 const PNG_START = "89504e470d0a1a0a";
 
 const typeOf = (src) => TYPES[src.split("?")[0].split(".").at(-1).toLowerCase()];

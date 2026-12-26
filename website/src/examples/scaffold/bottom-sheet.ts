@@ -1,7 +1,9 @@
 import {
-  BottomSheetScaffold, Button, Colors, Column, Modifier, SheetState, Text, key,
-  remember, rememberCoroutineScope,
+  Column, Modifier, SheetState, key, remember, rememberCoroutineScope,
 } from "compose-typescript";
+import {
+  BottomSheetScaffold, Button, Colors, Text,
+} from "compose-typescript/ui";
 
 const STOPS = [
   "Harbor",

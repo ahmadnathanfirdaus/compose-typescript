@@ -1,7 +1,6 @@
-import { fadeIn, fadeOut } from "../../animation/enter-exit.ts";
-import type { ModalParts } from "../../basic/overlay/modal-controller.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
+import { fadeIn, fadeOut, Modifier } from "../../framework.ts";
+import type { ModalParts } from "../../building-blocks/index.ts";
+import { Colors } from "../theme/theme.ts";
 import { themeSpeed, type Speed } from "./theme-speed.ts";
 
 /** The shade behind everything that blocks the page, and how fast the whole of it moves. */

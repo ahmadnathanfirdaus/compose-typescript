@@ -1,7 +1,7 @@
 import {
-  Arrangement, Button, Colors, Column, CompositionLocalProvider, MaterialTheme,
-  Modifier, Shapes, Text, compositionLocalOf,
+  Arrangement, Column, CompositionLocalProvider, Modifier, compositionLocalOf,
 } from "compose-typescript";
+import { Button, Colors, ComposeUiTheme, Shapes, Text } from "compose-typescript/ui";
 
 const LocalUnit = compositionLocalOf(() => "km");
 
@@ -23,11 +23,14 @@ const Providers = () => {
       // on the
       // way.
       CompositionLocalProvider([LocalUnit.provides("miles")], () => Distance(42));
-      MaterialTheme(
+      ComposeUiTheme(
         {
-          light: { primary: "#8a2f5b", onPrimary: "#ffffff", surface: "#fff5f9" },
-          dark: { primary: "#ffb0cd", onPrimary: "#4a0f2c", surface: "#2a1620" },
-          shapes: { small: "0" },
+          colors: {
+            primary: { light: "#8a2f5b", dark: "#ffb0cd" },
+            onPrimary: { light: "#ffffff", dark: "#4a0f2c" },
+            surface: { light: "#fff5f9", dark: "#2a1620" },
+          },
+          corners: { small: 0 },
         },
         () => {
           Column(

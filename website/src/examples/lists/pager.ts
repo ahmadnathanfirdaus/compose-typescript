@@ -1,7 +1,9 @@
 import {
-  Box, HorizontalPager, Modifier, PagerIndicator, Shapes, Text, Typography,
-  rememberPagerState,
+  Box, HorizontalPager, Modifier, rememberPagerState,
 } from "compose-typescript";
+import {
+  PagerIndicator, Shapes, Text, Typography,
+} from "compose-typescript/ui";
 
 const PAGES = ["Pack light", "Leave early", "Bring water"];
 

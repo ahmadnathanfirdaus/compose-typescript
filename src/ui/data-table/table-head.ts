@@ -1,10 +1,7 @@
+import { toggleableStateOf, key, Modifier, Element, Icon } from "../../framework.ts";
 import type { DataColumn } from "./types.ts";
-import { key } from "../../runtime/composer.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
-import { Element } from "../element.ts";
-import { toggleableStateOf, TriStateCheckbox } from "../form/tri-state-checkbox.ts";
-import { Icon } from "../media/media.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
+import { TriStateCheckbox } from "../form/tri-state-checkbox.ts";
 import { Text } from "../text/text.ts";
 import type { PlacedColumn } from "./column-layout.ts";
 import { ResizeHandle } from "./resize-handle.ts";

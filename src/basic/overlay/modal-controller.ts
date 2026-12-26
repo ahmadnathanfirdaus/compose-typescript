@@ -4,7 +4,7 @@ import { flushSync } from "../../runtime/composer.ts";
 import type { State } from "../../runtime/state.ts";
 import type { ModifierChain } from "../../style/modifier.ts";
 import { canFocus, FOCUSABLE } from "../../style/modifier/focus.ts";
-import type { WithModifier } from "../../ui/element.ts";
+import type { WithModifier } from "../../foundation/element.ts";
 import { addBackEntry } from "./back-entry.ts";
 import { followKeyboard } from "./follow-keyboard.ts";
 import { isInLayerAbove, isPressForLayerAbove, pushLayer } from "./layers.ts";

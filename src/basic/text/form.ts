@@ -1,7 +1,7 @@
 import type { Content } from "../../runtime/composer.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
 import { remember } from "../../runtime/remember.ts";
-import { Element, type WithModifier } from "../../ui/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 import { focusFirstError } from "./focus-first-error.ts";
 
 export interface FormProps extends WithModifier {

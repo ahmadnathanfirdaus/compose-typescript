@@ -1,8 +1,6 @@
-import type { Content } from "../../runtime/composer.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
+import { Modifier, Element, type Content, type WithModifier } from "../../framework.ts";
+import { Colors } from "../theme/theme.ts";
 import { contentColorFor } from "../content/content-color.ts";
-import { Element, type WithModifier } from "../element.ts";
 import { barScroll } from "./scroll-behavior.ts";
 
 export interface BottomAppBarProps extends WithModifier {

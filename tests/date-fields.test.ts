@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  CompositionLocalProvider, Dialog, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content,
+  CompositionLocalProvider, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content,
 } from "../src/index.ts";
+import { Dialog } from "../src/ui/index.ts";
 import {
-  DatePickerField, DateTimePickerField, LocalDateLabels, TimePicker, TimePickerField, rememberDatePickerState, rememberDateRangePickerState,
-  rememberTimePickerState, type DatePickerFieldProps, type DateTimePickerFieldProps, type LocalDate, type LocalDateTime, type LocalTime,
-  type TimePickerFieldProps, type TimePickerProps,
+  rememberDatePickerState, rememberDateRangePickerState, rememberTimePickerState, type LocalDate, type LocalDateTime, type LocalTime,
 } from "../src/date/index.ts";
-import { dialAngle, dialPlace, dialValueAt, roundMinute, stepMinute, typePart } from "../src/date/time/time-math.ts";
+import {
+  DatePickerField, DateTimePickerField, LocalDateLabels, TimePicker, TimePickerField, type DatePickerFieldProps,
+  type DateTimePickerFieldProps, type TimePickerFieldProps, type TimePickerProps,
+} from "../src/ui/date/index.ts";
+import { dialAngle, dialPlace, dialValueAt, roundMinute, stepMinute, typePart } from "../src/ui/date/time/time-math.ts";
 import { LocalLocale } from "../src/i18n/locale.ts";
 import { LocalSaveableStateRegistry, SaveableStateRegistry, type SavedValues } from "../src/saveable/registry.ts";
 import { LABELS } from "./date-labels.ts";

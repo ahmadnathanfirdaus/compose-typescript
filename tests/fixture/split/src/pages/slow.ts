@@ -1,4 +1,5 @@
-import { Modifier, Text, notFound, redirect, type PageProps, type ServerLoadContext } from "compose-typescript";
+import { Modifier, notFound, redirect, type PageProps, type ServerLoadContext } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 
 export const rendering = "server";
 export const streaming = true;

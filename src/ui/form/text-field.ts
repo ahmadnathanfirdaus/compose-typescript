@@ -1,9 +1,6 @@
-import type { Content } from "../../runtime/composer.ts";
-import { rememberId } from "../../runtime/remember.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { BasicTextArea } from "../../basic/text/basic-text-area.ts";
-import { BasicTextField, type BasicTextFieldProps } from "../../basic/text/basic-text-field.ts";
-import type { TextInputBehavior } from "../../basic/text/text-input.ts";
+import {
+  rememberId, Modifier, BasicTextArea, BasicTextField, type Content, type BasicTextFieldProps, type TextInputBehavior,
+} from "../../framework.ts";
 import { FieldFrame, type FieldProps } from "./field.ts";
 import { bareInput, FieldBox, isDecorated, type FieldDecoration } from "./field-box.ts";
 

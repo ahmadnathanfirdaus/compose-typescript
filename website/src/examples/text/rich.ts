@@ -1,4 +1,5 @@
-import { Link, RichText, Text } from "compose-typescript";
+import { Link } from "compose-typescript";
+import { RichText, Text } from "compose-typescript/ui";
 
 const Paragraph = () => {
   RichText(() => {

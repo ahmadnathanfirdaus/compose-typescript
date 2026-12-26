@@ -1,4 +1,4 @@
-import { Text } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 
 export const rendering = "browser";
 export const meta = { title: "Tool" };

@@ -5,6 +5,7 @@ import { IMAGE_PRESETS } from "compose-typescript/image";
 import { createHttpClient, type HttpError } from "compose-typescript/network";
 import { expect, test } from "vitest";
 import * as main from "compose-typescript";
+import { Typography } from "compose-typescript/ui";
 
 /** What the texts say about results. When one of these fails, a page is wrong. */
 test("docs/dates: the results next to the code", () => {
@@ -38,9 +39,9 @@ test("docs/files: the presets exist by the names that are used", () => {
 });
 
 test("components/text: twelve styles", () => {
-  expect(Object.keys(main.Typography)).toHaveLength(12);
-  expect(Object.keys(main.Typography)[0]).toBe("displayLarge");
-  expect(Object.keys(main.Typography).at(-1)).toBe("labelSmall");
+  expect(Object.keys(Typography)).toHaveLength(12);
+  expect(Object.keys(Typography)[0]).toBe("displayLarge");
+  expect(Object.keys(Typography).at(-1)).toBe("labelSmall");
 });
 
 test("docs/compose: what is missing is really missing", () => {

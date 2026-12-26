@@ -1,7 +1,4 @@
-import type { Content } from "../../runtime/composer.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Icon } from "../media/media.ts";
+import { Modifier, Element, Icon, type Content, type WithModifier } from "../../framework.ts";
 import { DropdownMenu } from "../overlay/dropdown-menu.ts";
 import { Button, type ButtonProps } from "./button.ts";
 import { useJoinedCss } from "./button-group.ts";

@@ -1,6 +1,7 @@
 import {
-  Arrangement, Button, Column, Text, mutableStateOf, remember,
+  Arrangement, Column, mutableStateOf, remember,
 } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 
 const Counter = () => {
   const count = remember(() => mutableStateOf(0));

@@ -5,7 +5,7 @@ import { DisposableEffect } from "../../runtime/effects.ts";
 import { remember, rememberElementRef, rememberUpdatedState } from "../../runtime/remember.ts";
 import { mutableStateOf, type State } from "../../runtime/state.ts";
 import type { ModifierChain } from "../../style/modifier.ts";
-import { Element } from "../../ui/element.ts";
+import { Element } from "../../foundation/element.ts";
 import { isComposingKey } from "./composition-key.ts";
 import type { InputTransformation } from "./input-transformation.ts";
 import { applyEdit, type Edit } from "./text-edit.ts";

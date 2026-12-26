@@ -1,19 +1,25 @@
-import type { TextStyle, Theme } from "compose-typescript";
+import type { TextStyle } from "compose-typescript";
+import { composeUiTheme } from "compose-typescript/ui";
 
 /**
  * Text to read is set in a serif, because these pages are read more than they are looked at; everything that is
  * operated is set in the font of the system. There is one accent, and it always means "composable or link".
  */
-export const theme: Theme = {
-  light: {
-    background: "#fbfcfb", surface: "#ffffff", surfaceVariant: "#edf2ef", onSurface: "#18211d", muted: "#55625c", outline: "#cdd7d1",
-    primary: "#0b6b4a", onPrimary: "#ffffff", secondary: "#18211d", onSecondary: "#ffffff", error: "#b3261e", success: "#1b7a43",
-  },
-  dark: {
-    background: "#101513", surface: "#171e1b", surfaceVariant: "#222b27", onSurface: "#e3eae6", muted: "#a0b1a8", outline: "#39463f",
-    primary: "#74d3a8", onPrimary: "#06271a", secondary: "#e3eae6", onSecondary: "#101513", error: "#ffb4ab", success: "#7fd6a0",
-  },
-};
+export const COLORS = {
+  background: { light: "#fbfcfb", dark: "#101513" },
+  surface: { light: "#ffffff", dark: "#171e1b" },
+  surfaceVariant: { light: "#edf2ef", dark: "#222b27" },
+  onSurface: { light: "#18211d", dark: "#e3eae6" },
+  muted: { light: "#55625c", dark: "#a0b1a8" },
+  outline: { light: "#cdd7d1", dark: "#39463f" },
+  primary: { light: "#0b6b4a", dark: "#74d3a8" },
+  onPrimary: { light: "#ffffff", dark: "#06271a" },
+  secondary: { light: "#18211d", dark: "#e3eae6" },
+  onSecondary: { light: "#ffffff", dark: "#101513" },
+  error: { light: "#b3261e", dark: "#ffb4ab" },
+  success: { light: "#1b7a43", dark: "#7fd6a0" },
+} as const;
+export const theme = composeUiTheme({ colors: COLORS });
 
 /** Charter comes with Apple devices, Sitka with Windows, and Noto Serif with Android. */
 const SERIF = "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Noto Serif', serif";

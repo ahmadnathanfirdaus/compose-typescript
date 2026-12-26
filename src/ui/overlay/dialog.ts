@@ -1,9 +1,6 @@
-import { fadeIn, fadeOut, slideIn, slideInVertically, slideOut, slideOutVertically } from "../../animation/enter-exit.ts";
-import type { ModalParts } from "../../basic/overlay/modal-controller.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
-import { ModalSurface, type ModalProps } from "./modal-surface.ts";
+import { fadeIn, fadeOut, slideIn, slideInVertically, slideOut, slideOutVertically, Modifier, type Content } from "../../framework.ts";
+import { ModalSurface, type ModalParts, type ModalProps } from "../../building-blocks/index.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 import { shaded } from "./scrim.ts";
 
 export interface DialogProps extends ModalProps {

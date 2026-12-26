@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { Text } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 import { rememberLocation, type LocationState } from "../src/device/index.ts";
 import { createFakeLocation } from "../src/device/testing.ts";
 import { createFakePermissions } from "../src/permissions/testing.ts";

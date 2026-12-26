@@ -1,7 +1,8 @@
 import {
   Arrangement, Column, Modifier, NumberVisualTransformation,
-  PatternVisualTransformation, Text, TextField, allCaps, mutableStateOf, remember,
+  PatternVisualTransformation, allCaps, mutableStateOf, remember,
 } from "compose-typescript";
+import { Text, TextField } from "compose-typescript/ui";
 
 const Formats = () => {
   const price = remember(() => mutableStateOf("1500000"));

@@ -1,6 +1,4 @@
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-
-export { touchTarget } from "../../basic/choice/touch-target.ts";
+import { Modifier, type ModifierChain } from "../../framework.ts";
 
 const tint = (percent: number) => `inset 0 0 0 999px color-mix(in srgb, currentColor ${percent}%, transparent)`;
 

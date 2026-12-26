@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Box, Column, DroppedFiles, DropTargetState, DroppedText, Element as Html, Modifier, ReorderableColumn, ReorderableGrid, Row, Text, dragAndDropSource,
+  Box, Column, DroppedFiles, DropTargetState, DroppedText, Element as Html, Modifier, ReorderableColumn, ReorderableGrid, Row, dragAndDropSource,
   dragAndDropTarget, dragKind, flushSync, moveItem, mutableStateOf, rememberReorderGroup, renderComposable, renderToString, type Composition,
   type DropEvent, type ReorderTransfer, type ReorderableItemScope,
 } from "../src/index.ts";
-import { nearestInDirection } from "../src/ui/gesture/drag/direction.ts";
-import { edgeSpeed } from "../src/ui/gesture/drag/scroll-speed.ts";
-import { columnsOf, nearestCell, nearestSlot, placesAfterMove, placesAround } from "../src/ui/gesture/reorder/reorder-geometry.ts";
+import { Text } from "../src/ui/index.ts";
+import { nearestInDirection } from "../src/foundation/gesture/drag/direction.ts";
+import { edgeSpeed } from "../src/foundation/gesture/drag/scroll-speed.ts";
+import { columnsOf, nearestCell, nearestSlot, placesAfterMove, placesAround } from "../src/foundation/gesture/reorder/reorder-geometry.ts";
 
 let app: Composition | undefined;
 const { animate } = Element.prototype;

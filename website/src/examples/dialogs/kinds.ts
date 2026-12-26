@@ -1,7 +1,9 @@
 import {
-  Arrangement, Button, Column, Dialog, Drawer, FullScreenDialog, ModalBottomSheet,
-  Row, Text, Typography, key, mutableStateOf, remember,
+  Arrangement, Column, Row, key, mutableStateOf, remember,
 } from "compose-typescript";
+import {
+  Button, Dialog, Drawer, FullScreenDialog, ModalBottomSheet, Text, Typography,
+} from "compose-typescript/ui";
 
 const KINDS = ["Dialog", "Full screen", "Drawer", "Bottom sheet"] as const;
 

@@ -1,7 +1,7 @@
 ---
 title: Effects and providers
 description: Composables that show nothing. They run code, or change what the ones below them see.
-components: LaunchedEffect, DisposableEffect, SideEffect, CompositionLocalProvider, ProvideTextStyle, MaterialTheme, PageTitle, ReusableContent, ReusableContentHost, ErrorBoundary
+components: LaunchedEffect, DisposableEffect, SideEffect, CompositionLocalProvider, ProvideTextStyle, ComposeUiTheme, PageTitle, ReusableContent, ReusableContentHost, ErrorBoundary
 ---
 The guide about [state and effects](/docs/state) explains when to use which.
 
@@ -9,7 +9,7 @@ The guide about [state and effects](/docs/state) explains when to use which.
 
 ::example composition/providers
 
-`MaterialTheme` changes the theme for a part of the page. Colors that are mixed from others follow the ones you give. A color that you give for one mode only is used in both.
+`ComposeUiTheme` changes the theme for a part of the page. Colors that are mixed from others follow the ones you give. One value for a color counts in light and in dark mode.
 
 `ProvideTextStyle({ fontWeight: 700 }, content)` does the same for text: everything inside that brings no style of its own takes it.
 

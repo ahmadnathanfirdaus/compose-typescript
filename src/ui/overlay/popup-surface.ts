@@ -1,11 +1,6 @@
-import { fadeIn, fadeOut, slideIn, slideOut } from "../../animation/enter-exit.ts";
-import type { PhysicalSide } from "../../basic/overlay/popup-position.ts";
-import type { PopupMotion } from "../../basic/overlay/popup-surface.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
+import { fadeIn, fadeOut, slideIn, slideOut, Modifier, type PhysicalSide, type PopupMotion } from "../../framework.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 import { themeSpeed } from "./theme-speed.ts";
-
-export { PopupSurface } from "../../basic/overlay/popup-surface.ts";
 
 /** Colors and shadow of everything that floats next to something. */
 export const floating = Modifier.color(Colors.onSurface).background(Colors.surface).border(1, Colors.outline).borderRadius(Shapes.medium)

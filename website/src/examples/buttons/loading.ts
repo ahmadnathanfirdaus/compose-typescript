@@ -1,6 +1,7 @@
 import {
-  Button, Text, mutableStateOf, remember, rememberCoroutineScope,
+  mutableStateOf, remember, rememberCoroutineScope,
 } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 
 const SaveButton = () => {
   const isSaving = remember(() => mutableStateOf(false));

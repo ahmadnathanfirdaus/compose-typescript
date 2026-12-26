@@ -1,12 +1,9 @@
-import type { Content } from "../../runtime/composer.ts";
-import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/composition-local.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { focusGroup } from "../../style/modifier/focus.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
+import {
+  CompositionLocalProvider, compositionLocalOf, Modifier, focusGroup, Element, Icon, type Content, type WithModifier,
+} from "../../framework.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 import { Pressable } from "../content/pressable.ts";
 import { stateLayer } from "../content/state-layer.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Icon } from "../media/media.ts";
 
 const LocalSingleChoice = compositionLocalOf<boolean>(() => {
   throw new Error("SegmentedButton has to be inside a SingleChoiceSegmentedButtonRow or a MultiChoiceSegmentedButtonRow.");

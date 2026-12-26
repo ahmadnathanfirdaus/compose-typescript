@@ -1,10 +1,6 @@
-import type { Content } from "../../runtime/composer.ts";
-import type { TagName } from "../../html/attributes.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Typography, type TextStyle } from "../../style/theme.ts";
+import { widgetCss, Modifier, Element, type Content, type TagName, type WithModifier, type TextStyle } from "../../framework.ts";
+import { Colors, Typography } from "../theme/theme.ts";
 import { contentColorFor } from "../content/content-color.ts";
-import { Element, type WithModifier } from "../element.ts";
 import { Text } from "../text/text.ts";
 import { barScroll } from "./scroll-behavior.ts";
 

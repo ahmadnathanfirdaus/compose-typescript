@@ -1,4 +1,5 @@
-import { Button, Image, Link, Text, mutableStateOf, publicUrl, remember, type PageProps } from "compose-typescript";
+import { Image, Link, mutableStateOf, publicUrl, remember, type PageProps } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 
 const SECRET = "server-only-token";
 export const load = async ({ locale }: { locale: string }) => ({ greeting: `Hello ${locale} ${SECRET.length}` });

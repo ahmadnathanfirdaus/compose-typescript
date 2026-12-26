@@ -3,7 +3,7 @@ import { ReusableContent, ReusableContentHost } from "../runtime/reusable-conten
 import { SideEffect } from "../runtime/effects.ts";
 import type { SaveableStateHolder } from "../saveable/state-holder.ts";
 import { Modifier, type ModifierChain } from "../style/modifier.ts";
-import { Element } from "../ui/element.ts";
+import { Element } from "../foundation/element.ts";
 import type { LazyConfig, LazyLayout } from "./lazy-layout.ts";
 import type { LazyItemKey, LazySpan } from "./types.ts";
 import type { ElementRef } from "../host/types.ts";

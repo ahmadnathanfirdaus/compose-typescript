@@ -1,4 +1,4 @@
-import { widgetCss } from "../../style/css-registry.ts";
+import { widgetCss } from "../../framework.ts";
 
 /** Call it while composing something that uses touchSize(). */
 export const useTouchCss = widgetCss("touch", ["@media (pointer:coarse){:root{--k-touch:44px}}"]);

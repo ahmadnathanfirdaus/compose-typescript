@@ -1,11 +1,12 @@
 import {
-  Arrangement, Button, Column, CompositionLocalProvider, Modifier, Text,
-  mutableStateOf, remember,
+  Arrangement, Column, CompositionLocalProvider, Modifier, mutableStateOf,
+  remember,
 } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
+import { dayOfWeek, formatDate, type LocalDate } from "compose-typescript/date";
 import {
-  DatePicker, DatePickerDialog, LocalDateLabels, MultipleDatePicker, dayOfWeek,
-  formatDate, type LocalDate,
-} from "compose-typescript/date";
+  DatePicker, DatePickerDialog, LocalDateLabels, MultipleDatePicker,
+} from "compose-typescript/ui/date";
 import { dateLabels } from "./labels.ts";
 
 const Calendars = () => {

@@ -4,7 +4,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { toRegExpSource } from "./addresses.js";
 import { buildWorker } from "./build-worker.js";
-import { createManifest } from "./manifest.js";
+import { createManifest, isPlainColor } from "./manifest.js";
 import { readQueue, readRules } from "./worker-config.js";
 
 const MANIFEST = "manifest.webmanifest";
@@ -42,7 +42,7 @@ export const createPwa = (options, config, { debugLogs = false } = {}) => {
       if (options.remove) return template;
       const { manifest } = readManifest(colors);
       const icon = manifest.icons.find((i) => i.type === "image/png" && !i.purpose.includes("maskable")) ?? manifest.icons.find((i) => i.type === "image/png");
-      const themes = [["light", options.themeColor ?? colors.light.surface], ["dark", options.themeColorDark ?? colors.dark.surface]];
+      const themes = [["light", options.themeColor ?? colors.light.surface], ["dark", options.themeColorDark ?? colors.dark.surface]].filter(([, color]) => color && isPlainColor(color));
       const tags = [
         !/rel=["']?manifest/.test(template) && `<link rel="manifest" href="${base}${MANIFEST}">`,
         icon && !/rel=["']?apple-touch-icon/.test(template) && `<link rel="apple-touch-icon" href="${escape(icon.src)}">`,

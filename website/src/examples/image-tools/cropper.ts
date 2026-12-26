@@ -1,11 +1,12 @@
 import {
-  Arrangement, Button, Column, Image, LaunchedEffect, Modifier, Text,
-  mutableStateOf, publicUrl, remember, rememberCoroutineScope,
+  Arrangement, Column, Image, LaunchedEffect, Modifier, mutableStateOf,
+  publicUrl, remember, rememberCoroutineScope,
 } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 import {
-  ImageCropper, ImageQualityPicker, processImage, rememberImageCropper,
-  type ImagePresetName,
+  processImage, rememberImageCropper, type ImagePresetName,
 } from "compose-typescript/image";
+import { ImageCropper, ImageQualityPicker } from "compose-typescript/ui/image";
 import { rememberObjectUrl } from "compose-typescript/files";
 
 const labels = {

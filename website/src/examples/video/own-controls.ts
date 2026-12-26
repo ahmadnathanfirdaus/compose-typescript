@@ -1,6 +1,5 @@
-import {
-  Box, IconButton, Icon, Modifier, Shapes, Text, publicUrl,
-} from "compose-typescript";
+import { Box, Icon, Modifier, publicUrl } from "compose-typescript";
+import { IconButton, Shapes, Text } from "compose-typescript/ui";
 import {
   AutoplayWhenVisible, VideoSurface, rememberPlayerState,
 } from "compose-typescript/video";

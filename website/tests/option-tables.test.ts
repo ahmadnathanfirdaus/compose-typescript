@@ -32,8 +32,8 @@ describe("option tables", () => {
     ["Scaffold", "src/ui/scaffold/scaffold.ts", "ScaffoldProps"],
     ["Autocomplete", "src/ui/form/autocomplete.ts", "AutocompleteProps"],
     ["DataTable", "src/ui/data-table/types.ts", "DataTableProps"],
-    ["DatePickerField", "src/date/field/date-picker-field.ts", "DatePickerFieldProps"],
-    ["VideoPlayer", "src/video/video-player.ts", "VideoPlayerProps"],
+    ["DatePickerField", "src/ui/date/field/date-picker-field.ts", "DatePickerFieldProps"],
+    ["VideoPlayer", "src/ui/video/video-player.ts", "VideoPlayerProps"],
     ["ListItem", "src/ui/text/list-item.ts", "ListItemProps"],
   ])("%s has every option of its interface, with its comment", (component, file, name) => {
     const rows = rowsOf(component);

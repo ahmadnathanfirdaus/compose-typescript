@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Element, Grid, Link, Modifier, Row, Text, visibleIn, type Content } from "compose-typescript";
+import { Arrangement, Column, Element, Grid, Link, Modifier, Row, visibleIn, type Content } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { outlineOf, type Article } from "../content/blocks.ts";
 import { neighboursOf, type PageLink } from "../navigation.ts";
 import { Type, Width } from "../theme/theme.ts";

@@ -1,8 +1,5 @@
-import type { Content } from "../../runtime/composer.ts";
-import { prefersReducedMotion } from "../../animation/reduced-motion.ts";
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
-import { Element } from "../element.ts";
+import { prefersReducedMotion, Modifier, Element, type Content, type ModifierChain } from "../../framework.ts";
+import { Colors } from "../theme/theme.ts";
 import { BadgedBox } from "../content/badge.ts";
 import { Text } from "../text/text.ts";
 

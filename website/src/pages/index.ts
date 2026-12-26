@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Element, Link, LinkButton, Modifier, Row, Text, key, renderToString, type PageMeta, type PageProps } from "compose-typescript";
+import { Arrangement, Column, Element, Link, Modifier, Row, key, renderToString, type PageMeta, type PageProps } from "compose-typescript";
+import { Colors, LinkButton, Text } from "compose-typescript/ui";
 import { Code, CodeHeader, codeFrame } from "../article/code-block.ts";
 import { InlineText, textLink } from "../article/inline.ts";
 import { highlight } from "../content/highlight.ts";

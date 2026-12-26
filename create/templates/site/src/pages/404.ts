@@ -1,4 +1,5 @@
-import { Link, Text, Typography } from "compose-typescript";
+import { Link } from "compose-typescript";
+import { Text, Typography } from "compose-typescript/ui";
 
 export const meta = { title: "Page not found" };
 

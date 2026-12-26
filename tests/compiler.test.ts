@@ -2,9 +2,10 @@ import { parseAst } from "vite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as framework from "../src/index.ts";
 import {
-  Button, Column, Element, Modifier, Text, flushSync, key, mutableStateOf, remember, renderComposable, renderToString,
+  Column, Element, Modifier, flushSync, key, mutableStateOf, remember, renderComposable, renderToString,
   type Composition, type Content,
 } from "../src/index.ts";
+import { Button, Text } from "../src/ui/index.ts";
 import { $c, $m, $r } from "../src/runtime/composer.ts";
 import { applyUpdate, registerModule, setReloadPage } from "../src/runtime/hot.ts";
 // @ts-expect-error plain JS module

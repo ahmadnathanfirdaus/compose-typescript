@@ -1,4 +1,5 @@
-import { Colors, Element, Link, Modifier, Text, key, rememberIsCurrentPath, widgetCss } from "compose-typescript";
+import { Element, Link, Modifier, key, rememberIsCurrentPath, widgetCss } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { SECTIONS, type PageLink } from "../navigation.ts";
 import { Type } from "../theme/theme.ts";
 
@@ -8,10 +9,10 @@ import { Type } from "../theme/theme.ts";
  */
 const useTreeCss = widgetCss("page-tree", [
   `[data-tree] li{position:relative;padding-inline-start:18px}`,
-  `[data-tree] li::before{content:"";position:absolute;inset-inline-start:3px;top:0;bottom:0;border-inline-start:1px solid var(--k-outline)}`,
+  `[data-tree] li::before{content:"";position:absolute;inset-inline-start:3px;top:0;bottom:0;border-inline-start:1px solid var(--ui-colors-outline)}`,
   `[data-tree] li:last-child::before{bottom:50%}`,
-  `[data-tree] li::after{content:"";position:absolute;inset-inline-start:3px;top:50%;width:9px;border-top:1px solid var(--k-outline)}`,
-  `[data-tree] li:has(>[aria-current=page])::after{border-top:2px solid var(--k-primary);width:12px;margin-top:-1px}`,
+  `[data-tree] li::after{content:"";position:absolute;inset-inline-start:3px;top:50%;width:9px;border-top:1px solid var(--ui-colors-outline)}`,
+  `[data-tree] li:has(>[aria-current=page])::after{border-top:2px solid var(--ui-colors-primary);width:12px;margin-top:-1px}`,
 ]);
 
 /** Links to every page. `isRoomy` makes them high enough for a finger. */

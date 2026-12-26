@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CODE_COLORS, theme } from "../src/theme/theme.ts";
+import { CODE_COLORS, COLORS } from "../src/theme/theme.ts";
 
 const luminance = (hex: string): number => {
   const full = hex.length === 4 ? hex.replace(/[\da-f]/gi, "$&$&") : hex;
@@ -12,14 +12,14 @@ const contrast = (a: string, b: string): number => {
 };
 
 describe.each(["light", "dark"] as const)("contrast in %s mode", (mode) => {
-  const c = theme[mode]!;
+  const c = Object.fromEntries(Object.entries(COLORS).map(([role, color]) => [role, color[mode]])) as Record<keyof typeof COLORS, string>;
   test.each([
-    ["text", c.onSurface!], ["quiet text", c.muted!], ["links", c.primary!], ["errors", c.error!],
+    ["text", c.onSurface], ["quiet text", c.muted], ["links", c.primary], ["errors", c.error],
   ])("%s can be read on every background", (_name, color) => {
-    for (const background of [c.background!, c.surface!, c.surfaceVariant!]) expect(contrast(color, background)).toBeGreaterThanOrEqual(4.5);
+    for (const background of [c.background, c.surface, c.surfaceVariant]) expect(contrast(color, background)).toBeGreaterThanOrEqual(4.5);
   });
   test("text on the accent can be read", () => {
-    expect(contrast(c.onPrimary!, c.primary!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5);
   });
   test("code can be read", () => {
     const { background, ...colors } = CODE_COLORS;

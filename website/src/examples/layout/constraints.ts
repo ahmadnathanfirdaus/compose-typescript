@@ -1,6 +1,7 @@
 import {
-  BoxWithConstraints, Column, Modifier, Slider, Text, mutableStateOf, remember,
+  BoxWithConstraints, Column, Modifier, mutableStateOf, remember,
 } from "compose-typescript";
+import { Slider, Text } from "compose-typescript/ui";
 
 const Panel = () => {
   const width = remember(() => mutableStateOf(100));

@@ -1,7 +1,8 @@
 import {
-  AnimatedContent, Arrangement, Button, Column, Crossfade, Row, Text, Typography,
-  mutableStateOf, remember, slideInVertically, slideOutVertically,
+  AnimatedContent, Arrangement, Column, Crossfade, Row, mutableStateOf, remember,
+  slideInVertically, slideOutVertically,
 } from "compose-typescript";
+import { Button, Text, Typography } from "compose-typescript/ui";
 
 const Scoreboard = () => {
   const goals = remember(() => mutableStateOf(0));

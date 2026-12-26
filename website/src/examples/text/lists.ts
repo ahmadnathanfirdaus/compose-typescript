@@ -1,4 +1,5 @@
-import { Badge, BulletList, Icon, ListItem, Modifier, Text } from "compose-typescript";
+import { Icon, Modifier } from "compose-typescript";
+import { Badge, BulletList, ListItem, Text } from "compose-typescript/ui";
 
 const MAIL = ["M3 6h18v12H3z", "M3 7l9 7 9-7"];
 

@@ -1,8 +1,6 @@
-import { useForcedColors } from "../../style/forced-colors.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
+import { Modifier, Element, type Content, type WithModifier } from "../../framework.ts";
+import { useForcedColors } from "../../building-blocks/index.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 import { touchSize } from "../overlay/touch-size.ts";
 
 export interface OptionRowProps extends WithModifier {

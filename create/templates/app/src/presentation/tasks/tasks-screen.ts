@@ -1,7 +1,5 @@
-import {
-  Alignment, Arrangement, Button, Checkbox, Colors, Column, Form, Modifier, Row, Text, TextField, Typography, UiStateContent, key,
-  keepFocusInside,
-} from "compose-typescript";
+import { Alignment, Arrangement, Column, Form, Modifier, Row, key, keepFocusInside } from "compose-typescript";
+import { Button, Checkbox, Colors, Text, TextField, Typography, UiStateContent } from "compose-typescript/ui";
 import { countOpen, type Task } from "../../domain/task.ts";
 import type { TasksViewModel } from "./tasks-view-model.ts";
 

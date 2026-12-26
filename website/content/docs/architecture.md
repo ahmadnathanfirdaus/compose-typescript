@@ -41,7 +41,8 @@ export class ArticlesViewModel extends ViewModel {
 `rememberViewModel()` keeps it for as long as the page is shown.
 
 ```ts src/presentation/articles/articles-screen.ts
-import { Text, UiStateContent, key, rememberViewModel } from "compose-typescript";
+import { key, rememberViewModel } from "compose-typescript";
+import { Text, UiStateContent } from "compose-typescript/ui";
 import { articles } from "../../di/container.ts";
 import { ArticlesViewModel } from "./articles-view-model.ts";
 

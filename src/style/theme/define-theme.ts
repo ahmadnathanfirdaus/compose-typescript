@@ -1,8 +1,10 @@
 import type { Content } from "../../runtime/composer.ts";
+import { currentRegistry } from "../css-registry.ts";
+import { knownThemes } from "./known-themes.ts";
 import { contrastValuesOf } from "./more-contrast.ts";
 import { AnyThemeScope, type ScopeOptions } from "./theme-scope.ts";
-import { useThemeData } from "./theme-css.ts";
-import { readTokens, readValues, rememberTheme, themeDataOf, type AnyDefinition, type AnyTokens, type ThemeData, type ThemeSource } from "./theme-data.ts";
+import { pageLook } from "./theme-css.ts";
+import { readTokens, readValues, rememberTheme, themeDataOf, variable, type AnyDefinition, type AnyTokens, type ThemeData, type ThemeSource } from "./theme-data.ts";
 import { themeRules } from "./theme-rules.ts";
 import type { FontFamily } from "./fonts.ts";
 import type { ThemeChanges, ThemeDefinition, ThemeTokens } from "./theme-types.ts";
@@ -22,19 +24,48 @@ export interface DefinedTheme<T, X, Copy> {
    *   ThemeScope({ mode: "dark", colors: { accent: "gold" } }, () => Hero());
    */
   ThemeScope: (changes: X & ScopeOptions, content: Content) => void;
-  /** For packages of components: adds the values to pages whose app does not know the theme. Call it while composing. */
+  /**
+   * Adds the values to a page whose app does not know the theme. Call it while composing. A page finds them by itself when a
+   * modifier uses one of the names, so this is only for other places, such as a style that is written in an effect.
+   */
   useTheme: () => void;
 }
 
 const dataFrom = (name: string, tokens: AnyTokens, from: AnyDefinition): ThemeSource => ({
-  name, tokens, page: from.page ?? {}, moreContrast: from.moreContrast ? [from.moreContrast] : [],
+  name, tokens, page: from.page ?? {}, ownsPage: from.ownsPage ?? false, css: from.css ?? [], readOldOptions: from.readOldOptions,
+  moreContrast: from.moreContrast ? [from.moreContrast] : [],
   values: readValues(name, from, tokens),
   families: new Map(Object.entries(from.fonts ?? {}).filter((entry): entry is [string, FontFamily] => typeof entry[1] === "object" && Boolean(entry[1]))),
 });
 
+const valueNow = ({ name, values }: ThemeSource) => (color: string): { light: string; dark: string } => {
+  const css = values.get(variable(name, "colors", color))?.css ?? "";
+  return typeof css === "string" ? { light: css, dark: css } : { light: css[0], dark: css[1] };
+};
+
 const finish = (source: ThemeSource): ThemeData => {
-  const data = { ...source, contrastValues: contrastValuesOf(source) };
-  return { ...data, rules: () => themeRules(data) };
+  const data = { ...source, contrastValues: contrastValuesOf(source), look: pageLook(source) };
+  const { readOldOptions, tokens } = source;
+  let rules: string[] | undefined;
+  return {
+    ...data,
+    rules: () => (rules ??= themeRules(data)),
+    isSame: (other) => tokens === other.tokens || JSON.stringify(tokens) === JSON.stringify(other.tokens),
+    ...(readOldOptions && { fromOldOptions: (options) => finish(changed(source, readOldOptions(options, valueNow(source)))) }),
+  };
+};
+
+const changed = (before: ThemeSource, from: AnyDefinition): ThemeSource => {
+  const own = dataFrom(before.name, before.tokens, from);
+  const replaced = Object.keys(from.fonts ?? {});
+  return {
+    ...before,
+    values: new Map([...before.values, ...own.values]),
+    families: new Map([...[...before.families].filter(([font]) => !replaced.includes(font)), ...own.families]),
+    page: { ...before.page, ...own.page },
+    moreContrast: [...before.moreContrast, ...own.moreContrast],
+    css: [...before.css, ...own.css],
+  };
 };
 
 /**
@@ -63,10 +94,11 @@ export const defineTheme = <
   const tokens = readTokens(name, from);
   const data = finish(dataFrom(name, tokens, from));
   const theme = rememberTheme({ ...tokens }, data);
+  knownThemes.set(name, data);
   return {
     theme: theme as never,
     ThemeScope: (changes, content) => AnyThemeScope(data, changes as AnyDefinition & ScopeOptions, content),
-    useTheme: () => useThemeData(data),
+    useTheme: () => void currentRegistry().addTheme(data),
   };
 };
 
@@ -79,14 +111,5 @@ export const copyTheme = <T extends AppTheme<any>>(
 ): T => {
   const before = themeDataOf(theme);
   if (!before) throw new Error("copyTheme() needs a theme from defineTheme().");
-  const from = changes as unknown as AnyDefinition;
-  const own = dataFrom(before.name, before.tokens, from);
-  const replaced = Object.keys(from.fonts ?? {});
-  return rememberTheme({ ...theme }, finish({
-    ...own,
-    values: new Map([...before.values, ...own.values]),
-    families: new Map([...[...before.families].filter(([font]) => !replaced.includes(font)), ...own.families]),
-    page: { ...before.page, ...own.page },
-    moreContrast: [...before.moreContrast, ...own.moreContrast],
-  }));
+  return rememberTheme({ ...theme }, finish(changed(before, changes as unknown as AnyDefinition)));
 };

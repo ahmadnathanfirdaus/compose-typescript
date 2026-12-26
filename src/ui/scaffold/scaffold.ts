@@ -1,9 +1,6 @@
-import type { Content } from "../../runtime/composer.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier, px, type ModifierChain, type Size } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
+import { widgetCss, Modifier, px, Element, type Content, type ModifierChain, type Size, type WithModifier } from "../../framework.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 import { contentColorFor } from "../content/content-color.ts";
-import { Element, type WithModifier } from "../element.ts";
 import { scrollerOf } from "./scroll-behavior.ts";
 
 export interface ScaffoldProps extends WithModifier {

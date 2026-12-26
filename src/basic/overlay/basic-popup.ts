@@ -1,6 +1,6 @@
 import type { ElementRef } from "../../host/types.ts";
 import type { Content } from "../../runtime/composer.ts";
-import type { WithModifier } from "../../ui/element.ts";
+import type { WithModifier } from "../../foundation/element.ts";
 import { closeWhenLeft, holdFocus } from "./hold-focus.ts";
 import { plain, usePlainCss } from "./plain.ts";
 import type { Point } from "./popup-anchor.ts";

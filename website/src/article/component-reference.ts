@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Element, Modifier, Row, Text, key } from "compose-typescript";
+import { Arrangement, Column, Element, Modifier, Row, key } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { ComponentReference, OptionRow } from "../content/blocks.ts";
 import { MONO, Type } from "../theme/theme.ts";
 import { FoldMark } from "./fold-mark.ts";

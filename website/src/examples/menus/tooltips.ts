@@ -1,7 +1,9 @@
 import {
-  Arrangement, Box, Button, Icon, IconButton, Modifier, Popup, RichTooltip, Row,
-  Text, Tooltip, mutableStateOf, remember,
+  Arrangement, Box, Icon, Modifier, Row, mutableStateOf, remember,
 } from "compose-typescript";
+import {
+  Button, IconButton, Popup, RichTooltip, Text, Tooltip,
+} from "compose-typescript/ui";
 
 const PRINT = ["M7 8V4h10v4", "M7 17H4V8h16v9h-3", "M7 14h10v6H7z"];
 

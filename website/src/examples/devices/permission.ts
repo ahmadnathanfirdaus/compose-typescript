@@ -1,8 +1,7 @@
-import { Arrangement, Button, Column, Modifier, Text } from "compose-typescript";
+import { Arrangement, Column, Modifier } from "compose-typescript";
+import { Button, Text, PermissionGate } from "compose-typescript/ui";
 import { CameraPreview, rememberCamera } from "compose-typescript/device";
-import {
-  PermissionGate, rememberPermissionState,
-} from "compose-typescript/permissions";
+import { rememberPermissionState } from "compose-typescript/permissions";
 
 const Mirror = () => {
   const permission = rememberPermissionState("camera");

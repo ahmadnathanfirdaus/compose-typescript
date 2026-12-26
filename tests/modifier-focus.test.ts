@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  Box, Element, FocusRequester, LaunchedEffect, Modifier, MutableInteractionSource, Text, TextField, combinedClickable, flushSync, focusGroup,
-  focusProperties, mutableStateOf, onFocusChanged, onKeyEvent, onPreviewKeyEvent, renderComposable, type Composition,
+  Box, Element, FocusRequester, LaunchedEffect, Modifier, MutableInteractionSource, combinedClickable, flushSync, focusGroup, focusProperties,
+  mutableStateOf, onFocusChanged, onKeyEvent, onPreviewKeyEvent, renderComposable, type Composition,
 } from "../src/index.ts";
+import { Text, TextField } from "../src/ui/index.ts";
 
 let app: Composition | undefined;
 let box: HTMLElement;

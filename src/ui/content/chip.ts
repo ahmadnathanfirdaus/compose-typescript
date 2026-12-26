@@ -1,13 +1,10 @@
-import { flushSync, type Content } from "../../runtime/composer.ts";
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { selectedAttribute } from "../../style/modifier/semantics.ts";
-import { Colors, Shapes, Typography } from "../../style/theme.ts";
-import { Element } from "../element.ts";
-import { Icon } from "../media/media.ts";
+import { touchTarget, flushSync, Modifier, Element, Icon, type Content, type ModifierChain } from "../../framework.ts";
+import { selectedAttribute } from "../../building-blocks/index.ts";
+import { Colors, Shapes, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import { LocalChipSelection } from "./chip-group.ts";
 import { Pressable, type PressableProps } from "./pressable.ts";
-import { stateLayer, touchTarget } from "./state-layer.ts";
+import { stateLayer } from "./state-layer.ts";
 import { shadowOf } from "./elevation.ts";
 
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";

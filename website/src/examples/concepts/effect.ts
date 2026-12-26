@@ -1,6 +1,7 @@
 import {
-  Button, Column, LaunchedEffect, Text, mutableStateOf, remember,
+  Column, LaunchedEffect, mutableStateOf, remember,
 } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 

@@ -1,4 +1,5 @@
-import { Colors, DisposableEffect, Element, Link, Modifier, Text, key, mutableStateOf, remember } from "compose-typescript";
+import { DisposableEffect, Element, Link, Modifier, key, mutableStateOf, remember } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { OutlineItem } from "../content/blocks.ts";
 import { MONO, Type } from "../theme/theme.ts";
 import { HEADER_HEIGHT } from "../layout/sizes.ts";

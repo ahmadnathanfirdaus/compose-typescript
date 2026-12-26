@@ -1,11 +1,13 @@
 import {
-  Arrangement, Column, CompositionLocalProvider, Modifier, Text, mutableStateOf,
+  Arrangement, Column, CompositionLocalProvider, Modifier, mutableStateOf,
   remember,
 } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import {
-  DateRangePicker, EMPTY_RANGE, LocalDateLabels, formatDateRange, isCompleteRange,
-  lengthInDays, monthAround, weekAround, type DateRange,
+  EMPTY_RANGE, formatDateRange, isCompleteRange, lengthInDays, monthAround,
+  weekAround, type DateRange,
 } from "compose-typescript/date";
+import { DateRangePicker, LocalDateLabels } from "compose-typescript/ui/date";
 import { dateLabels } from "./labels.ts";
 
 const Stay = () => {

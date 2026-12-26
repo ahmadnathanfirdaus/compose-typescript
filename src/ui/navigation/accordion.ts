@@ -1,9 +1,5 @@
-import { BasicDisclosure } from "../../basic/choice/disclosure.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Typography, type TextStyle } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Icon } from "../media/media.ts";
+import { BasicDisclosure, widgetCss, Modifier, Element, Icon, type Content, type WithModifier, type TextStyle } from "../../framework.ts";
+import { Colors, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 
 export interface AccordionProps extends WithModifier {
@@ -13,8 +9,11 @@ export interface AccordionProps extends WithModifier {
   group?: string;
   initiallyOpen?: boolean;
 }
+const useChevronCss = widgetCss("chevron", ["details[open]>summary>[data-k-chevron]{rotate:180deg}[data-k-chevron]{transition:rotate .15s ease}"]);
+
 /** Uses <details>, so it opens without JavaScript. */
 export const Accordion = (p: AccordionProps, content: Content): void => {
+  useChevronCss();
   BasicDisclosure({
     group: p.group, initiallyExpanded: p.initiallyOpen,
     modifier: Modifier.fillMaxWidth().css({ "border-bottom": `1px solid ${Colors.outline}` }).then(p.modifier),

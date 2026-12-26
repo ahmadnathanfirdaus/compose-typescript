@@ -14,6 +14,7 @@ export { rememberDeviceMotion, type Axes, type DeviceMotion, type DeviceMotionSt
 export { rememberDeviceOrientation, type DeviceOrientation, type DeviceOrientationState } from "./device-orientation.ts";
 
 export { NOTIFICATION_CLICK, rememberNotifications, type NotificationContent, type NotificationsState } from "./notifications.ts";
+export { copyText } from "./copy-text.ts";
 export { rememberClipboard, type ClipboardState } from "./clipboard.ts";
 export { rememberShare, type ShareContent, type ShareResult, type ShareState } from "./share.ts";
 export { rememberHaptics, type HapticFeedback, type HapticsState } from "./haptics.ts";

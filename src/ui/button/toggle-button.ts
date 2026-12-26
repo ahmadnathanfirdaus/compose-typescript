@@ -1,5 +1,5 @@
-import { pressedState } from "../../basic/choice/toggle-button.ts";
-import type { Content } from "../../runtime/composer.ts";
+import type { Content } from "../../framework.ts";
+import { pressedState } from "../../building-blocks/index.ts";
 import { Button, IconButton, type ButtonProps, type ButtonVariant, type IconButtonProps, type IconButtonVariant } from "./button.ts";
 
 interface Toggle {

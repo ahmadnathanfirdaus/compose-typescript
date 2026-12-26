@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, Link, Modifier, Row, Text, type Content } from "compose-typescript";
+import { Alignment, Arrangement, Column, Link, Modifier, Row, type Content } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 
 const Header = (name: string) => {
   Row({

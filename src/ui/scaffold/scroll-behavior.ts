@@ -1,6 +1,5 @@
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
-import { Motion } from "../../style/theme.ts";
+import { widgetCss, Modifier, type ModifierChain } from "../../framework.ts";
+import { Motion } from "../theme/theme.ts";
 
 interface BarScroll {
   /** Leave while scrolling down, return while scrolling up. */

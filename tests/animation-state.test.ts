@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Box, Element, LinearEasing, Modifier, Text, animateColorAsState, animateDpAsState, animateFloatAsState, animateIntAsState, animateValueAsState,
+  Box, Element, LinearEasing, Modifier, animateColorAsState, animateDpAsState, animateFloatAsState, animateIntAsState, animateValueAsState,
   OffsetConverter, animatedStyle, createManualFrameClock, flushSync, mutableStateOf, rememberInfiniteTransition, renderComposable, renderToString,
   setFrameClock, tween, infiniteRepeatable, updateTransition, type Composition, type ManualFrameClock, type State, type Transition,
 } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 import { countRuns } from "../src/testing/index.ts";
 
 let clock: ManualFrameClock;
@@ -52,16 +53,16 @@ describe("animate*AsState", () => {
     mount(() => {
       const p = { animationSpec: linear };
       read = [
-        animateDpAsState(on.value ? 8 : 0, p), animateIntAsState(on.value ? 9 : 0, p), animateColorAsState(on.value ? "red" : "var(--k-primary)", p),
+        animateDpAsState(on.value ? 8 : 0, p), animateIntAsState(on.value ? 9 : 0, p), animateColorAsState(on.value ? "red" : "var(--ui-colors-primary)", p),
         animateValueAsState({ x: on.value ? 1 : 0, y: 0 }, OffsetConverter, p),
       ];
     });
     const values = () => read.map((s) => s.value);
-    expect(values()).toEqual([0, 0, "var(--k-primary)", { x: 0, y: 0 }]);
+    expect(values()).toEqual([0, 0, "var(--ui-colors-primary)", { x: 0, y: 0 }]);
     on.value = true;
     flushSync();
     clock.advanceBy(50);
-    expect(values()).toEqual([4, 5, "color-mix(in oklab, red 50%, var(--k-primary))", { x: 0.5, y: 0 }]);
+    expect(values()).toEqual([4, 5, "color-mix(in oklab, red 50%, var(--ui-colors-primary))", { x: 0.5, y: 0 }]);
     clock.advanceBy(50);
     expect(values()).toEqual([8, 9, "red", { x: 1, y: 0 }]);
   });

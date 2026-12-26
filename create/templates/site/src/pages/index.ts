@@ -1,4 +1,5 @@
-import { Button, Colors, Text, Typography, mutableStateOf, remember } from "compose-typescript";
+import { mutableStateOf, remember } from "compose-typescript";
+import { Button, Colors, Text, Typography } from "compose-typescript/ui";
 
 export const meta = { title: "Home", description: "The first page of a new website." };
 

@@ -1,4 +1,4 @@
-import type { DateLabels } from "../src/date/index.ts";
+import type { DateLabels } from "../src/ui/date/index.ts";
 
 /** Words for the tests of the pickers. */
 export const LABELS: DateLabels = {

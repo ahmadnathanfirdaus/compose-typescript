@@ -2,7 +2,7 @@ import { key, type Content } from "../../runtime/composer.ts";
 import { remember } from "../../runtime/remember.ts";
 import { mutableStateOf, type MutableState } from "../../runtime/state.ts";
 import { Modifier, px, type ModifierChain, type Size } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../../ui/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 import { rowEvents } from "./row-keys.ts";
 import { nextSort, SortHeader, usePlainHeaderCss, type HeaderState, type TableSort } from "./sort-header.ts";
 

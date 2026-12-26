@@ -1,14 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  CompositionLocalProvider, Text, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content,
+  CompositionLocalProvider, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content,
 } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 import {
-  DatePicker, DatePickerDialog, DateRangePicker, LocalDateLabels, MultipleDatePicker, monthAround, rememberDatePickerState, weekAround,
-  type DatePickerProps, type DatePickerState, type DateRange, type LocalDate,
+  monthAround, rememberDatePickerState, weekAround, type DatePickerState, type DateRange, type LocalDate,
 } from "../src/date/index.ts";
+import {
+  DatePicker, DatePickerDialog, DateRangePicker, LocalDateLabels, MultipleDatePicker, type DatePickerProps,
+} from "../src/ui/date/index.ts";
 import { LABELS } from "./date-labels.ts";
 import { LocalLocale } from "../src/i18n/locale.ts";
-import { lookOf, moveByKey, moveInRows, weeksOf } from "../src/date/calendar/calendar-math.ts";
+import { lookOf, moveByKey, moveInRows, weeksOf } from "../src/ui/date/calendar/calendar-math.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;

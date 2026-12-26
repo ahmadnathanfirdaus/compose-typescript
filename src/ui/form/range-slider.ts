@@ -1,15 +1,10 @@
-import { ENDS, rememberRangeControl, type RangeBehavior } from "../../basic/choice/range-slider.ts";
-import { turnedArrows } from "../../basic/choice/slider-layout.ts";
-import { fractionOf, type Range, type Scale } from "../../basic/choice/slider-math.ts";
-import { forcedShape } from "../../style/forced-colors.ts";
-import { key } from "../../runtime/composer.ts";
-import { Alignment, Arrangement } from "../../style/arrangement.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { pointerInput } from "../../style/modifier/pointer-input.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Shapes, Typography } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Column, Row } from "../layout/flex.ts";
+import {
+  key, Alignment, Arrangement, widgetCss, pointerInput, Modifier, Element, Column, Row, type SliderRange as Range, type WithModifier,
+} from "../../framework.ts";
+import {
+  SLIDER_ENDS as ENDS, rememberRangeControl, turnedArrows, fractionOf, forcedShape, type RangeBehavior, type Scale,
+} from "../../building-blocks/index.ts";
+import { Colors, Shapes, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 
 export interface RangeSliderProps extends WithModifier, RangeBehavior {
@@ -34,7 +29,7 @@ const useRangeCss = widgetCss("range", [
   "[data-k-range]{appearance:none;-webkit-appearance:none;background:none;pointer-events:none;outline:none}",
   `[data-k-range]::-webkit-slider-thumb{${transparentThumb}}`,
   `[data-k-range]::-moz-range-thumb{${transparentThumb}}`,
-  "[data-k-range]:focus-visible+[data-k-thumb]{outline:2px solid var(--k-primary);outline-offset:3px}",
+  "[data-k-range]:focus-visible+[data-k-thumb]{outline:2px solid var(--ui-colors-primary);outline-offset:3px}",
 ]);
 
 const line = Modifier.position("absolute", { top: 20 }).height(4).borderRadius(2).css({ "pointer-events": "none" });

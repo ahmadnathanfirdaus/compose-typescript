@@ -1,4 +1,4 @@
-import type { TextStyle } from "../theme.ts";
+import type { TextStyle } from "../text-style.ts";
 import type { FontFamily } from "./fonts.ts";
 
 /** A CSS value, or a function that makes one from other tokens of the same theme. */
@@ -57,7 +57,28 @@ export interface ThemeDefinition<C extends string, F extends string, S, Sp exten
   /** Groups of your own: `groups: { widths: { page: 960 } }` becomes theme.widths.page. */
   groups?: { [K in keyof G]: { [N in keyof G[K]]: OwnValue<T> } };
   /** How the page looks where nothing else is said. A ThemeScope with other values applies them again for its part. */
-  page?: { background?: NoInfer<C>; color?: NoInfer<C>; text?: NoInfer<keyof S> };
+  page?: {
+    background?: NoInfer<C>;
+    color?: NoInfer<C>;
+    text?: NoInfer<keyof S>;
+    /** Around what has the focus. Default: the text color of the system */
+    ring?: NoInfer<C>;
+    /** Text in empty fields. Default: a weaker version of the text color */
+    placeholder?: NoInfer<C>;
+    /** Text of a Link. Default: what browsers use for links */
+    link?: NoInfer<C>;
+    /** The bars that phones put around an installed app. Default: `background` */
+    bars?: NoInfer<C>;
+  };
+  /**
+   * For design systems. A page adds a theme by itself as soon as it uses one of the names, but leaves its own look alone. With
+   * true, `page` counts then too, unless a theme that the app gave to createApp() says something else.
+   */
+  ownsPage?: boolean;
+  /** Rules that come along with the values, for what a Modifier cannot reach, such as "dialog::backdrop{...}". */
+  css?: readonly string[];
+  /** @deprecated Until 0.3.0. Turns what createApp() took as `theme` in 0.1 into other values for this theme. */
+  readOldOptions?: (options: any, now: (color: string) => { light: string; dark: string }) => { [group: string]: unknown };
   /** What changes for people who asked their device for more contrast. A function gets the values from before. */
   moreContrast?: ThemeChanges<NoInfer<C>, NoInfer<F>, NoInfer<S>, NoInfer<Sp>, NoInfer<Co>, NoInfer<Sh>, NoInfer<M>, NoInfer<G>, T>;
 }

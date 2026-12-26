@@ -2,7 +2,7 @@ import { flushSync, type Content } from "../../runtime/composer.ts";
 import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/composition-local.ts";
 import { rememberId, rememberUpdatedState } from "../../runtime/remember.ts";
 import { Modifier } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../../ui/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 import { ChoiceInput, type ChoiceProps } from "./choice-input.ts";
 
 interface RadioScope {

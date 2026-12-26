@@ -1,6 +1,7 @@
 import {
-  Arrangement, Column, Modifier, RadioGroup, Select, mutableStateOf, remember,
+  Arrangement, Column, Modifier, mutableStateOf, remember,
 } from "compose-typescript";
+import { RadioGroup, Select } from "compose-typescript/ui";
 
 const SIZES = [
   { value: "s", label: "Small" },

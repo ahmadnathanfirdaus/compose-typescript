@@ -1,4 +1,5 @@
-import { Colors, Element, Link, Modifier, Text, key, type ModifierChain } from "compose-typescript";
+import { Element, Link, Modifier, key, type ModifierChain } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { Inline } from "../content/blocks.ts";
 import { MONO } from "../theme/theme.ts";
 

@@ -5,7 +5,8 @@ description: An interface is made of functions that call other functions. This p
 A composable is a function that puts something on the page, or calls others that do. It returns nothing.
 
 ```ts
-import { Column, Text } from "compose-typescript";
+import { Column } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 
 const Greeting = (name: string) => {
   Text(`Hello, ${name}`);

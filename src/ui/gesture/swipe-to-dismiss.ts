@@ -1,16 +1,10 @@
-import { Animatable } from "../../animation/animatable.ts";
-import { expandVertically, fadeIn, fadeOut, shrinkVertically } from "../../animation/enter-exit.ts";
-import { PresenceAnimator } from "../../animation/presence-animator.ts";
-import { spring, Spring, tween } from "../../animation/specs.ts";
-import { flushSync, key, type Content } from "../../runtime/composer.ts";
-import { remember, rememberUpdatedState } from "../../runtime/remember.ts";
-import { derivedStateOf, mutableStateOf } from "../../runtime/state.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { draggable } from "../../style/modifier/drag.ts";
-import { Colors } from "../../style/theme.ts";
+import {
+  Animatable, expandVertically, fadeIn, fadeOut, shrinkVertically, spring, Spring, tween, flushSync, key, remember, rememberUpdatedState,
+  derivedStateOf, mutableStateOf, widgetCss, Modifier, draggable, Element, type Content, type WithModifier,
+} from "../../framework.ts";
+import { PresenceAnimator } from "../../building-blocks/index.ts";
+import { Colors } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
-import { Element, type WithModifier } from "../element.ts";
 import { Text } from "../text/text.ts";
 import { directionOf, limitSwipe, releaseSwipe, type SwipeDirection } from "./swipe-rules.ts";
 import { tick } from "./tick.ts";

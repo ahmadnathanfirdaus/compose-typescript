@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { fadeOut } from "../src/animation/enter-exit.ts";
 import { isOnTheWay } from "../src/basic/overlay/submenu-path.ts";
 import {
-  Alignment, Autocomplete, BasicCombobox, BasicDialog, BasicMenu, BasicMenuCheckboxItem, BasicMenuGroup, BasicMenuItem, BasicMenuRadioItem, BasicPopup, BasicSubMenu, BasicTooltip,
-  Box, Dialog, Drawer, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuGroup, DropdownMenuItem, DropdownMenuRadioItem, DropdownSubMenu, Element, FullScreenDialog, ModalBottomSheet, Modifier, Popup,
-  SheetState, Tooltip, flushSync, mutableStateOf, rememberDraggableSheet, renderToString, type BasicComboboxProps,
+  Alignment, BasicCombobox, BasicDialog, BasicMenu, BasicMenuCheckboxItem, BasicMenuGroup, BasicMenuItem, BasicMenuRadioItem, BasicPopup, BasicSubMenu, BasicTooltip, Box, Element, Modifier, SheetState,
+  flushSync, mutableStateOf, rememberDraggableSheet, renderToString, type BasicComboboxProps,
 } from "../src/index.ts";
+import {
+  Autocomplete, Dialog, Drawer, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuGroup, DropdownMenuItem, DropdownMenuRadioItem, DropdownSubMenu, FullScreenDialog, ModalBottomSheet, Popup, Tooltip,
+} from "../src/ui/index.ts";
 import { comboboxBehavior } from "./basic-combobox-behavior.ts";
 import {
   $, Trigger, all, button, click, dialogBehavior, focused, menuBehavior, pointer, popupBehavior, press, show, tooltipBehavior, usePopupInside, useScreen,

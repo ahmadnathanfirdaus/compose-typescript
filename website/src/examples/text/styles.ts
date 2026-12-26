@@ -1,6 +1,5 @@
-import {
-  Arrangement, Colors, Column, Modifier, Text, Typography,
-} from "compose-typescript";
+import { Arrangement, Column, Modifier } from "compose-typescript";
+import { Colors, Text, Typography } from "compose-typescript/ui";
 
 const Styles = () => {
   Column(

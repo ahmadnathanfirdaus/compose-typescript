@@ -1,6 +1,5 @@
-import type { LazyLayout } from "../../lazy/lazy-layout.ts";
-import type { LazyItemKey } from "../../lazy/types.ts";
-import type { SortOrder } from "../../paging/remember-pagination.ts";
+import type { LazyItemKey, SortOrder } from "../../framework.ts";
+import type { LazyLayout } from "../../building-blocks/index.ts";
 import type { DataTableLabels } from "./data-table-labels.ts";
 import type { DataTableState } from "./data-table-state.ts";
 import type { DataColumn, DataTableProps, DataTableQuery, DataTableSelection } from "./types.ts";

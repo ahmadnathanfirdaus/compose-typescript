@@ -1,9 +1,5 @@
-import type { LazyItemKey } from "../../lazy/types.ts";
-import type { SortOrder } from "../../paging/remember-pagination.ts";
-import { DisposableEffect } from "../../runtime/effects.ts";
-import { mutableStateOf } from "../../runtime/state.ts";
-import { rememberSaveable } from "../../saveable/remember-saveable.ts";
-import { ADOPT, type Saver } from "../../saveable/saver.ts";
+import { DisposableEffect, mutableStateOf, rememberSaveable, type LazyItemKey, type SortOrder, type Saver } from "../../framework.ts";
+import { ADOPT } from "../../building-blocks/index.ts";
 import { NOTHING, rangeBetween, select, type Selection } from "./selection.ts";
 import { isBlank } from "./table-query.ts";
 import type { DataTableQuery } from "./types.ts";

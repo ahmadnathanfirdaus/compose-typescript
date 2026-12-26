@@ -1,4 +1,5 @@
-import { Modifier, Text } from "compose-typescript";
+import { Modifier } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import "../parts/about.css";
 
 export const meta = { title: "About" };

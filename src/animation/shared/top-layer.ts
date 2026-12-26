@@ -1,5 +1,4 @@
 import { inheritedTokens } from "../../style/theme/inherited-tokens.ts";
-import { Colors, Shapes, kebab } from "../../style/theme.ts";
 
 const LAYER: Record<string, string> = {
   position: "fixed", inset: "0", width: "auto", height: "auto", "max-width": "none", "max-height": "none", margin: "0", padding: "0", border: "0",
@@ -22,7 +21,6 @@ export const openTopLayer = (): { element: HTMLElement; close: () => void } => {
 };
 
 const INHERITED = ["color", "font", "letter-spacing", "text-align", "text-transform", "white-space", "direction", "color-scheme"];
-const THEME = [...Object.keys(Colors).map((c) => `--k-${kebab(c)}`), ...Object.keys(Shapes).map((s) => `--k-shape-${kebab(s)}`)];
 
 /** What an element gets from the elements around it, for a copy that is shown somewhere else. */
 export const inheritedStyles = (element: Element): Record<string, string> => {
@@ -31,9 +29,8 @@ export const inheritedStyles = (element: Element): Record<string, string> => {
   const computed = getComputedStyle(around);
   // Only part of a page can have its own theme, and then it is inside one of these.
   const hasOwnTheme = around.closest("[data-k-through]") !== null;
-  const names = hasOwnTheme ? [...INHERITED, ...THEME] : INHERITED;
   return {
-    ...Object.fromEntries(names.map((name) => [name, computed.getPropertyValue(name)]).filter(([, value]) => value)),
+    ...Object.fromEntries(INHERITED.map((name) => [name, computed.getPropertyValue(name)]).filter(([, value]) => value)),
     ...(hasOwnTheme && inheritedTokens(around)),
   };
 };
@@ -56,7 +53,7 @@ export const copyOf = (element: HTMLElement): HTMLElement => {
   const originals = [element, ...element.querySelectorAll<HTMLElement>("*")];
   [copy, ...copy.querySelectorAll<HTMLElement>("*")].forEach((node, i) => {
     for (const name of ACTIVE) node.removeAttribute(name);
-    if (/^(enter|slide|leave)$/.test(node.getAttribute("data-k-motion") ?? "")) node.removeAttribute("data-k-motion");
+    if (node.getAttribute("data-k-motion") === "enter") node.removeAttribute("data-k-motion");
     const drawn = drawnCopy(originals[i], node);
     if (drawn && node === copy) copy = drawn;
     else if (drawn) node.replaceWith(drawn);

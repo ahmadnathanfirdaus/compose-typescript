@@ -1,4 +1,5 @@
-import { Colors, Element, Link, Modifier, Text, widgetCss } from "compose-typescript";
+import { Element, Link, Modifier, widgetCss } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { MONO, Type } from "../theme/theme.ts";
 
 const useAnchorCss = widgetCss("heading-anchor", [

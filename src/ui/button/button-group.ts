@@ -1,8 +1,5 @@
-import type { Content } from "../../runtime/composer.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier, px, type Size } from "../../style/modifier.ts";
-import { Shapes } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
+import { widgetCss, Modifier, px, Element, type Content, type Size, type WithModifier } from "../../framework.ts";
+import { Shapes } from "../theme/theme.ts";
 
 const inner = (side: "start" | "end") => `border-start-${side}-radius:${Shapes.extraSmall}!important;border-end-${side}-radius:${Shapes.extraSmall}!important`;
 /** Small corners where two buttons meet. Important, because it has to win from the corners the buttons bring themselves. */

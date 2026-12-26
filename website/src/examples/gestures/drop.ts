@@ -1,8 +1,9 @@
 import {
-  Arrangement, Colors, Column, DropTargetState, Modifier, Row, Shapes, Text,
-  dragAndDropSource, dragAndDropTarget, dragKind, key, mutableStateOf, remember,
+  Arrangement, Column, DropTargetState, Modifier, Row, dragAndDropSource,
+  dragAndDropTarget, dragKind, key, mutableStateOf, remember,
   type DragAnnouncements,
 } from "compose-typescript";
+import { Colors, Shapes, Text } from "compose-typescript/ui";
 
 const Fruit = dragKind<string>("fruit");
 const announcements: DragAnnouncements = {

@@ -1,4 +1,5 @@
-import { Colors, Element, Link, Modifier, Text, key, type PageProps } from "compose-typescript";
+import { Element, Link, Modifier, key, type PageProps } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { PageColumn } from "../../article/article-page.ts";
 import { textLink } from "../../article/inline.ts";
 import { componentPages, sources } from "../../content/library.ts";

@@ -1,4 +1,5 @@
-import { Link, Text, Typography, notFound, type LoadContext, type PageMetaBuilder, type PageProps } from "compose-typescript";
+import { Link, notFound, type LoadContext, type PageMetaBuilder, type PageProps } from "compose-typescript";
+import { Text, Typography } from "compose-typescript/ui";
 import { findNote, listNotes } from "../../data/notes.ts";
 
 /** The pages that this file stands for. */

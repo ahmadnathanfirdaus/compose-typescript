@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  AnimatedContent, AnimatedVisibility, Box, Crossfade, ExitTransition, LinearEasing, Modifier, Text, animateContentSize, expandVertically, fadeIn,
+  AnimatedContent, AnimatedVisibility, Box, Crossfade, ExitTransition, LinearEasing, Modifier, animateContentSize, expandVertically, fadeIn,
   fadeOut, flushSync, mutableStateOf, renderComposable, renderToString, scaleIn, shrinkVertically, slideInHorizontally, slideOutHorizontally,
   spring, tween, type Composition,
 } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 
 /** happy-dom has no Web Animations, so this records what the browser would be asked to run. */
 class FakeAnimation {

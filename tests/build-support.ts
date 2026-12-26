@@ -19,7 +19,7 @@ export const buildFixture = async (root: string, options: ComposeTsOptions = {},
   try {
     await build({
       root, configFile: false, logLevel: "error", ...config,
-      ...(!config.configFile && { plugins: [composeTs(options)] }), build: { ...config.build, outDir: join(dir, "dist"), emptyOutDir: true },
+      ...(!config.configFile && { plugins: [composeTs(options), config.plugins] }), build: { ...config.build, outDir: join(dir, "dist"), emptyOutDir: true },
     });
   } finally {
     vi.unstubAllEnvs();

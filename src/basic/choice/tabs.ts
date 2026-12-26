@@ -2,7 +2,7 @@ import { key, type Content } from "../../runtime/composer.ts";
 import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/composition-local.ts";
 import { remember, rememberId } from "../../runtime/remember.ts";
 import { Modifier } from "../../style/modifier.ts";
-import { Element, type WithModifier } from "../../ui/element.ts";
+import { Element, type WithModifier } from "../../foundation/element.ts";
 import { pressReset } from "./press-reset.ts";
 
 interface TabsScope {

@@ -1,8 +1,6 @@
-import { BasicRichText, textProps, type BasicTextProps } from "../../basic/text/basic-text.ts";
-import { emit, type Content } from "../../runtime/composer.ts";
-import { px, type Size } from "../../style/modifier.ts";
-import type { TextStyle } from "../../style/theme.ts";
-import { splitArgs, type ContainerWidget } from "../element.ts";
+import { BasicRichText, textProps, emit, px, type BasicTextProps, type Content, type Size, type TextStyle } from "../../framework.ts";
+import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
+import { useUiTheme } from "../theme/theme.ts";
 
 export interface TextProps extends Omit<BasicTextProps, "breakWords"> {
   fontSize?: Size;
@@ -26,6 +24,7 @@ const basicProps = ({ fontSize, fontWeight, fontFamily, letterSpacing, lineHeigh
 
 /** Plain text. Use `as` for meaning: "h1", "p", "strong", "em", "time", and so on. */
 export const Text = (text: string | number, props: TextProps = {}): void => {
+  useUiTheme();
   emit(props.as ?? "span", { ...textProps(basicProps(props)), text: String(text) });
 };
 
@@ -34,6 +33,7 @@ export const Text = (text: string | number, props: TextProps = {}): void => {
  *   RichText(() => { Text("Contact "); Link({ href: "/contact" }, () => Text("us")); });
  */
 export const RichText: ContainerWidget<TextProps> = (a: TextProps | Content, b?: Content): void => {
+  useUiTheme();
   const [p, content] = splitArgs(a, b);
   BasicRichText(basicProps(p), content!);
 };

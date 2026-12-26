@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  Box, Colors, Image, MaterialTheme, Modifier, Text, flushSync, mutableStateOf, renderComposable, renderToString, widgetCss, type Composition,
+  Box, Image, MaterialTheme, Modifier, flushSync, mutableStateOf, renderComposable, renderToString, widgetCss, type Composition,
 } from "../src/index.ts";
+import { Colors, Text } from "../src/ui/index.ts";
 import { StyleRegistry, setRegistry } from "../src/style/css-registry.ts";
 
 let app: Composition | undefined;
@@ -85,15 +86,14 @@ describe("widgetCss", () => {
 
 describe("MaterialTheme", () => {
   it("changes only what is given, and recomputes the colors that follow from it", () => {
-    const { css, html } = renderToString(() => MaterialTheme({ light: { primary: "#a00" }, dark: { primary: "#f88" }, shapes: { medium: "2px" } }, () =>
+    const { html } = renderToString(() => MaterialTheme({ light: { primary: "#a00" }, dark: { primary: "#f88" }, shapes: { medium: "2px" } }, () =>
       Text("x", { color: Colors.primary })));
     expect(html).toMatch(/^<div class="[^"]+"[^>]*><span/);
-    const atomic = css.slice(css.indexOf("@layer k.base{"));
-    expect(atomic).toContain("--k-primary:light-dark(#a00, #f88)");
-    expect(atomic).toContain("--k-primary-container:color-mix(");
-    expect(atomic).toContain("--k-shape-medium:2px");
-    expect(atomic).not.toContain("--k-font-body");
-    expect(atomic).not.toContain("--k-surface:");
+    expect(html).toContain("--ui-colors-primary:light-dark(#a00,#f88)");
+    expect(html).toContain("--ui-colors-primaryContainer:color-mix(");
+    expect(html).toContain("--ui-corners-medium:2px");
+    expect(html).not.toContain("--ui-fonts-body");
+    expect(html).not.toContain("--ui-colors-surface:");
   });
 });
 

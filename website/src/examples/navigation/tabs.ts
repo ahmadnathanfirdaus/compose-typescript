@@ -1,6 +1,5 @@
-import {
-  Accordion, Column, Modifier, NavigationTabs, Tabs, Text, mutableStateOf, remember,
-} from "compose-typescript";
+import { Column, Modifier, mutableStateOf, remember } from "compose-typescript";
+import { Accordion, NavigationTabs, Tabs, Text } from "compose-typescript/ui";
 
 const TabsAndMore = () => {
   const selected = remember(() =>

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { flushSync, mutableStateOf, rememberSuggestions, renderComposable, renderToString, type Composition, type Content } from "../src/index.ts";
 import {
-  Autocomplete, Button, Dialog, HighlightedText, SearchBar, SearchSuggestion, SearchSuggestionList, Text, flushSync, mutableStateOf, rememberSuggestions,
-  renderComposable, renderToString, type AutocompleteProps, type Composition, type Content, type SearchBarProps,
-} from "../src/index.ts";
-import { containsWords, findMatches, samePlainText } from "../src/ui/form/search-text.ts";
+  Autocomplete, Button, Dialog, HighlightedText, SearchBar, SearchSuggestion, SearchSuggestionList, Text, type AutocompleteProps, type SearchBarProps,
+} from "../src/ui/index.ts";
+import { containsWords, findMatches, samePlainText } from "../src/basic/overlay/search-text.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;

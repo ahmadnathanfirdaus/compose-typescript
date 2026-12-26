@@ -1,9 +1,6 @@
-import type { PopupPlacement } from "../../basic/overlay/popup-position.ts";
-import { TooltipSurface } from "../../basic/overlay/tooltip-surface.ts";
-import type { Content } from "../../runtime/composer.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors, Shapes, Typography } from "../../style/theme.ts";
-import type { WithModifier } from "../element.ts";
+import { Modifier, type PopupPlacement, type Content, type WithModifier } from "../../framework.ts";
+import { TooltipSurface } from "../../building-blocks/index.ts";
+import { Colors, Shapes, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import { floating, floatingMotion } from "./popup-surface.ts";
 

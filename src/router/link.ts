@@ -1,7 +1,6 @@
 import type { Content } from "../runtime/composer.ts";
 import { Modifier } from "../style/modifier.ts";
-import { Colors } from "../style/theme.ts";
-import { Element, type WithModifier } from "../ui/element.ts";
+import { Element, type WithModifier } from "../foundation/element.ts";
 import { prefetchWhenVisible, savesData } from "./link-prefetch.ts";
 import { LocalRouter } from "./router.ts";
 import { isScriptAddress } from "./urls.ts";
@@ -17,6 +16,9 @@ export interface LinkProps extends WithModifier {
   onClick?: () => void;
 }
 
+/** Of the theme, from `page: { link: "primary" }`, or what the browser uses. */
+const LINK_COLOR = "var(--k-link,revert)";
+
 /** A real <a>: works without JS and can be opened in a new tab. */
 export const Link = (props: LinkProps, content: Content): void => {
   const router = LocalRouter.current;
@@ -27,7 +29,7 @@ export const Link = (props: LinkProps, content: Content): void => {
   // A link with a query, such as a tab, is only current while the address has the same values.
   const isCurrent = internal && target === match.path && (props.locale ?? match.locale) === match.locale &&
     [...new URLSearchParams(query)].every(([name, value]) => router.query(name) === value);
-  const modifier = Modifier.color(Colors.primary).then(props.modifier);
+  const modifier = Modifier.color(LINK_COLOR).then(props.modifier);
   // Tabs know better: "/budi" matches "/budi?tab=about" too, but only one of them is open.
   const isMarked = isCurrent && modifier.toProps().attrs["aria-current"] !== "false";
 

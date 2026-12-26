@@ -4,7 +4,7 @@ import { remember, rememberElementRef } from "../runtime/remember.ts";
 import { mutableStateOf } from "../runtime/state.ts";
 import type { ElementRef } from "../host/types.ts";
 import { Modifier } from "../style/modifier.ts";
-import { Element, type WithModifier } from "../ui/element.ts";
+import { Element, type WithModifier } from "../foundation/element.ts";
 import type { PlayerState } from "./player-state.ts";
 import { HLS_TYPE, isHls, sourceKey, type StreamAdapter, type VideoSource } from "./video-source.ts";
 

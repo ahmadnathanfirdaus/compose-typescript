@@ -1,7 +1,8 @@
 import {
-  BasicButton, BasicMenu, BasicMenuItem, BasicSubMenu, BasicText, Box, Colors,
-  Modifier, mutableStateOf, remember,
+  BasicButton, BasicMenu, BasicMenuItem, BasicSubMenu, BasicText, Box, Modifier,
+  mutableStateOf, remember,
 } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 
 const card = Modifier.background(Colors.surface).border(1, Colors.outline)
   .borderRadius(8).padding(4);

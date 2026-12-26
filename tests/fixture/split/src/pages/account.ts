@@ -1,4 +1,5 @@
-import { Text, redirect, type PageProps, type ServerLoadContext } from "compose-typescript";
+import { redirect, type PageProps, type ServerLoadContext } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 
 export const rendering = "server";
 const SECRET = "only-on-the-server";

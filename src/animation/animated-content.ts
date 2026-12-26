@@ -6,7 +6,7 @@ import { remember } from "../runtime/remember.ts";
 import { mutableStateOf } from "../runtime/state.ts";
 import type { AlignValue } from "../style/arrangement.ts";
 import { Modifier, type ModifierChain } from "../style/modifier.ts";
-import { Element, type WithModifier } from "../ui/element.ts";
+import { Element, type WithModifier } from "../foundation/element.ts";
 import { contentSizeModifier } from "./content-size.ts";
 import { LocalContentVisible } from "./content-visible.ts";
 import { fadeIn, fadeOut, scaleIn, type ContentTransform, type ExitTransition } from "./enter-exit.ts";

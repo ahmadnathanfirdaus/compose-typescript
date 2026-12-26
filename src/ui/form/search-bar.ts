@@ -1,19 +1,14 @@
-import { flushSync, type Content } from "../../runtime/composer.ts";
-import { CompositionLocalProvider } from "../../runtime/composition-local.ts";
-import { DisposableEffect } from "../../runtime/effects.ts";
-import { remember, rememberElementRef, rememberId, rememberUpdatedState } from "../../runtime/remember.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier, px, type Size } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
+import {
+  flushSync, CompositionLocalProvider, DisposableEffect, remember, rememberElementRef, rememberId, rememberUpdatedState, widgetCss,
+  Modifier, px, Element, Icon, type Content, type Size, type WithModifier,
+} from "../../framework.ts";
+import { ComboboxState, LocalCombobox, TextInput } from "../../building-blocks/index.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 import { IconButton } from "../button/button.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Icon } from "../media/media.ts";
 import { useTouchCss } from "../overlay/touch-size.ts";
-import { ComboboxState, LocalCombobox } from "../../basic/overlay/combobox-state.ts";
 import { FieldIconButton, useFieldCss } from "./field-box.ts";
 import { OptionRow } from "./option-row.ts";
 import { SearchController, type SearchWidth } from "./search-controller.ts";
-import { TextInput } from "./text-input.ts";
 
 export interface SearchBarProps extends WithModifier {
   value: string;

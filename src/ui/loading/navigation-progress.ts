@@ -1,10 +1,5 @@
-import { LocalRouter } from "../../router/router.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier } from "../../style/modifier.ts";
-import { Colors } from "../../style/theme.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Announcement } from "./announcement.ts";
-import { rememberDelayedVisible } from "./delayed-visible.ts";
+import { LocalRouter, widgetCss, Modifier, Element, Announcement, rememberDelayedVisible, type WithModifier } from "../../framework.ts";
+import { Colors } from "../theme/theme.ts";
 
 export interface NavigationProgressProps extends WithModifier {
   /** Read aloud, e.g. "Loading page". */
@@ -19,7 +14,7 @@ export interface NavigationProgressProps extends WithModifier {
 // Nobody knows how long it takes, so the line slows down and never arrives by itself. Once the page is there it is filled and fades.
 const useNavigationCss = widgetCss("navigation-progress", [
   `@keyframes k-navigation{from{transform:scaleX(0)}to{transform:scaleX(.92)}}`,
-  `[data-k-navigation]{transform-origin:left;transition:opacity var(--k-motion-medium) linear}[data-k-navigation]:dir(rtl){transform-origin:right}`,
+  `[data-k-navigation]{transform-origin:left;transition:opacity var(--ui-motion-medium) linear}[data-k-navigation]:dir(rtl){transform-origin:right}`,
   `[data-k-navigation=done]{opacity:0}`,
   `@media (prefers-reduced-motion:no-preference){[data-k-navigation=loading]{animation:k-navigation 8s cubic-bezier(.1,.7,.2,1) forwards}}`,
 ]);

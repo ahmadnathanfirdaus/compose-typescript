@@ -170,9 +170,11 @@ export class ModifierCore {
       const i = k.indexOf("|");
       classes.push(registry.classFor(k.slice(0, i) as Condition, k.slice(i + 1), value, hasDisabledLook));
     }
+    const style: Record<string, string> = Object.assign(Object.fromEntries(inline), ...[...live.values()].map((s) => withObserver(null, s.read)));
+    for (const name in style) registry.addThemesOf(style[name]);
     return {
       classes,
-      style: Object.assign(Object.fromEntries(inline), ...[...live.values()].map((s) => withObserver(null, s.read))),
+      style,
       attrs: Object.fromEntries(attributes),
       on: Object.fromEntries(events),
       ...(ref && { ref }),

@@ -7,4 +7,4 @@ export { LazyVerticalGrid, LazyVerticalStaggeredGrid, type LazyVerticalGridProps
 export { LazyListState, rememberLazyGridState, rememberLazyListState, type LazyGridState } from "./lazy-list-state.ts";
 export { animateItem, type AnimateItemOptions } from "./item-animator.ts";
 export { PagerState, rememberPagerState, type PagerStateOptions } from "./pager-state.ts";
-export { HorizontalPager, PagerIndicator, VerticalPager, type PagerIndicatorProps, type PagerProps } from "./pager.ts";
+export { HorizontalPager, VerticalPager, type PagerProps } from "./pager.ts";

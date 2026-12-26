@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Button, ButtonDefaults, ButtonGroup, CompositionLocalProvider, DropdownMenuItem, ExtendedFloatingActionButton, FloatingActionButton, Form, IconButton,
-  IconToggleButton, LinkButton, LocalRouter, Modifier, MultiChoiceSegmentedButtonRow, SegmentedButton, SingleChoiceSegmentedButtonRow, SplitButton,
-  Text, ToggleButton, flushSync, key, mutableStateOf, renderComposable, renderToString,
-  type Composition, type Content,
+  CompositionLocalProvider, Form, LocalRouter, Modifier, flushSync, key, mutableStateOf, renderComposable, renderToString, type Composition,
+  type Content,
 } from "../src/index.ts";
+import {
+  Button, ButtonDefaults, ButtonGroup, DropdownMenuItem, ExtendedFloatingActionButton, FloatingActionButton, IconButton, IconToggleButton, LinkButton,
+  MultiChoiceSegmentedButtonRow, SegmentedButton, SingleChoiceSegmentedButtonRow, SplitButton, Text, ToggleButton,
+} from "../src/ui/index.ts";
 import { matchRoute } from "../src/router/routes.ts";
 import { Router } from "../src/router/router.ts";
 
@@ -36,7 +38,7 @@ describe("Button", () => {
     const base = [
       "display:inline-flex", "align-items:center", "justify-content:center", "gap:8px", "cursor:pointer", "font-weight:600", "text-decoration:none",
       "min-height:44px", "padding-top:8px", "padding-bottom:8px", "padding-left:18px", "padding-right:18px", "border-radius:8px",
-      "border:1px solid var(--k-primary)", "background:var(--k-primary)", "color:var(--k-on-primary)", "opacity:1",
+      "border:1px solid var(--ui-colors-primary)", "background:var(--ui-colors-primary)", "color:var(--ui-colors-onPrimary)", "opacity:1",
       "transition:filter 120ms ease, background 120ms ease, translate 120ms ease",
     ];
     const found = atomic(css).filter((r) => r.startsWith("base")).map((r) => /\{\.\w+\{(.*)\}\}$/.exec(r)![1]);

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { Text, renderToString } from "../src/index.ts";
+import { renderToString } from "../src/index.ts";
+import { Text, PermissionGate } from "../src/ui/index.ts";
 import {
-  PermissionGate, rememberMultiplePermissionsState, rememberPermissionState, type MultiplePermissionsState, type PermissionName, type PermissionState,
+  rememberMultiplePermissionsState, rememberPermissionState, type MultiplePermissionsState, type PermissionName, type PermissionState,
 } from "../src/permissions/index.ts";
 import { createFakePermissions } from "../src/permissions/testing.ts";
 import { createFakeMediaDevices, createFakePageVisibility } from "../src/device/testing.ts";

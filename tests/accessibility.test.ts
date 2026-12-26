@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Badge, Box, Dialog, DropdownMenu, DropdownMenuItem, Element, Form, InputChip, LinearProgressIndicator, Modifier, PageTitle, SnackbarHost,
-  SnackbarHostState, Switch, Text, TextField, flushSync, keepFocusInside, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content,
+  Box, Element, Form, Modifier, PageTitle, flushSync, keepFocusInside, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content,
 } from "../src/index.ts";
+import {
+  Badge, Dialog, DropdownMenu, DropdownMenuItem, InputChip, LinearProgressIndicator, SnackbarHost, SnackbarHostState, Switch, Text, TextField,
+} from "../src/ui/index.ts";
 import { applyHead } from "../src/app/head.ts";
-import { scrollStop } from "../src/ui/overlay/scroll-stop.ts";
+import { scrollStop } from "../src/basic/overlay/scroll-stop.ts";
 
 let app: Composition | undefined;
 beforeEach(() => { document.body.innerHTML = ""; });
@@ -213,8 +215,8 @@ it("removing the last chip of a field goes back to the field", () => {
 it("the base CSS answers to the wish for more contrast", () => {
   const { css } = renderToString(() => Text("x"));
   const more = css.slice(css.indexOf("@media (prefers-contrast:more)"));
-  expect(more).toContain("--k-outline:");
-  expect(css).toContain("--k-control-outline:");
+  expect(more).toContain("--ui-colors-outline:");
+  expect(css).toContain("--ui-colors-controlOutline:");
 });
 
 it("PageTitle takes over from meta while the page is there", () => {

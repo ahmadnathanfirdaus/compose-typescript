@@ -1,6 +1,5 @@
-import type { Attachment } from "../../host/types.ts";
-import type { LazyLayout } from "../../lazy/lazy-layout.ts";
-import { isTextEntry } from "../../style/modifier/text-entry.ts";
+import type { Attachment } from "../../framework.ts";
+import { isTextEntry, type LazyLayout } from "../../building-blocks/index.ts";
 
 const CONTROLS = "a[href],button,input,select,textarea,[tabindex]";
 const CELLS = "td,th";

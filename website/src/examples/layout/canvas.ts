@@ -1,6 +1,7 @@
 import {
-  Canvas, Colors, Column, Modifier, Slider, mutableStateOf, remember,
+  Canvas, Column, Modifier, mutableStateOf, remember,
 } from "compose-typescript";
+import { Colors, Slider } from "compose-typescript/ui";
 
 const Tank = () => {
   const level = remember(() => mutableStateOf(60));

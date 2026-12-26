@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  BringIntoViewRequester, Box, Column, Modifier, ScrollState, Text, flushSync, mutableStateOf, nestedScroll, onGloballyPositioned, onSizeChanged,
+  BringIntoViewRequester, Box, Column, Modifier, ScrollState, flushSync, mutableStateOf, nestedScroll, onGloballyPositioned, onSizeChanged,
   rememberScrollState, renderComposable, renderToString, type Composition,
 } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 
 let app: Composition | undefined;
 const observers: ((entries: unknown[]) => void)[] = [];

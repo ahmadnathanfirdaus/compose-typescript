@@ -2,12 +2,10 @@ export { TextArea, TextField, type TextAreaProps, type TextFieldProps } from "./
 export { SecureTextField, type SecureTextFieldProps } from "./secure-text-field.ts";
 export { FieldIconButton, type FieldDecoration, type FieldIconButtonProps } from "./field-box.ts";
 export * from "./choice.ts";
-export { TriStateCheckbox, toggleableStateOf, type TriStateCheckboxProps } from "./tri-state-checkbox.ts";
+export { TriStateCheckbox, type TriStateCheckboxProps } from "./tri-state-checkbox.ts";
 export { RangeSlider, type RangeSliderProps } from "./range-slider.ts";
-export type { Range as SliderRange } from "./slider-parts.ts";
 export { VerticalSlider, type VerticalSliderProps } from "./vertical-slider.ts";
 export { Autocomplete, type AutocompleteProps } from "./autocomplete.ts";
-export { rememberSuggestions, type SuggestionOptions, type Suggestions } from "./suggestions.ts";
 export { HighlightedText, type HighlightedTextProps } from "./highlighted-text.ts";
 export {
   SearchBar, SearchSuggestion, SearchSuggestionList, type SearchBarProps, type SearchSuggestionProps,

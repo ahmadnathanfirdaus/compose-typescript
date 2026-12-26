@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
-  Button, DisposableEffect, LaunchedEffect, SideEffect, Text, collectAsState, derivedStateOf, flushSync, mutableStateListOf,
+  DisposableEffect, LaunchedEffect, SideEffect, collectAsState, derivedStateOf, flushSync, mutableStateListOf,
   mutableStateMapOf, mutableStateOf, mutableStateSetOf, neverEqualPolicy, produceState, remember, rememberCoroutineScope,
   renderComposable, renderToString, snapshotFlow, structuralEqualityPolicy, toMutableStateList, toMutableStateMap,
   type Composition, type Content, type CoroutineScope, type SnapshotStateList, type State,
 } from "../src/index.ts";
+import { Button, Text } from "../src/ui/index.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;

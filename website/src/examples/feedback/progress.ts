@@ -1,7 +1,8 @@
+import { Arrangement, Column, Modifier, Row } from "compose-typescript";
 import {
-  Arrangement, CircularProgressIndicator, Column, LinearProgressIndicator, Modifier,
-  Row, Skeleton, SkeletonAvatar, SkeletonText,
-} from "compose-typescript";
+  CircularProgressIndicator, LinearProgressIndicator, Skeleton, SkeletonAvatar,
+  SkeletonText,
+} from "compose-typescript/ui";
 
 const Waiting = () => {
   Column(

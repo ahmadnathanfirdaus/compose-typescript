@@ -16,7 +16,8 @@ It also takes care of details that are easy to forget: links to a heading stop b
 `NavigationSuiteScaffold` takes one list of pages and shows it as a bar on phones, a rail on tablets, and a drawer on wide screens. All three are in the HTML, and CSS shows one of them. That way the exported page is right before JavaScript runs.
 
 ```ts
-import { Icon, NavigationSuiteScaffold, Text } from "compose-typescript";
+import { Icon } from "compose-typescript";
+import { NavigationSuiteScaffold, Text } from "compose-typescript/ui";
 
 const HOME = "M4 11l8-7 8 7v9H4z";
 const LIST = ["M5 6h14", "M5 12h14", "M5 18h14"];

@@ -1,4 +1,5 @@
-import { Element, Text } from "compose-typescript";
+import { Element } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { theme, ThemeScope } from "../theme.ts";
 
 export default () => {

@@ -1,7 +1,9 @@
 import {
-  Arrangement, Column, FieldIconButton, Icon, Modifier, SecureTextField, TextArea,
-  TextField, mutableStateOf, remember,
+  Arrangement, Column, Icon, Modifier, mutableStateOf, remember,
 } from "compose-typescript";
+import {
+  FieldIconButton, SecureTextField, TextArea, TextField,
+} from "compose-typescript/ui";
 
 const CLOSE = ["M6 6l12 12", "M18 6L6 18"];
 

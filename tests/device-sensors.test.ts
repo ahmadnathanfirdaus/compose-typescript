@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { Text, mutableStateOf } from "../src/index.ts";
+import { mutableStateOf } from "../src/index.ts";
+import { Text } from "../src/ui/index.ts";
 import {
   rememberDeviceMotion, rememberDeviceOrientation, type DeviceMotionState, type DeviceOrientationState,
 } from "../src/device/index.ts";

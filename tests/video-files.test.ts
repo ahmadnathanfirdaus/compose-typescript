@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { VideoFileError, VideoPlayer, captureFrame, checkVideo, formatMediaTime, readVideoInfo, rememberPlayerState, rememberVideoRecorder, type PlayerState, type VideoRecorderOptions, type VideoRecorderState } from "../src/video/index.ts";
+import { VideoFileError, captureFrame, checkVideo, formatMediaTime, readVideoInfo, rememberPlayerState, rememberVideoRecorder, type PlayerState, type VideoRecorderOptions, type VideoRecorderState } from "../src/video/index.ts";
+import { VideoPlayer } from "../src/ui/video/index.ts";
 import { withWebmDuration } from "../src/video/playback/webm-duration.ts";
-import { parsePreviewCues } from "../src/video/seek-previews.ts";
+import { parsePreviewCues } from "../src/ui/video/seek-previews.ts";
 import { bestRecordingType } from "../src/video/playback/recording-types.ts";
 import { createFakePlayback, createFakeRecorder } from "../src/video/testing.ts";
 import { createFakeMediaDevices, createFakeWakeLock, replaceInBrowser, type FakeMediaOptions } from "../src/device/testing.ts";

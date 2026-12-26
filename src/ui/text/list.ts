@@ -1,6 +1,6 @@
-import { emit, type Content } from "../../runtime/composer.ts";
-import { Modifier, px, type Size } from "../../style/modifier.ts";
-import { splitArgs, type ContainerWidget, type WithModifier } from "../element.ts";
+import { emit, Modifier, px, type Content, type Size, type WithModifier } from "../../framework.ts";
+import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
+import { useUiTheme } from "../theme/theme.ts";
 
 export interface ListProps extends WithModifier {
   /** CSS marker: "disc", "decimal", "none", or text such as '"→ "'. */
@@ -9,6 +9,7 @@ export interface ListProps extends WithModifier {
 }
 
 const list = (tag: "ul" | "ol", fallback: string, p: ListProps, content?: Content) => {
+  useUiTheme();
   const marker = p.marker ?? fallback;
   emit(tag, Modifier
     .css({ "list-style-type": marker, ...(marker !== "none" && { "padding-inline-start": "1.25em" }) })

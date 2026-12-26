@@ -1,11 +1,6 @@
-import { key } from "../../runtime/composer.ts";
-import { Alignment, Arrangement } from "../../style/arrangement.ts";
-import { Modifier, type Size } from "../../style/modifier.ts";
-import { Colors, Shapes } from "../../style/theme.ts";
-import type { WithModifier } from "../element.ts";
+import { key, Alignment, Arrangement, Modifier, Box, Column, Row, type Size, type WithModifier } from "../../framework.ts";
+import { Colors, Shapes } from "../theme/theme.ts";
 import { Skeleton } from "../feedback/progress.ts";
-import { Box } from "../layout/box.ts";
-import { Column, Row } from "../layout/flex.ts";
 
 /** Uneven, so they look like text, but fixed: the exported HTML has to match the browser. */
 const LINE_WIDTHS = ["100%", "92%", "97%", "88%"];

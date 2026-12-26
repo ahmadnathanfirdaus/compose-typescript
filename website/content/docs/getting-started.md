@@ -103,7 +103,8 @@ export default createApp({
 Every file in `src/pages` is a page. This one becomes `/`.
 
 ```ts src/pages/index.ts
-import { Arrangement, Button, Column, Link, Modifier, Text, Typography, mutableStateOf, remember } from "compose-typescript";
+import { Arrangement, Column, Link, Modifier, mutableStateOf, remember } from "compose-typescript";
+import { Button, Text, Typography } from "compose-typescript/ui";
 
 export const meta = { title: "Hello", description: "A first page." };
 
@@ -142,7 +143,8 @@ Open the address that Vite prints. Press the button a few times, then change a t
 `load()` runs on the server: in the dev server now, and once while building. It never reaches the browser, so it can read files or use a secret key.
 
 ```ts src/pages/notes.ts
-import { BulletList, Link, ListItem, Text, Typography, key, type PageProps } from "compose-typescript";
+import { Link, key, type PageProps } from "compose-typescript";
+import { BulletList, ListItem, Text, Typography } from "compose-typescript/ui";
 
 export const load = async () => [
   { id: 1, text: "Buy rice" },

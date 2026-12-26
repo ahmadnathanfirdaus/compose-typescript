@@ -2,9 +2,9 @@ import { LaunchedEffect } from "../../runtime/effects.ts";
 import { remember } from "../../runtime/remember.ts";
 import { mutableStateOf } from "../../runtime/state.ts";
 import { Modifier } from "../../style/modifier.ts";
-import { Element } from "../../ui/element.ts";
+import { Element } from "../../foundation/element.ts";
 import { BasicText, type BasicTextProps } from "./basic-text.ts";
-import { hiddenText } from "./hidden-text.ts";
+import { visuallyHidden } from "../../foundation/announcement.ts";
 
 export interface BasicTextCounterProps extends BasicTextProps {
   used: number;
@@ -26,5 +26,5 @@ export const BasicTextCounter = ({ used, max, counterLabel, ...look }: BasicText
     if (!signal.aborted) announced.value = counterLabel?.(used, max) ?? text;
   });
   BasicText(text, { ...look, modifier: (look.modifier ?? Modifier).attr("aria-hidden", "true") });
-  Element("span", { modifier: hiddenText, attrs: { role: "status" }, text: announced.value });
+  Element("span", { modifier: visuallyHidden, attrs: { role: "status" }, text: announced.value });
 };

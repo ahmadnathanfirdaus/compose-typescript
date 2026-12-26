@@ -1,7 +1,10 @@
 import {
-  Arrangement, Button, Column, Modifier, Row, SkeletonText, Text, UiState,
-  UiStateContent, key, mutableStateOf, remember, rememberCoroutineScope,
+  Arrangement, Column, Modifier, Row, UiState, key, mutableStateOf, remember,
+  rememberCoroutineScope,
 } from "compose-typescript";
+import {
+  Button, SkeletonText, Text, UiStateContent,
+} from "compose-typescript/ui";
 
 const Forecast = () => {
   const state = remember(() =>

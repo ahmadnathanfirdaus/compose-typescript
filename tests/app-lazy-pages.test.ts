@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Column, Dialog, DisposableEffect, Link, LocalRouter, Text, createApp, flushSync, lazyComposable, mutableStateOf, rememberNavigationBlocker, rememberQuery, renderComposable,
+  Column, DisposableEffect, Link, LocalRouter, createApp, flushSync, lazyComposable, mutableStateOf, rememberNavigationBlocker, rememberQuery, renderComposable,
   type AppOptions, type PageProps, type PageSwap,
 } from "../src/index.ts";
+import { Dialog, Text } from "../src/ui/index.ts";
 import { notePageRestored } from "../src/saveable/page-position.ts";
 import type { Router } from "../src/router/router.ts";
 import { applyUpdate, registerModule, setReloadPage } from "../src/runtime/hot.ts";

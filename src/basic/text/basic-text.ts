@@ -2,7 +2,7 @@ import { emit, type Content } from "../../runtime/composer.ts";
 import { CompositionLocalProvider } from "../../runtime/composition-local.ts";
 import { Modifier } from "../../style/modifier.ts";
 import { LocalContentColor, LocalTextStyle } from "../../style/text-style.ts";
-import { splitArgs, type ContainerWidget, type WithTag } from "../../ui/element.ts";
+import { splitArgs, type ContainerWidget, type WithTag } from "../../foundation/element.ts";
 import { textCss, type TextFit, type TextLook } from "./text-css.ts";
 
 export interface BasicTextProps extends WithTag, TextLook, TextFit {}

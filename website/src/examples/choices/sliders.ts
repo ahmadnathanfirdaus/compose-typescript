@@ -1,7 +1,7 @@
 import {
-  Arrangement, Column, Modifier, RangeSlider, Slider, VerticalSlider,
-  mutableStateOf, remember,
+  Arrangement, Column, Modifier, mutableStateOf, remember,
 } from "compose-typescript";
+import { RangeSlider, Slider, VerticalSlider } from "compose-typescript/ui";
 
 const Sliders = () => {
   const volume = remember(() => mutableStateOf(40));
