@@ -27,6 +27,7 @@ export interface SkeletonTextProps extends WithModifier {
   lineHeight?: Size;
   gap?: Size;
 }
+/** Lines of text that are still coming. */
 export const SkeletonText = (p: SkeletonTextProps = {}): void => {
   const { lines = 3, lineHeight = 12, gap = 10 } = p;
   Column({ modifier: Modifier.fillMaxWidth().overrideWith(p.modifier), verticalArrangement: Arrangement.spacedBy(gap) }, () => {
@@ -34,6 +35,7 @@ export const SkeletonText = (p: SkeletonTextProps = {}): void => {
   });
 };
 
+/** A round picture that is still coming. */
 export const SkeletonAvatar = (p: WithModifier & { size?: number } = {}): void => {
   const { size = 44 } = p;
   Skeleton({ width: size, height: size, modifier: Modifier.borderRadius("50%").css({ "flex-shrink": "0" }).overrideWith(p.modifier) });
@@ -66,6 +68,7 @@ export interface SkeletonCardProps extends WithModifier, SkeletonCardLook {
   hasHeader?: boolean;
   lines?: number;
 }
+/** A card that is still coming. */
 export const SkeletonCard = (props: SkeletonCardProps = {}): void => {
   const p = { ...props, ...lookFor("skeletonCard", props) };
   const { container, border } = p.colors ?? {};

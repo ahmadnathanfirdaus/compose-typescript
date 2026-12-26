@@ -1,7 +1,8 @@
 ---
 title: Effects and providers
 description: Composables that show nothing. They run code, or change what the ones below them see.
-components: LaunchedEffect, DisposableEffect, SideEffect, CompositionLocalProvider, ProvideTextStyle, ComposeUiTheme, PageTitle, ReusableContent, ReusableContentHost, ErrorBoundary
+components: LaunchedEffect, DisposableEffect, SideEffect, CompositionLocalProvider, ProvideTextStyle, Announcement, ReusableContent, ReusableContentHost, ErrorBoundary
+moved: ComposeUiTheme
 ---
 The guide about [state and effects](/docs/state) explains when to use which.
 
@@ -9,9 +10,7 @@ The guide about [state and effects](/docs/state) explains when to use which.
 
 ::example composition/providers
 
-`ComposeUiTheme` changes the theme for a part of the page. Colors that are mixed from others follow the ones you give. One value for a color counts in light and in dark mode.
-
-`ProvideTextStyle({ fontWeight: 700 }, content)` does the same for text: everything inside that brings no style of its own takes it.
+`ProvideTextStyle({ fontWeight: 700 }, content)` does this for text: everything inside that brings no style of its own takes it. For colors and spaces there is the `ThemeScope` of a [theme](/docs/themes#other-values-for-a-part).
 
 ## Parts that may fail
 
@@ -19,15 +18,15 @@ The guide about [state and effects](/docs/state) explains when to use which.
 
 ::example composition/error-boundary
 
-## The title of the page
+## Only for screen readers
 
-`meta` of a page sets its title. A page that loads its data in the browser does not know everything by then. `PageTitle` sets the title later, for as long as it is shown, and the one from `meta` comes back after that. Screen readers say the title first, and it tells tabs and bookmarks apart.
+`Announcement` shows nothing. A screen reader says its text when the text changes, for news that others notice by looking. Keep it outside of any condition: only a change in something that was already there is read.
 
 ```ts
-import { PageTitle } from "compose-typescript";
+import { Announcement } from "compose-typescript";
 
-const EventTitle = (name: string | null) => {
-  PageTitle(name && `${name} | Events`);
+const ResultCount = (count: number) => {
+  Announcement(`${count} results`);
 };
 ```
 
@@ -42,3 +41,9 @@ const EventTitle = (name: string | null) => {
 `LaunchedEffect` and `DisposableEffect` take one key or more, then the function. TypeScript reports a call without a key.
 
 ::components
+
+## In Compose UI
+
+This was on this page in version 0.1. It belongs to [Compose UI](ui:/) now.
+
+::moved

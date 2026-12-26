@@ -89,7 +89,7 @@ const WeekdayRow = (locale: string, firstDay: Weekday, weekLabel: string | undef
 
 /** A week that starts on Sunday has the number of its Thursday, so of most of its days. */
 const WeekNumber = (week: CalendarDay[] | null, label: string, locale: string, showOutside: boolean): void => {
-  if (!week || (!showOutside && week.every((d) => d.isOutside))) return Element("th");
+  if (!week || (!showOutside && week.every((d) => d.isOutside))) return Element("td");
   const thursday = week.find(({ date }) => dayOfWeek(date) === 4)!;
   const number = plainNumber(isoWeekOf(thursday.date).week, locale);
   Element("th", { attrs: { scope: "row", "aria-label": `${label} ${number}` }, text: number });

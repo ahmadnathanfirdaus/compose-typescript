@@ -53,6 +53,7 @@ export interface SegmentedButtonProps extends WithModifier, SegmentedButtonLook 
   icon?: Content;
   contentDescription?: string;
 }
+/** One choice in a segmented row. */
 export const SegmentedButton = (props: SegmentedButtonProps, content: Content): void => {
   const p = { ...props, ...lookFor("segmentedButton", props) };
   const { selected, enabled = true, colors = {} } = p;

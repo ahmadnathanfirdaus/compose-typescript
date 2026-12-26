@@ -56,6 +56,7 @@ const Framed = (p: TextProps, { messageId, frame }: Pick<ReturnType<typeof remem
 
 export interface TextFieldProps extends TextProps, Pick<BasicTextFieldProps, "type" | "autocomplete" | "inputMode" | "onSubmit"> {}
 
+/** One line of text. */
 export const TextField = (props: TextFieldProps): void => {
   const p = { ...props, ...lookFor("textField", props) };
   const { text, ...parts } = rememberFieldParts(p);
@@ -72,6 +73,7 @@ export interface TextAreaProps extends TextProps {
   maxRows?: number;
 }
 
+/** Several lines of text. */
 export const TextArea = (props: TextAreaProps): void => {
   const p = { ...props, ...lookFor("textArea", props) };
   const { text, ...parts } = rememberFieldParts(p);

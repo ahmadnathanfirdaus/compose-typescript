@@ -2,6 +2,7 @@ import type { Content } from "../../framework.ts";
 import { pressedState } from "../../building-blocks/index.ts";
 import { lookFor, type Look } from "../look/customize.ts";
 import { heldDown } from "../look/relief.ts";
+import { selectedContentOf } from "../theme/color-from-accent.ts";
 import { Colors } from "../theme/theme.ts";
 import { Button, IconButton, type ButtonColors, type ButtonProps, type ButtonVariant, type IconButtonProps, type IconButtonVariant } from "./button.ts";
 
@@ -28,7 +29,7 @@ const stateOf = (checked: boolean, variant: ButtonVariant, { colors = {} }: Togg
   if (!checked) return pressedState(false);
   const [color, content] = ON[variant];
   // Something quiet has a line around it that nobody sees, and a key that is on needs none either.
-  return pressedState(true).then(heldDown(colors.selected ?? color, colors.selectedContent ?? content)).css({ "border-color": colors.border ?? "transparent" })
+  return pressedState(true).then(heldDown(colors.selected ?? color, selectedContentOf(colors, content))).css({ "border-color": colors.border ?? "transparent" })
     .hover((m) => m.css({ filter: "brightness(0.97)" }));
 };
 

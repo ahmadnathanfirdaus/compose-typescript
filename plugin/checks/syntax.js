@@ -38,6 +38,9 @@ export const unwrap = (node) => {
   return node;
 };
 
+/** true when `test` holds for this node or one inside it, without looking into functions. */
+export const someInside = (node, test) => test(node) || childrenOf(node).some((child) => !isFunction(child) && someInside(child, test));
+
 /** The written name of a property or method, or null when it is computed. */
 export const nameOfKey = ({ key, computed }) => (computed ? null : key.type === "Identifier" ? key.name : typeof key.value === "string" ? key.value : null);
 export const nameOfMember = (node) => (node?.type === "MemberExpression" && !node.computed ? node.property.name : null);

@@ -7,6 +7,7 @@ import composeTs from "../plugin/index.js";
 
 /** Inside the fixture folder, because "compose-typescript" is found from there. */
 let root: string;
+let linked: string;
 let server: ViteDevServer;
 
 const install = async (name: string, pkg: object, files: Record<string, string>) => {
@@ -26,17 +27,26 @@ beforeAll(async () => {
   await install("@deep/widgets", { exports: "./index.js", ...uses }, { "index.js": LIKE });
   await install("plain-helper", { exports: "./index.js" }, { "index.js": 'export const Shout = (text) => text;\nexport const loud = Shout("a");\n' });
   await symlink(join(import.meta.dirname, ".."), join(root, "node_modules/compose-typescript"));
-  await writeFile(join(root, "package.json"), JSON.stringify({ dependencies: { "compose-typescript": "*", "typed-widgets": "*", "plain-helper": "*", "not-installed": "*" } }));
+  await writeFile(join(root, "package.json"), JSON.stringify({ dependencies: { "compose-typescript": "*", "typed-widgets": "*", "plain-helper": "*", "linked-widgets": "*", "not-installed": "*" } }));
+  // Somewhere else on the disk, with a framework of its own to be tested with.
+  linked = await mkdtemp(join(import.meta.dirname, "fixture/.linked-"));
+  await mkdir(join(linked, "node_modules/compose-typescript"), { recursive: true });
+  await writeFile(join(linked, "node_modules/compose-typescript/package.json"), JSON.stringify({ name: "compose-typescript", version: "0.0.0", type: "module", exports: "./index.js" }));
+  await writeFile(join(linked, "node_modules/compose-typescript/index.js"), 'throw new Error("a second framework");\n');
+  await writeFile(join(linked, "package.json"), JSON.stringify({ name: "linked-widgets", version: "1.0.0", type: "module", exports: "./index.js", ...uses }));
+  await writeFile(join(linked, "index.js"), LIKE);
+  await symlink(linked, join(root, "node_modules/linked-widgets"));
   server = await createServer({ root, configFile: false, logLevel: "silent", server: { middlewareMode: true, ws: false }, plugins: [composeTs()] });
 });
 afterAll(async () => {
   await server.close();
   await rm(root, { recursive: true, force: true });
+  await rm(linked, { recursive: true, force: true });
 });
 
 describe("components from npm packages", () => {
   it("are found by what they depend on, also through another package, and not bundled beforehand", () => {
-    expect([...server.config.optimizeDeps.exclude!].sort()).toEqual(["@deep/widgets", "compose-typescript", "typed-widgets"]);
+    expect([...server.config.optimizeDeps.exclude!].sort()).toEqual(["@deep/widgets", "compose-typescript", "linked-widgets", "typed-widgets"]);
     expect(server.environments.ssr.config.resolve.noExternal).toEqual(expect.arrayContaining(["typed-widgets", "@deep/widgets"]));
   });
 
@@ -51,5 +61,12 @@ describe("components from npm packages", () => {
     }
     expect(await codeOf("plain-helper/index.js", "client")).not.toContain("$c(");
     expect(await readFile(join(root, "node_modules/typed-widgets/index.ts"), "utf8")).toBe(LIKE);
+  });
+
+  it("work when they are linked, and use the framework of the app", async () => {
+    const { code } = (await server.environments.client.transformRequest(join(linked, "index.js")))!;
+    expect(code.match(/"\w+:\d+"/g)).toHaveLength(3);
+    const framework = await server.environments.client.pluginContainer.resolveId("compose-typescript", join(linked, "index.js"));
+    expect(framework!.id).toBe(join(import.meta.dirname, "../src/index.ts"));
   });
 });

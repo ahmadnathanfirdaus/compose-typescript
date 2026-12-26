@@ -1,14 +1,15 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { browserPlace } from "./browser-place.js";
 import { helpFor } from "./error-help.js";
-import { innermost, isFrameworkFile, lineOf, mapPlace, nodePlace, packageOf, readFrames, showPlace } from "./error-place.js";
+import { innermost, isFrameworkFile, lineOf, nodePlace, packageOf, readFrames, showPlace } from "./error-place.js";
+import { readReport } from "./page-report.js";
 
 /** The page loads this before the app, so that it hears about the first error. */
 const CLIENT = "/@compose-typescript/dev-overlay";
 const CLIENT_FILE = fileURLToPath(new URL("../src/dev/start.ts", import.meta.url)).replaceAll("\\", "/");
 /** The browser asks here where an error comes from. */
 const ENDPOINT = "/__compose-typescript/error";
-const MAX_BODY = 1_000_000;
 /** Pages whose failure is kept until a browser asks for it. */
 const MAX_FAILURES = 50;
 
@@ -31,15 +32,6 @@ const readableNames = (composables) => {
 /** The text comes from a page, and a terminal obeys control characters. */
 const printable = (text) => text.replace(/[^\P{Cc}\n\t]/gu, "");
 
-const readJson = async (req) => {
-  let body = "";
-  for await (const chunk of req.setEncoding("utf8")) {
-    body += chunk;
-    if (body.length > MAX_BODY) throw new Error("The report of an error is too long.");
-  }
-  return JSON.parse(body);
-};
-
 /** Shows errors at run time on the page and in the terminal. Only in the dev server. */
 export const createErrorOverlay = () => {
   let server;
@@ -48,19 +40,6 @@ export const createErrorOverlay = () => {
   const logged = new Set();
   /** By page address. The browser only learns that load() failed, not why. */
   const failures = new Map();
-
-  /** Where a line of a module comes from, asked by the address the browser has for it. */
-  const browserPlace = async ({ address, line, column }) => {
-    if (!URL.canParse(address)) return null;
-    const { pathname, search } = new URL(address);
-    const { base } = server.config;
-    const path = decodeURI(pathname.startsWith(base) ? `/${pathname.slice(base.length)}` : pathname);
-    const module = await server.environments.client.moduleGraph.getModuleByUrl(path + search);
-    if (!module?.file) return null;
-    const place = { file: module.file, line, column };
-    const { map, code } = module.transformResult ?? {};
-    return map?.mappings ? mapPlace(map, code, place) : place;
-  };
 
   /** Everything people need to know about an error, and the only thing the page gets. */
   const describe = async ({ name, message, stack, isError = true, cause = null, during, composables = [], handledBy = null }, findPlace) => {
@@ -93,14 +72,10 @@ export const createErrorOverlay = () => {
   };
 
   const answer = async (req, res) => {
-    // Other websites cannot send this type without asking first, and the answer to that is no.
-    if (req.method !== "POST" || !req.headers["content-type"]?.startsWith("application/json")) {
-      res.statusCode = 400;
-      return res.end();
-    }
-    const report = await readJson(req);
+    const report = await readReport(req, res);
+    if (!report) return;
     const failure = FAILED_ON_SERVER.test(report.message) ? (failures.get(report.page) ?? [...failures.values()].at(-1)) : null;
-    const details = failure ? { ...failure, handledBy: report.handledBy } : await describe(report, browserPlace);
+    const details = failure ? { ...failure, handledBy: report.handledBy } : await describe(report, (frame) => browserPlace(server, frame));
     if (!failure) log(details);
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(details));

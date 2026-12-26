@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
-const files = import.meta.glob<{ default: () => void }>(["../src/examples/*/*.ts", "!**/labels.ts"]);
+const files = import.meta.glob<{ default: () => void }>(["../src/examples/*/*.ts", "../ui/src/examples/*/*.ts", "!**/labels.ts"]);
 
 beforeAll(() => {
   // Two examples load a sample file. There is no server here, so their answer never comes.
@@ -10,7 +10,7 @@ beforeAll(() => {
 // Every page starts with fresh modules in a browser too. Without this, one example would see what another one left, such as the date.
 beforeEach(() => vi.resetModules());
 /** Once the page runs, this calendar learns which day it is and goes to that month. */
-const CHANGES_AT_ONCE = ["../src/examples/dates/range.ts"];
+const CHANGES_AT_ONCE = ["../ui/src/examples/date-picker/range.ts"];
 
 let end = () => {};
 afterEach(() => end());

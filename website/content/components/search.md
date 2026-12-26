@@ -1,24 +1,9 @@
 ---
-title: Search and suggestions
-description: Fields that suggest while someone types, and a search bar that takes the whole screen on phones.
-components: Autocomplete, SearchBar, SearchSuggestionList, SearchSuggestion, HighlightedText
+title: Search and suggestions, moved
+description: These components belong to Compose UI since version 0.2. Every one of them has its page there, with live examples and all options.
+moved: Autocomplete, SearchBar, SearchSuggestionList, SearchSuggestion, HighlightedText
+isMoved: true
 ---
-## Autocomplete
+Since version 0.2, components with a look belong to [Compose UI](ui:/), the design system that comes with the framework. They are imported from `compose-typescript/ui`. [Moving from 0.1](/docs/moving-from-0-1) has the command that changes your imports.
 
-It is a text field with a list below it. The arrow keys walk through the list, Enter chooses, and Escape closes it. `accepts` decides what may stay in the field: any text, only what is listed, or nothing that is typed at all.
-
-::example search/autocomplete
-
-`rememberSuggestions()` waits until the person stops typing, cancels the request before, and drops answers that come too late. Set `filter` to `"none"` then, because the server has already filtered.
-
-With `multiple: true` the list stays open and `onSelect` adds or removes an option. Draw the chosen ones with `chips`.
-
-## Search bar
-
-The search of this site is a `SearchBar`. From the width in `inlineFrom` on, the suggestions float below the field. On narrower screens it covers everything, so the results are not squeezed in above the keyboard.
-
-::example search/search-bar
-
-## Options
-
-::components
+::moved

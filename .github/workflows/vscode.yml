@@ -1,0 +1,120 @@
+name: Test and publish the VS Code extension
+
+on:
+  push:
+    branches: [main, next]
+    paths: [vscode/**, plugin/checks/**, plugin/transform-composables.js, plugin/scopes.js, .github/workflows/vscode.yml]
+    # vscode-v0.2.0 publishes to both stores. See vscode/PUBLISHING.md.
+    tags: [vscode-v*]
+  pull_request:
+    paths: [vscode/**, plugin/checks/**, plugin/transform-composables.js, plugin/scopes.js, .github/workflows/vscode.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vscode-${{ github.ref }}
+  # A release that is half done should not be stopped.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+defaults:
+  run:
+    working-directory: vscode
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      # The extension takes the rules for composables from the framework.
+      - run: bun install --frozen-lockfile
+        working-directory: .
+      - run: bun install --frozen-lockfile
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          node scripts/check-release.mjs "$GITHUB_REF_NAME"
+          node scripts/make-catalog.mjs --check
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension
+          path: vscode/compose-typescript.vsix
+          if-no-files-found: error
+
+  test-in-editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.105.1 is the oldest version the extension supports. Cursor stays behind VS Code, and was at this one for a long time.
+        editor: [stable, 1.105.1, stable --typescript-7]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+        working-directory: .
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: xvfb-run -a node tests/editor/run.mjs ${{ matrix.editor }}
+
+  # Neither job has a password or a token. GitHub vouches for this workflow, and the stores give out a key for a few minutes.
+  marketplace:
+    if: startsWith(github.ref, 'refs/tags/vscode-v')
+    needs: [build, test-in-editor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: vscode-extension
+    permissions:
+      contents: read
+      id-token: write
+    steps: &publish-steps
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: extension
+          path: vscode
+      # Each store has its own job, so one that is down does not stop the other. A failed job can run again on its own.
+      - run: |
+          if [ "$STORE" = marketplace ]; then bunx vsce publish --oidc --packagePath compose-typescript.vsix
+          else bunx ovsx publish --trusted-publishing --packagePath compose-typescript.vsix; fi
+        env:
+          STORE: ${{ github.job }}
+
+  open-vsx:
+    if: startsWith(github.ref, 'refs/tags/vscode-v')
+    needs: [build, test-in-editor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: vscode-extension
+    permissions:
+      contents: read
+      id-token: write
+    steps: *publish-steps

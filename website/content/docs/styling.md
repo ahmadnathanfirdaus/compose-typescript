@@ -1,5 +1,5 @@
 ---
-title: Modifiers and theme
+title: Modifiers
 description: Size, color, and behavior are added with a chain of methods. The result is CSS, and most of it is written before the page is sent.
 ---
 ## Modifier
@@ -78,66 +78,4 @@ const Note = (text: string) => {
 
 ## Theme
 
-The components of `compose-typescript/ui` have a theme. It comes along by itself. `composeUiTheme()` gives it other values, for `createApp({ theme })`. You write what differs from the default.
-
-```ts
-import { composeUiTheme } from "compose-typescript/ui";
-
-export const theme = composeUiTheme({
-  fonts: { body: "Charter, serif" },
-  colors: {
-    primary: { light: "#0b6b4a", dark: "#74d3a8" },
-    background: { light: "#fbfcfb", dark: "#101513" },
-  },
-  corners: { medium: 6 },
-});
-```
-
-In your composables, use the names and not the values: `Colors.primary`, `Shapes.medium`, `Motion.fast`, `Typography.title`. The names are CSS variables, so changing the theme does not run any composable.
-
-Twelve colors are the base. Others, such as `Colors.primaryContainer` or `Colors.surfaceContainer`, are mixed from them unless you set them. The framework does not check the contrast of your colors.
-
-### Light and dark
-
-The page follows the device. `setColorMode("dark")` overrides that and remembers it, and `rememberColorMode()` tells what was chosen. A line of script in the page sets it before the first paint, so nothing flashes.
-
-### For a part of the page
-
-`ComposeUiTheme` takes the same options and applies them to what is inside. With `mode: "dark"` a part is dark on a light page. There is an example on the page about [providers](/components/composition).
-
-## A theme of your own
-`defineTheme` gives names to the values of your app. Each one becomes a CSS variable, so a change runs no composable.
-
-```ts
-export const { theme, ThemeScope } = defineTheme({
-  colors: {
-    paper: { light: "#fff", dark: "#111" },
-    ink: { light: "#111", dark: "#eee" },
-    soft: (t) => mix(t.colors.ink, 8, t.colors.paper),
-  },
-  fonts: { text: { family: "Inter", files: [inter], fallback: "sans-serif" } },
-  text: { title: { font: "text", size: "clamp(1.5rem, 4vw, 2.5rem)", weight: 700, line: 1.2 } },
-  space: { s: 8, m: 16 },
-  groups: { widths: { page: 960 } },
-  page: { background: "paper", color: "ink" },
-});
-createApp({ pages, theme });
-```
-
-Numbers mean px, and milliseconds in `motion`. Write a text for a number without a unit: `layers: { top: "10" }`.
-`page` says how the page looks where nothing else is said. With `ring`, `placeholder`, and `link` it also sets the colors of the focus, of empty fields, and of links. `moreContrast` holds values for people who asked their device for more contrast.
-Two themes on one page need a different `name`.
-
-### Other values inside
-```ts
-import { ThemeScope } from "./theme.ts";
-
-ThemeScope({ mode: "dark", colors: { paper: "navy" } }, () => Hero());
-```
-Dialogs, menus, and tooltips opened inside follow it. It takes no room. Inside a paragraph or a table pass `as: "span"` or `as: "tbody"`.
-
-### Fonts
-`import inter from "./inter.woff2?font"` reads the weights and sizes of the file. Text shows at once in a font of the device that is stretched to the same width, so nothing jumps. For several subsets, give each file its `unicodeRange`: a page asks early only for those it has letters for.
-
-### Plain tags
-`globalStyles: { a: { color: theme.colors.ink }, "::selection": { background: "gold" } }`. Every Modifier wins from them.
+A theme gives names to colors, text styles, and spaces, so a Modifier says `theme.colors.ink` and not `"#111"`. [Themes](/docs/themes) has the details.

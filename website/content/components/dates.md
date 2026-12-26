@@ -1,34 +1,9 @@
 ---
-title: Date and time pickers
-description: Fields to type a date into, calendars to choose one from, and both for times.
-components: DatePickerField, TimePickerField, DateTimePickerField, DatePicker, MultipleDatePicker, DateRangePicker, DatePickerDialog, TimePicker
+title: Date and time pickers, moved
+description: These components belong to Compose UI since version 0.2. Every one of them has its page there, with live examples and all options.
+moved: DatePickerField, TimePickerField, DateTimePickerField, DatePicker, MultipleDatePicker, DateRangePicker, DatePickerDialog, TimePicker
+isMoved: true
 ---
-These come from `compose-typescript/date`, so an app without dates does not download them. A date is a text such as `"2026-12-26"` and a time is `"19:30"`. The page about [dates and times](/docs/dates) says why.
+Since version 0.2, components with a look belong to [Compose UI](ui:/), the design system that comes with the framework. They are imported from `compose-typescript/ui/date`. [Moving from 0.1](/docs/moving-from-0-1) has the command that changes your imports.
 
-## Fields
-
-People can type a date in the order of their language, or open a calendar. The field gives `null` until the text is a date that may be chosen.
-
-::example dates/fields
-
-The words come from `LocalDateLabels`. The examples on this page share one file for them, and an app sets them once for every language. When a word is missing, the component says so while you develop.
-
-## Calendars
-
-::example dates/calendars
-
-## From and to
-
-`onValueChange` runs after both clicks. After the first one, `end` is still `null`.
-
-::example dates/range
-
-## Times
-
-::example dates/time
-
-With `dial: true` there is also a clock with a hand to drag. The arrow keys work on it as well.
-
-## Options
-
-::components
+::moved

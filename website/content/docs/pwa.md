@@ -33,6 +33,8 @@ Without any rule, only the files of the app and the exported pages that someone 
 - `rules` stores other addresses. `*` stands for one part of the path, and `**` for everything below. The first match counts.
 - `queue` keeps changes that found no connection, and sends them later in the same order. The page gets status 202 in the meantime.
 
+`rememberQueuedRequests().count` is how many changes wait, for a line such as "2 messages will be sent once you are online".
+
 > A stored answer is a file on the device. Call `clearStoredData()` from `compose-typescript/pwa` when someone signs out, or the next person may find it.
 
 ## A new version
@@ -65,6 +67,8 @@ const InstallButton = () => {
 `rememberPushSubscription()` asks for the permission and hands you a subscription to send to your server. A message in the form `{ title, body, iconUrl, href, tag }` is shown as it is. For another form, write a worker file of your own, set it as `worker`, and call `installWorker({ push: { toNotification } })` in it.
 
 On an iPhone, push messages only work after the site was added to the home screen. The state says so: its `unsupportedReason` then has the kind `"needs-install"`.
+
+`rememberAppBadge(count)` keeps a number on the icon of the installed app, such as unread messages. It stays there when the app is closed. An iPhone shows it once notifications are allowed.
 
 ## Taking it back
 

@@ -144,6 +144,10 @@
     "./vite": {
       "types": "./plugin/index.d.ts",
       "default": "./plugin/index.js"
+    },
+    "./eslint": {
+      "types": "./plugin/eslint.d.ts",
+      "default": "./plugin/eslint.js"
     }
   },
   "scripts": {

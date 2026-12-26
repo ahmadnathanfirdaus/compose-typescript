@@ -2,6 +2,7 @@ import { withObserver } from "../runtime/state.ts";
 import { consoleLogTarget } from "./console-target.ts";
 import { type LogLevel, type LogThreshold, passes } from "./level.ts";
 import { addSecretNames } from "./secret-names.ts";
+import { tellLogObserver } from "./log-observer.ts";
 import type { LogEntry, LogTarget } from "./target.ts";
 import { setThreshold, thresholdOf, thresholdOnDevice } from "./thresholds.ts";
 
@@ -32,6 +33,7 @@ const write = (level: LogLevel, tag: string, message: LogMessage, details: reado
   // Reading state for a line in the log must not make a composable run again when it changes.
   withObserver(null, () => {
     const entry: LogEntry = { level, tag, message: textOf(message), details, time: Date.now() };
+    if (import.meta.env.DEV) tellLogObserver(entry);
     for (const target of open) {
       writing.add(target);
       try {

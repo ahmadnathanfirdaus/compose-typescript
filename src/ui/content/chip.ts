@@ -2,6 +2,7 @@ import { touchTarget, flushSync, Modifier, Element, Icon, type Content, type Mod
 import { selectedAttribute, textCss } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, withModifierColor, type Look } from "../look/customize.ts";
 import { heldDown, PRESSED, quiet, raised } from "../look/relief.ts";
+import { readableOn } from "../theme/color-from-accent.ts";
 import { Colors, Elevation, Shapes, Sizes, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
 import { LocalChipSelection } from "./chip-group.ts";
@@ -32,7 +33,8 @@ const lookOf = ({ selected, elevated, enabled = true, isKey }: ChipState, p: Chi
   const base = Modifier.css({ display: "inline-flex", "align-items": "center", gap: "6px", "flex-shrink": "0", "max-width": "100%" })
     .css(textCss({ style: Typography.label })).heightIn({ min: Sizes.small }).padding({ horizontal: 12 });
   const own = lookModifier(p);
-  const chosen = [colors.selected ?? Colors.primaryContainer, colors.selectedContent ?? Colors.onPrimaryContainer] as const;
+  const { selected: chosenColor } = colors;
+  const chosen = [chosenColor ?? Colors.primaryContainer, colors.selectedContent ?? (chosenColor ? readableOn(chosenColor) : Colors.onPrimaryContainer)] as const;
   if (!isKey) {
     const flat = base.background(selected ? chosen[0] : colors.container ?? Colors.surfaceVariant).color(selected ? chosen[1] : colors.content ?? Colors.onSurface)
       .borderRadius(Shapes.extraSmall).border(1, colors.border ?? "transparent").overrideWith(own);

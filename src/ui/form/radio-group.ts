@@ -22,6 +22,7 @@ export interface RadioGroupProps extends WithModifier, RadioGroupLook, ControlMe
   name?: string;
   required?: boolean;
 }
+/** One of a few choices, with all of them in view. */
 export const RadioGroup = (props: RadioGroupProps): void => {
   useMarkCss();
   const p = withErrorLine({ ...props, ...lookFor("radioGroup", props) });

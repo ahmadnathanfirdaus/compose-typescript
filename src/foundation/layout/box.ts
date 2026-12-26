@@ -23,6 +23,7 @@ export const Box: BoxWidget = (a: BoxProps | Content, b?: Content): void => {
   emit(p.as ?? "div", { ...m, classes: ["k-box", ...m.classes] }, content);
 };
 
+/** Empty room between two children. */
 export const Spacer = (props: { modifier: ModifierChain }): void => {
   emit("div", props.modifier.css({ "flex-shrink": "0" }).toProps());
 };

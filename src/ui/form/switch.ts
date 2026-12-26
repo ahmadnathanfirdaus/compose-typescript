@@ -34,6 +34,7 @@ export interface SwitchProps extends WithModifier, SwitchLook, ControlMessage {
 const HEIGHT = `(${Sizes.control} * 0.6 + 5.6px)`;
 const GAP = 3;
 
+/** On or off, for something that takes effect at once. */
 export const Switch = (props: SwitchProps): void => {
   useNextRingCss();
   const p = withErrorLine({ ...props, ...lookFor("switch", props) });

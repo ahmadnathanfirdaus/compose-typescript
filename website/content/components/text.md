@@ -1,28 +1,9 @@
 ---
-title: Text
-description: Plain text, mixed paragraphs, and lists. The tag gives the meaning, and the style gives the look.
-components: Text, RichText, BulletList, NumberedList, ListItem
+title: Text, moved
+description: These components belong to Compose UI since version 0.2. Every one of them has its page there, with live examples and all options.
+moved: Text, RichText, BulletList, NumberedList, ListItem
+isMoved: true
 ---
-`Text` makes a `<span>` unless you say otherwise. Search engines and screen readers go by the tag, so set `as` for headings and paragraphs: `Text("Prices", { as: "h2", style: Typography.headline })`.
+Since version 0.2, components with a look belong to [Compose UI](ui:/), the design system that comes with the framework. They are imported from `compose-typescript/ui`. [Moving from 0.1](/docs/moving-from-0-1) has the command that changes your imports.
 
-## Styles
-
-`Typography` has thirteen styles, from `displayLarge` to `labelSmall`. The large ones shrink on narrow screens by themselves.
-
-::example text/styles
-
-## A paragraph with parts
-
-`Text` holds one string. For a sentence with a link or a strong word in it, put the parts in a `RichText`, which is one paragraph.
-
-::example text/rich
-
-## Lists
-
-The same `ListItem` is a simple item or a whole row. As soon as it gets a slot such as `leading` or `supporting`, or something to do on a click, it becomes a row of at least 48 px.
-
-::example text/lists
-
-## Options
-
-::components
+::moved

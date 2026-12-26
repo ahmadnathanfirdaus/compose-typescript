@@ -95,6 +95,7 @@ export interface BasicTabProps extends WithModifier {
   /** Name for screen readers, for an icon without text. */
   contentDescription?: string;
 }
+/** One tab, without a look. */
 export const BasicTab = (p: BasicTabProps, content: (state: TabState) => void): void => {
   const { id, selected, onSelect } = LocalTabs.current;
   const { enabled = true } = p;

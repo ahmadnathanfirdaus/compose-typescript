@@ -3,8 +3,8 @@ import { parseAst } from "vite";
 import { checkComposables } from "./checks/index.js";
 
 /** `src/pages/index.ts:4:28`, the line itself, and what to do instead. */
-const describe = (file, code, { rule, start, message, help }) => {
-  const before = code.slice(0, start).split("\n");
+const describe = (file, code, { rule, name, message, help }) => {
+  const before = code.slice(0, name.start).split("\n");
   const line = before.length;
   return `${file}:${line}:${before.at(-1).length + 1}  ${message}\n  ${line} | ${code.split("\n")[line - 1].trim()}\n  ${help} (${rule})`;
 };

@@ -7,7 +7,12 @@ interface Provided<T> {
 }
 
 export class CompositionLocal<T> {
-  constructor(private fallback: () => T, readonly isStatic = false) {}
+  /** Its place in the code, where tools find its name. Dev only. */
+  declare madeAt?: Error;
+
+  constructor(private fallback: () => T, readonly isStatic = false) {
+    if (import.meta.env.DEV) this.madeAt = new Error();
+  }
 
   get current(): T {
     let g: Group | null = currentGroup("CompositionLocal.current");
@@ -38,6 +43,7 @@ export const compositionLocalOf = <T>(fallback: () => T): CompositionLocal<T> =>
  */
 export const staticCompositionLocalOf = <T>(fallback: () => T): CompositionLocal<T> => new CompositionLocal(fallback, true);
 
+/** Values for everything inside, without passing them on. */
 export const CompositionLocalProvider = (values: ProvidedValue[], content: Content): void => {
   const g = currentGroup("CompositionLocalProvider");
   const before = g.locals as Map<CompositionLocal<any>, Provided<unknown>> | null;

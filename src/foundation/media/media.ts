@@ -22,6 +22,7 @@ export interface ImageProps extends WithModifier {
   /** For the main image on the first screen: loaded right away instead of lazily. */
   priority?: boolean;
 }
+/** A picture with its size, so nothing jumps. */
 export const Image = (p: ImageProps): void => {
   const img = () => Element("img", {
     modifier: (p.contentScale ? Modifier.css({ "object-fit": p.contentScale }) : Modifier).then(p.modifier),
@@ -52,6 +53,7 @@ export interface VideoProps extends WithModifier {
   width?: number;
   height?: number;
 }
+/** The video element of the browser. */
 export const Video = (p: VideoProps): void => {
   Element("video", {
     modifier: p.modifier,

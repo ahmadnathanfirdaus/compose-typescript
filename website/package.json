@@ -6,7 +6,8 @@
   "scripts": {
     "postinstall": "node scripts/link-framework.mjs",
     "dev": "vite",
-    "build": "vite build",
+    "dev:ui": "vite --config ui/vite.config.ts",
+    "build": "node scripts/build.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"

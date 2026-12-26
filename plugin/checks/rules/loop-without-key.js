@@ -1,4 +1,5 @@
 import { isFunction, nameOfMember, unwrap } from "../syntax.js";
+import { wrapInKey } from "./wrap-in-key.js";
 
 const REPEATS = new Set(["map", "forEach", "flatMap"]);
 /** These give what is inside them an identity of its own. */
@@ -11,7 +12,8 @@ const GIVES_KEY = new Set(["key", "ReusableContent", "AnimatedContent", "Crossfa
  */
 export const loopWithoutKey = {
   name: "loop-without-key",
-  check: ({ file, places, composition, state }) => {
+  about: "Items of a changing list that remember something and have no key().",
+  check: ({ ast, file, places, composition, state }) => {
     /** Is everything between the call and the loop part of composing, without a key? */
     const isPlain = (call, scope) => {
       for (const p of file.around(call)) {
@@ -41,6 +43,7 @@ export const loopWithoutKey = {
       return [{
         node: found, message: `${file.calleeOf(found).name}() remembers something for an item of a list that changes, but the item has no key.`,
         help: "Wrap the item in key(item.id, () => { ... }), or what it remembers moves to another item when one is added or removed.",
+        fixes: wrapInKey(scope, { ast, file, list, state }),
       }];
     });
   },

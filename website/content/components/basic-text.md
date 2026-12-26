@@ -1,7 +1,7 @@
 ---
 title: Basic text and fields
 description: Text and fields without a look. They bring the element, the keyboard, and what screen readers need.
-components: BasicText, BasicRichText, BasicTextField, BasicTextArea, BasicSecureTextField, BasicFieldLabel, BasicFieldMessage, BasicTextCounter
+components: BasicText, BasicRichText, BasicTextField, BasicTextArea, BasicSecureTextField, BasicFieldLabel, BasicFieldMessage, BasicTextCounter, Form
 ---
 Basic components bring the right element, the keyboard, and what screen readers need. The look is yours.
 
@@ -58,6 +58,10 @@ BasicTextField({
 `BasicTextArea({ autoGrow: true, rows: 2, maxRows: 8 })` grows with the text. If a modifier adds padding or a border, pass both sides together as `verticalPadding`, so the rows are counted right.
 
 `BasicSecureTextField` hides the characters. Its `decorationBox` also gets `isVisible` and `toggleVisibility` for a button that shows them.
+
+## Forms
+
+`Form` is a real `<form>`: Enter sends it, and the browser can fill it in. When it is sent with a wrong field, the first of them gets the focus. The guide about [forms](/docs/forms) has values, rules, and sending.
 
 ## Options
 

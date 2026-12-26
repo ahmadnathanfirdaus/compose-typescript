@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, isAbsolute, join } from "node:path";
 
 const FRAMEWORK_NAME = "compose-typescript";
 
@@ -40,13 +40,28 @@ export const findComponentPackages = (root) => {
   return [...names];
 };
 
-/** Tells whether a file belongs to an installed package with composables. */
+const parentsOf = function* (file) {
+  for (let dir = dirname(file); ; dir = dirname(dir)) {
+    yield dir;
+    if (dir === dirname(dir)) return;
+  }
+};
+
+/**
+ * Tells whether a file belongs to a package with composables that is not the app in `root`: one in node_modules, or one that is
+ * linked, such as another folder of a workspace. Vite sees the real place of those, which has no node_modules in it.
+ */
 export const createPackageCheck = () => {
   const known = new Map();
-  return (file) => {
-    const dir = /^.*\/node_modules\/(?:@[^/]+\/)?[^/]+/.exec(file)?.[0];
-    if (!dir) return false;
+  const isComponentPackage = (dir) => {
     if (!known.has(dir)) known.set(dir, usesFramework(readPackage(dir)));
     return known.get(dir);
+  };
+  return (file, root) => {
+    const installed = /^.*\/node_modules\/(?:@[^/]+\/)?[^/]+/.exec(file)?.[0];
+    if (installed) return isComponentPackage(installed);
+    if (!isAbsolute(file)) return false;
+    const dir = [...parentsOf(file)].find((folder) => existsSync(join(folder, "package.json")));
+    return Boolean(dir) && dir !== root && isComponentPackage(dir);
   };
 };

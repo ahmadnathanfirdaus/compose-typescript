@@ -1,7 +1,8 @@
 ---
 title: Lazy lists and pagers
 description: Long lists that only keep the rows near the screen on the page, and pages to swipe through.
-components: LazyColumn, LazyRow, LazyVerticalGrid, LazyVerticalStaggeredGrid, InfiniteList, HorizontalPager, VerticalPager, PagerIndicator
+components: LazyColumn, LazyRow, LazyVerticalGrid, LazyVerticalStaggeredGrid, HorizontalPager, VerticalPager
+moved: InfiniteList, PagerIndicator
 ---
 The guide about [lists and tables](/docs/lists) helps to choose between these.
 
@@ -19,16 +20,26 @@ Rows can have any height. By default a lazy list scrolls with the page; `scroll:
 
 ::example lists/grids
 
+`rememberLazyListState()` and `rememberLazyGridState()` tell which item is first in view, and scroll to one. The position comes back with the back button and after a reload.
+
 ## Page by page from a server
 
-A `Pager` loads, and an `InfiniteList` shows: loading, failed, empty, the items, and the next pages. It loads the next page while scrolling, and there is always a button that does the same. Here only the button does it, so the rest of this page stays reachable.
-
-::example lists/infinite
+A `Pager` loads and remembers. The guide about [lists](/docs/lists#page-by-page) shows one. [InfiniteList](ui:/components/infinite-list) of Compose UI draws it: loading, failed, empty, the items, and the next pages.
 
 ## Swiping
 
 ::example lists/pager
 
+`rememberPagerState({ pageCount })` holds the open page, and brings it back after a reload. `currentPage` changes halfway through a swipe, and `settledPage` when it has ended. `animateScrollToPage(2)` goes to a page from an event handler.
+
+The dots below it are the [PagerIndicator](ui:/components/carousel) of Compose UI. For your own, read `pager.currentPage`.
+
 ## Options
 
 ::components
+
+## In Compose UI
+
+These were on this page in version 0.1. They have a look, so they belong to [Compose UI](ui:/) now.
+
+::moved

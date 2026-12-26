@@ -1,0 +1,281 @@
+{
+  "name": "compose-typescript",
+  "displayName": "Compose TypeScript",
+  "description": "For compose-typescript: composables in a color of their own, mistakes underlined while you type, surround with Column, Row, or Box, and theme colors next to their names.",
+  "version": "0.2.0",
+  "publisher": "PLACEHOLDER-PUBLISHER",
+  "private": true,
+  "license": "Apache-2.0",
+  "homepage": "https://ahmadnathanfirdaus.github.io/compose-typescript/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahmadnathanfirdaus/compose-typescript.git",
+    "directory": "vscode"
+  },
+  "bugs": "https://github.com/ahmadnathanfirdaus/compose-typescript/issues",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#16211d",
+    "theme": "dark"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "compose-typescript",
+    "compose",
+    "jetpack-compose",
+    "typescript",
+    "declarative-ui"
+  ],
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "main": "./dist/extension.js",
+  "browser": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Commands that need a terminal are not there."
+    },
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "\"Move from 0.1\" runs code of the project, so it waits until the folder is trusted."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "composeTypescript.surroundWith",
+        "title": "Surround with...",
+        "category": "compose-typescript"
+      },
+      {
+        "command": "composeTypescript.surroundWithColumn",
+        "title": "Surround with Column",
+        "category": "compose-typescript"
+      },
+      {
+        "command": "composeTypescript.surroundWithRow",
+        "title": "Surround with Row",
+        "category": "compose-typescript"
+      },
+      {
+        "command": "composeTypescript.surroundWithBox",
+        "title": "Surround with Box",
+        "category": "compose-typescript"
+      },
+      {
+        "command": "composeTypescript.surroundWithCard",
+        "title": "Surround with Card",
+        "category": "compose-typescript"
+      },
+      {
+        "command": "composeTypescript.surroundWithAnimatedVisibility",
+        "title": "Surround with AnimatedVisibility",
+        "category": "compose-typescript"
+      },
+      {
+        "command": "composeTypescript.removeWrapper",
+        "title": "Remove This One, but Keep What Is Inside",
+        "category": "compose-typescript"
+      },
+      {
+        "command": "composeTypescript.extractComposable",
+        "title": "Extract into a Composable...",
+        "category": "compose-typescript"
+      },
+      {
+        "command": "composeTypescript.addModifier",
+        "title": "Add a Modifier...",
+        "category": "compose-typescript"
+      },
+      {
+        "command": "composeTypescript.newProject",
+        "title": "New Project...",
+        "category": "compose-typescript"
+      },
+      {
+        "command": "composeTypescript.migrate",
+        "title": "Move from 0.1...",
+        "category": "compose-typescript"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "composeTypescript.surroundWith",
+          "when": "composeTypescript.isProject"
+        },
+        {
+          "command": "composeTypescript.surroundWithColumn",
+          "when": "composeTypescript.isProject"
+        },
+        {
+          "command": "composeTypescript.surroundWithRow",
+          "when": "composeTypescript.isProject"
+        },
+        {
+          "command": "composeTypescript.surroundWithBox",
+          "when": "composeTypescript.isProject"
+        },
+        {
+          "command": "composeTypescript.surroundWithCard",
+          "when": "composeTypescript.isProject"
+        },
+        {
+          "command": "composeTypescript.surroundWithAnimatedVisibility",
+          "when": "composeTypescript.isProject"
+        },
+        {
+          "command": "composeTypescript.removeWrapper",
+          "when": "composeTypescript.isProject"
+        },
+        {
+          "command": "composeTypescript.extractComposable",
+          "when": "composeTypescript.isProject"
+        },
+        {
+          "command": "composeTypescript.addModifier",
+          "when": "composeTypescript.isProject"
+        },
+        {
+          "command": "composeTypescript.newProject",
+          "when": "!isWeb || remoteName"
+        },
+        {
+          "command": "composeTypescript.migrate",
+          "when": "!isWeb || remoteName"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "composeTypescript.menu",
+          "group": "1_modification@90",
+          "when": "composeTypescript.isProject && !editorReadonly"
+        }
+      ],
+      "composeTypescript.menu": [
+        {
+          "command": "composeTypescript.surroundWith",
+          "group": "1_surround@1"
+        },
+        {
+          "command": "composeTypescript.surroundWithColumn",
+          "group": "1_surround@2"
+        },
+        {
+          "command": "composeTypescript.surroundWithRow",
+          "group": "1_surround@3"
+        },
+        {
+          "command": "composeTypescript.surroundWithBox",
+          "group": "1_surround@4"
+        },
+        {
+          "command": "composeTypescript.surroundWithCard",
+          "group": "1_surround@5"
+        },
+        {
+          "command": "composeTypescript.surroundWithAnimatedVisibility",
+          "group": "1_surround@6"
+        },
+        {
+          "command": "composeTypescript.removeWrapper",
+          "group": "2_change@1"
+        },
+        {
+          "command": "composeTypescript.extractComposable",
+          "group": "2_change@3"
+        },
+        {
+          "command": "composeTypescript.addModifier",
+          "group": "2_change@2"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "composeTypescript.menu",
+        "label": "Compose"
+      }
+    ],
+    "configuration": {
+      "title": "Compose TypeScript",
+      "properties": {
+        "composeTypescript.composableColor.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Gives composables a color of their own. It is the one your theme has for components, and `#editor.semanticTokenColorCustomizations#` changes it: `{ \"rules\": { \"composable\": \"#3ddc84\" } }`."
+        },
+        "composeTypescript.hints.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Underlines mistakes with composables while you type. Switch it off when the ESLint rules of compose-typescript already do that."
+        },
+        "composeTypescript.colorSwatches.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Shows the colors of the theme in front of names such as `Colors.primary`, and the color picker for colors that are written out. `#editor.colorDecorators#` has to be on."
+        }
+      }
+    },
+    "semanticTokenTypes": [
+      {
+        "id": "composable",
+        "superType": "class",
+        "description": "A composable: a function that puts something on the page, or remembers something for it."
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "scopes": {
+          "composable": [
+            "support.class.component.ts",
+            "entity.name.type.class.ts",
+            "entity.name.tag.ts"
+          ]
+        }
+      }
+    ],
+    "colors": [
+      {
+        "id": "composeTypescript.composable",
+        "description": "The color of composables in themes that switch semantic highlighting off, such as Light High Contrast. Every other theme brings its own.",
+        "defaults": {
+          "light": "#267f99",
+          "dark": "#4ec9b0",
+          "highContrast": "#4ec9b0",
+          "highContrastLight": "#185e73"
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "catalog": "node scripts/make-catalog.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:editor": "node tests/editor/run.mjs",
+    "package": "node scripts/build.mjs && vsce package --no-dependencies --baseImagesUrl https://raw.githubusercontent.com/ahmadnathanfirdaus/compose-typescript/main/vscode --baseContentUrl https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/vscode --out compose-typescript.vsix"
+  },
+  "devDependencies": {
+    "@babel/parser": "8.1.9",
+    "@types/vscode": "1.105.0",
+    "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "ovsx": "1.5.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "bun@1.3.12"
+}

@@ -1,7 +1,8 @@
 import {
-  Arrangement, Column, CompositionLocalProvider, Modifier, compositionLocalOf,
+  Arrangement, Column, CompositionLocalProvider, Modifier, ProvideTextStyle,
+  compositionLocalOf,
 } from "compose-typescript";
-import { Button, Colors, ComposeUiTheme, Shapes, Text } from "compose-typescript/ui";
+import { Text } from "compose-typescript/ui";
 
 const LocalUnit = compositionLocalOf(() => "km");
 
@@ -15,38 +16,13 @@ const Providers = () => {
     {
       modifier: Modifier.fillMaxWidth(),
       verticalArrangement: Arrangement.spacedBy(12),
-      horizontalAlignment: "stretch",
     },
     () => {
       Distance(42);
-      // Everything below the provider reads the other value, without an argument
-      // on the
-      // way.
+      // Everything below a provider reads the other value, and nothing in between has
+      // to pass it on.
       CompositionLocalProvider([LocalUnit.provides("miles")], () => Distance(42));
-      ComposeUiTheme(
-        {
-          colors: {
-            primary: { light: "#8a2f5b", dark: "#ffb0cd" },
-            onPrimary: { light: "#ffffff", dark: "#4a0f2c" },
-            surface: { light: "#fff5f9", dark: "#2a1620" },
-          },
-          corners: { small: 0 },
-        },
-        () => {
-          Column(
-            {
-              modifier: Modifier.padding(16)
-                .background(Colors.surface)
-                .borderRadius(Shapes.small),
-            },
-            () => {
-              Button({ onClick: () => {} }, () =>
-                Text("Another theme for this part"),
-              );
-            },
-          );
-        },
-      );
+      ProvideTextStyle({ fontSize: "1.5rem", fontWeight: 700 }, () => Distance(42));
     },
   );
 };

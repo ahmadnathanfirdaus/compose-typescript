@@ -45,6 +45,8 @@ const useScaffoldCss = widgetCss("scaffold", [
   // A heading or field that is scrolled to must not end up under the bars.
   "[data-k-content],[data-k-content] [id],[data-k-content] :focus-visible{scroll-margin-block:calc(var(--k-top-bar-height) + env(safe-area-inset-top) + 8px) 8px}",
   "[data-k-fab]>*{pointer-events:auto}",
+  // They are always in view. The room that is kept free for them must not count for themselves, or the page scrolls.
+  "[data-k-bottom] *{scroll-margin-bottom:calc(-1px * var(--k-bottom-room, 0))}",
 ]);
 
 export const ScaffoldDefaults = {
@@ -64,6 +66,7 @@ const reportHeight = (el: HTMLElement): (() => void) | void => {
   const before = scroller.style.getPropertyValue("scroll-padding-bottom");
   const observer = new ResizeObserver(() => {
     scroller.style.setProperty("scroll-padding-bottom", `${el.offsetHeight}px`);
+    el.style.setProperty("--k-bottom-room", String(el.offsetHeight));
     root.style.setProperty("--k-floating-inset", `${el.offsetHeight + (button?.offsetHeight ?? 0)}px`);
   });
   observer.observe(el);
@@ -102,7 +105,7 @@ export const Scaffold = (props: ScaffoldProps, content: Content): void => {
     if (!bottomBar && !fab) return;
     Element("div", {
       modifier: Modifier.position("sticky", { bottom: 0 }).zIndex(40).css({ "flex-shrink": "0" })
-        .attach({ name: "reportHeight", key: Boolean(fab), value: null, setup: reportHeight }),
+        .attr("data-k-bottom", "").attach({ name: "reportHeight", key: Boolean(fab), value: null, setup: reportHeight }),
     }, () => {
       if (fab) {
         // Hangs above the bar, whatever its height, and also while it is hidden.

@@ -85,6 +85,11 @@ export interface ComposeTsOptions {
   pwa?: PwaOptions;
   /** Keep Log.v and Log.d in builds, for example for testers. Defaults to false. */
   debugLogs?: boolean;
+  /**
+   * The developer panel on every page of the dev server: Alt+Shift+C, or the small handle at the edge. Builds never have it.
+   * Defaults to true.
+   */
+  devPanel?: boolean;
 }
 declare const composeTs: (options?: ComposeTsOptions) => Plugin[];
 export default composeTs;

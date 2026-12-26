@@ -1,7 +1,8 @@
 import { Element, Link, Modifier, key, rememberIsCurrentPath, widgetCss } from "compose-typescript";
 import { Colors, Text } from "compose-typescript/ui";
-import { SECTIONS, type PageLink } from "../navigation.ts";
-import { Type } from "../theme/theme.ts";
+import type { PageLink } from "../../shared/navigation.ts";
+import { Type } from "../../shared/theme.ts";
+import { SECTIONS } from "../navigation.ts";
 
 /**
  * Drawn as a tree of calls, like the compositions that these pages are about: a line down from every section, and a

@@ -22,9 +22,13 @@ const eachName = (pattern, visit) => {
 export const createNames = () => {
   /** Scope node -> its names. */
   const scopes = new Map();
+  /** Name -> everything in the file that is called like that. */
+  const byName = new Map();
   const declare = (scope, id, binding) => {
     if (!scopes.has(scope)) scopes.set(scope, new Map());
-    scopes.get(scope).set(id.name, { ...binding, id, scope, uses: [] });
+    const declared = { ...binding, id, scope, uses: [] };
+    scopes.get(scope).set(id.name, declared);
+    byName.set(id.name, [...(byName.get(id.name) ?? []), declared]);
   };
 
   /** Called for every node, with the closest scope around it. */
@@ -54,5 +58,5 @@ export const createNames = () => {
     }
     return null;
   };
-  return { collect, find };
+  return { collect, find, allCalled: (name) => byName.get(name) ?? [] };
 };

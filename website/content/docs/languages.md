@@ -52,7 +52,7 @@ Placeholders work as on Android: `%s` and `%d` in order, and `%1$s` by number, f
 
 ## Words of the components
 
-The components bring almost no words of their own, because the framework does not know your language. Many ask for labels, and TypeScript or a clear error tells you which. For the ones that are used everywhere, give the words once, around the layout:
+The components of Compose UI bring few words of their own, because nobody knows your language. Those they have are English, and can be replaced. Many ask for labels, and TypeScript or a clear error tells you which. For the ones that are used everywhere, give the words once, around the layout:
 
 ```ts
 const Words = (content: () => void) => {
@@ -66,7 +66,7 @@ const Words = (content: () => void) => {
 };
 ```
 
-`LocalDateLabels` and `LocalDataTableLabels` work the same way. The video and audio players are an exception: they have English words, which you replace with `labels`.
+The guide of Compose UI has [the whole list](ui:/guide/words).
 
 ## Numbers and dates
 

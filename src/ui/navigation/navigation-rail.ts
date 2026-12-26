@@ -35,5 +35,6 @@ export const NavigationRail = (props: NavigationRailProps, content: Content): vo
   });
 };
 
+/** One page in a navigation rail. */
 export const NavigationRailItem = (props: NavigationItemProps): void =>
   StackedNavigationItem({ ...props, ...lookFor("navigationRailItem", props) }, Modifier.fillMaxWidth().padding({ top: 9, bottom: 7 }).css({ "flex-shrink": "0" }));

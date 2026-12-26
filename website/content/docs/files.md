@@ -18,7 +18,7 @@ const AddPhotos = (add: (files: File[]) => void) => {
 };
 ```
 
-`FileDropZone` accepts dropped files, and `onPasteFiles()` pasted ones. They check in the same way. See [the examples](/components/files).
+`FileDropZone` accepts dropped files, and `onPasteFiles()` pasted ones. They check in the same way. See [the examples](ui:/components/file-upload).
 
 > These checks help people. They protect nothing, because a request can be made without your page. The server has to check every file again.
 
@@ -43,6 +43,8 @@ export const prepare = async (photo: File, signal: AbortSignal) => {
 
 `estimateSize()` says how large each choice would be without making it, for a question such as "Medium, about 1.2 MB". `readImageInfo()` reads the size and the type from the start of the file.
 
+`rememberObjectUrl(file)` gives an address for a file that is still on the device, for a preview before the upload. It is `null` at first, and is given back to the browser when nobody shows it.
+
 HEIC photos from an iPhone mostly open in Safari only. `canDecode("heic")` tells whether this browser can.
 
 ## Uploads
@@ -65,6 +67,8 @@ class PhotosViewModel extends ViewModel {
 }
 ```
 
+For a progress of your own, `rememberTransferRate(sentBytes, isMoving)` tells how many bytes go out in a second, or `null` while there is too little to go by.
+
 A request in one piece starts over when the connection is lost. For large files, give a `transport` that sends parts. It is an object with five functions, for creating an upload, asking how far it is, sending a part, finishing, and cancelling, and your server has to support them. An unfinished upload then continues, even after a reload, when the person picks the same file again.
 
-`UploadList` and `UploadSummary` show all of this, with buttons to pause, repeat, and cancel.
+[UploadList and UploadSummary](ui:/components/file-upload) of Compose UI show all of this, with buttons to pause, repeat, and cancel.

@@ -2,6 +2,7 @@ import { emit, Alignment, Modifier, Element, Column, type Content, type Modifier
 import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { quiet } from "../look/relief.ts";
+import { selectedContentOf } from "../theme/color-from-accent.ts";
 import { Colors, Shapes, Sizes, Spacing, Typography } from "../theme/theme.ts";
 import { Pressable, type PressableProps } from "../content/pressable.ts";
 import { Text } from "./text.ts";
@@ -69,7 +70,7 @@ const ListRow = (props: ListItemProps, content: Content): void => {
     p.trailing?.();
   };
   let look = Modifier.css({ display: "flex", "align-items": "center", "list-style": "none" }).borderRadius(shape);
-  if (selected) look = look.background(colors.selected ?? Colors.selected).color(colors.selectedContent ?? Colors.onSurface);
+  if (selected) look = look.background(colors.selected ?? Colors.selected).color(selectedContentOf(colors, Colors.onSurface));
   else {
     if (colors.container) look = look.background(colors.container);
     if (colors.content) look = look.color(colors.content);

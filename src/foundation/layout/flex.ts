@@ -18,6 +18,7 @@ export interface ColumnProps extends WithTag {
   verticalArrangement?: Arrangement;
   horizontalAlignment?: string;
 }
+/** Children below each other. */
 export const Column: ContainerWidget<ColumnProps> = (a: ColumnProps | Content, b?: Content): void => {
   const [p, content] = splitArgs(a, b);
   flex("column", p.verticalArrangement, p.horizontalAlignment ?? Alignment.Start, p, content);
@@ -29,6 +30,7 @@ export interface RowProps extends WithTag {
   /** Wrap to a new line when out of space (FlowRow). */
   wrap?: boolean;
 }
+/** Children next to each other. */
 export const Row: ContainerWidget<RowProps> = (a: RowProps | Content, b?: Content): void => {
   const [p, content] = splitArgs(a, b);
   const modifier = p.wrap ? Modifier.css({ "flex-wrap": "wrap" }).then(p.modifier) : p.modifier;

@@ -12,8 +12,10 @@ It asks for a folder and a template, and then says what to do next.
 
 | Template | What you get |
 |---|---|
-| `site` | pages that are exported to HTML, with a layout and data that is loaded while building |
-| `app` | an app that runs in the browser, with a [ViewModel and layers](/docs/architecture), and tests |
+| `site` | a website with Compose UI, exported to HTML |
+| `app` | an app in the browser with Compose UI, a [ViewModel and layers](/docs/architecture), and tests |
+| `plain` | a website with a design of your own, without Compose UI |
+| `library` | a [package of components](/docs/component-packages) for others, with a page to try them, and tests |
 
 `npm create compose-typescript@latest my-app -- --template app` answers both in advance. With other tools it is `bun create compose-typescript`, `pnpm create compose-typescript`, or `npx create-compose-typescript`.
 
@@ -100,7 +102,7 @@ export default createApp({
 });
 ```
 
-Every file in `src/pages` is a page. This one becomes `/`.
+Every file in `src/pages` is a page. This one becomes `/`. `Column` and `Link` belong to the framework. `Button` and `Text` come from [Compose UI](ui:/), the design system that comes with it. You can [do without it](/components/basic-choices).
 
 ```ts src/pages/index.ts
 import { Arrangement, Column, Link, Modifier, mutableStateOf, remember } from "compose-typescript";
@@ -179,4 +181,5 @@ The folder `dist` now has one `index.html` per page, with the text of the page i
 
 - [Composables](/docs/composables) explains how these functions become a page, and what the compiler expects of you.
 - [Pages and data](/docs/pages) has layouts, addresses with parts that change, and the title of a page.
+- [Compose UI](ui:/) shows every component with a look, and how to change it.
 - Do you know Compose? Then [the list of differences](/docs/compose) saves you some surprises.

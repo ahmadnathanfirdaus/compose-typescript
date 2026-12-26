@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="56" fill="#16211d"/>
+  <!-- A column, and what is inside of it: a line, a row that is the one being worked on, and another line. -->
+  <path d="M92 54H76a18 18 0 0 0-18 18v112a18 18 0 0 0 18 18h16" fill="none" stroke="#eef2f0" stroke-width="18" stroke-linecap="round"/>
+  <rect x="100" y="82" width="98" height="18" rx="9" fill="#eef2f0" fill-opacity=".55"/>
+  <rect x="100" y="114" width="42" height="28" rx="9" fill="#ff8a36"/>
+  <rect x="152" y="114" width="46" height="28" rx="9" fill="#ff8a36"/>
+  <rect x="100" y="156" width="70" height="18" rx="9" fill="#eef2f0" fill-opacity=".55"/>
+</svg>

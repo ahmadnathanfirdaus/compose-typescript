@@ -86,6 +86,7 @@ export const raise = (error: unknown): void => {
 /** Which group made an element, for the names in reports about events. Dev only. */
 const makers = new WeakMap<HostNode, Group>();
 export const noteMaker = (node: HostNode, g: Group): void => void makers.set(node, g);
+export const makerOf = (node: HostNode): Group | undefined => makers.get(node);
 
 /** For event handlers. The caller throws the error again, so it reaches the browser as usual. */
 export const tellAboutEvent = (node: HostNode, error: unknown): void => {

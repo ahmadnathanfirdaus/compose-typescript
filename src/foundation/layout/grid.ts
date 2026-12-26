@@ -15,6 +15,7 @@ export interface GridProps extends WithTag {
 const template = (c: Columns) => (typeof c === "number" ? `repeat(${c}, minmax(0, 1fr))` : c);
 const setColumns = (m: ModifierChain, c: Columns) => m.css({ "grid-template-columns": template(c) });
 
+/** Children in columns, as many as fit or as you say. */
 export const Grid: ContainerWidget<GridProps> = (a: GridProps | Content, b?: Content): void => {
   const [p, content] = splitArgs(a, b);
   let m = Modifier.css({ display: "grid", width: "100%" });

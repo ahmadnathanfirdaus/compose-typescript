@@ -1,4 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { renderToString } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
+import { docsTheme } from "../shared/theme.ts";
 import { CODE_COLORS, COLORS } from "../src/theme/theme.ts";
 
 const luminance = (hex: string): number => {
@@ -22,7 +25,13 @@ describe.each(["light", "dark"] as const)("contrast in %s mode", (mode) => {
     expect(contrast(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5);
   });
   test("code can be read", () => {
-    const { background, ...colors } = CODE_COLORS;
-    for (const [name, color] of Object.entries(colors)) expect(contrast(color[mode], background[mode]), name).toBeGreaterThanOrEqual(4.5);
+    const { code, ...colors } = CODE_COLORS;
+    for (const [name, color] of Object.entries(colors)) expect(contrast(color[mode], code[mode]), name).toBeGreaterThanOrEqual(4.5);
+  });
+  test("code can be read on the site of Compose UI too", () => {
+    const { css } = renderToString(() => Text("a", { color: docsTheme.colors.code }));
+    const colors = Object.fromEntries([...css.matchAll(/--docs-colors-(\w+):light-dark\((#\w+),\s*(#\w+)\)/g)].map(([, name, light, dark]) => [name, { light, dark }]));
+    expect(Object.keys(colors)).toEqual(["code", "codeText", "composable", "literal", "keyword", "comment"]);
+    for (const [name, color] of Object.entries(colors)) if (name !== "code") expect(contrast(color[mode], colors.code[mode]), name).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -8,7 +8,7 @@ description: What is the same as in Jetpack Compose, what works differently, and
 - `mutableStateOf`, `derivedStateOf`, `remember` with keys, `key`, `snapshotFlow`, `produceState`, `movableContentOf`, `retain`.
 - `LaunchedEffect`, `DisposableEffect`, `SideEffect`, `rememberCoroutineScope`, `rememberUpdatedState`.
 - `CompositionLocal` in both kinds.
-- The components of Material by their names, lazy lists with keys and sticky headers, pagers, and `SharedTransitionLayout`.
+- The components of Material by their names, in [Compose UI](ui:/components). Lazy lists with keys and sticky headers, pagers, and `SharedTransitionLayout`.
 - The animation functions, and the formulas behind springs and curves, which are translated from AndroidX.
 
 ## Different
@@ -32,7 +32,7 @@ A number is a CSS pixel, which is about one dp. Text sizes can be given in `rem`
 
 ### Modifiers have no order
 
-They all land on one HTML element. `padding().background()` equals `background().padding()`. Wrap with a `Box` when you need layers. More on this in [Modifiers and theme](/docs/styling#the-order-does-not-matter).
+They all land on one HTML element. `padding().background()` equals `background().padding()`. Wrap with a `Box` when you need layers. More on this in [Modifiers](/docs/styling#the-order-does-not-matter).
 
 ### The browser does the layout
 
@@ -61,7 +61,8 @@ There is no `BackHandler`. Overlays have `closeOnBack`, and `rememberNavigationB
 | `FlowRow` | `Row({ wrap: true })` |
 | `AnnotatedString` | `RichText` with several `Text` inside |
 | `GridCells.Adaptive(140.dp)` | `Grid({ minColumnWidth: 140 })` |
-| `ExposedDropdownMenuBox` | `Autocomplete` |
+| `ExposedDropdownMenuBox` | `Autocomplete`, or `SearchableSelect` for a long list |
+| `MaterialTheme` | `ComposeUiTheme` |
 | `stringResource(R.string.title)` | `stringResource("title")` |
 | `painterResource`, `AsyncImage` | `Image({ src })` |
 | `Modifier.testTag()` | the same, and it becomes `data-testid` |
@@ -76,4 +77,4 @@ There is no `BackHandler`. Overlays have `closeOnBack`, and `rememberNavigationB
 - Actions for accessibility services. Browsers have nothing like custom actions, so every action needs a real button.
 - `AndroidView`, window insets as an API, and handwriting. They belong to Android. Room for the notch is part of `Scaffold`.
 
-If you miss something that is not on this list, look at [all components](/components).
+If you miss something that is not on this list, look at the components [of the framework](/components) and [of Compose UI](ui:/components).

@@ -1,12 +1,12 @@
 import { Arrangement, Column, Element, Link, Modifier, Row, key, renderToString, type PageMeta, type PageProps } from "compose-typescript";
 import { Colors, LinkButton, Text } from "compose-typescript/ui";
-import { Code, CodeHeader, codeFrame } from "../article/code-block.ts";
-import { InlineText, textLink } from "../article/inline.ts";
-import { highlight } from "../content/highlight.ts";
-import { sources } from "../content/library.ts";
-import { parseInline } from "../content/markdown.ts";
+import { Code, CodeHeader, codeFrame } from "../../shared/article/code-block.ts";
+import { InlineText, textLink } from "../../shared/article/inline.ts";
+import { highlight } from "../../shared/content/highlight.ts";
+import { library } from "../library.ts";
+import { parseInline } from "../../shared/content/markdown.ts";
 import Counter from "../examples/home/counter.ts";
-import { Type, Width } from "../theme/theme.ts";
+import { Type, Width } from "../../shared/theme.ts";
 
 /** One element per line. Class names are hashes of their CSS, which say nothing to a reader. */
 const readable = (html: string): string => {
@@ -20,7 +20,7 @@ const readable = (html: string): string => {
 };
 
 export const load = () => ({
-  source: highlight(sources.example("home/counter")!.trimEnd(), "ts"),
+  source: highlight(library.sources.example("home/counter")!.trimEnd(), "ts"),
   html: highlight(readable(renderToString(Counter).html), "html"),
   state: parseInline(
     "**Where it stands:** a prototype. Names can still change. A company website and a social network run on it, both made to try it out. " +

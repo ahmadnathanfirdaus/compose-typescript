@@ -1,36 +1,63 @@
-import { globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import type { Plugin } from "vite";
-import { compileArticle } from "../src/content/compile.ts";
-import { ALL_PAGES } from "../src/navigation.ts";
-import { entriesOf, type SearchEntry } from "../src/search/entries.ts";
-import { FRAMEWORK, readApi, type ApiEntry } from "./api-reference.ts";
+import { compileArticle, componentsOf } from "../shared/content/compile.ts";
+import { parsePage } from "../shared/content/markdown.ts";
+import { summaryOf } from "../shared/content/reference.ts";
+import { entriesOf, type SearchEntry } from "../shared/search/entries.ts";
+import type { SiteId } from "../shared/site.ts";
+import { lookWord } from "../ui/src/look-words.ts";
+import { OWN_PAGES } from "../ui/src/own-pages.ts";
+import { FRAMEWORK, readApi, type Api } from "./api-reference.ts";
+import { pathsOf, ROOT, SITES, type SiteFiles } from "./sites.ts";
 
-export const ROOT = `${FRAMEWORK}website/`;
+/** The text files of a site by their path, in the order of the navigation, and then those that are not in it. */
+const textsOf = (site: SiteFiles): { path: string; text: string }[] => {
+  const all = globSync("content/*/*.md", { cwd: site.root }).map((file) => file.replaceAll("\\", "/").slice("content".length, -".md".length)).sort();
+  const paths = [...new Set([...pathsOf(site), ...all])].filter((path) => existsSync(`${site.root}content${path}.md`));
+  return paths.map((path) => ({ path, text: readFileSync(`${site.root}content${path}.md`, "utf8") }));
+};
 
-/** Text and headings of all pages, in the order of the navigation. */
-export const buildSearchIndex = (api: ApiEntry[]): SearchEntry[] =>
-  ALL_PAGES.flatMap(({ path }) => {
-    let text: string;
-    try {
-      text = readFileSync(`${ROOT}content${path}.md`, "utf8");
-    } catch {
-      return []; // the list of all components is made of the others
-    }
-    const example = (id: string) => readFileSync(`${ROOT}src/examples/${id}.ts`, "utf8");
-    return entriesOf(path, compileArticle(text, { api, example }), api);
+/** Pages of Compose UI that are made of code. */
+const codeEntries = (): SearchEntry[] => Object.entries(OWN_PAGES).map(([href, { title, description }]) => ({ href, page: title, heading: "", text: description }));
+
+/** Text and headings of all pages of a site, in the order of the navigation. */
+const ownEntries = (site: SiteFiles, { entries: api, looks }: Api): SearchEntry[] =>
+  textsOf(site).filter(({ text }) => !parsePage(text).fields.isMoved).flatMap(({ path, text }) => {
+    const example = (id: string) => readFileSync(`${site.root}src/examples/${id}.ts`, "utf8");
+    return entriesOf(path, compileArticle(text, { api, looks, example, lookWord, movedTo: () => path }), api);
   });
+
+/** One line per page and per component of the other site, so nobody has to know which of the two has the answer. */
+const otherEntries = (site: SiteFiles, { entries: api }: Api): SearchEntry[] =>
+  textsOf(site).flatMap(({ path, text }): SearchEntry[] => {
+    const { fields } = parsePage(text);
+    if (fields.isMoved) return [];
+    const [href, common] = [`${site.id}:${path}`, { page: fields.title, isOther: true as const }];
+    return [
+      { ...common, href, heading: "", text: fields.description },
+      ...componentsOf(fields).map((name) => ({ ...common, href: `${href}#${name}`, heading: name, text: summaryOf(api.find((entry) => entry.name === name)!) })),
+    ];
+  });
+
+export const buildSearchIndex = (id: SiteId, api: Api): SearchEntry[] =>
+  [...ownEntries(SITES[id], api), ...(id === "ui" ? codeEntries() : []), ...otherEntries(SITES[id === "ui" ? "framework" : "ui"], api)];
 
 /**
  * Two modules that are made while building:
  * - "virtual:api" holds what the types of the framework say, for the option tables.
  * - "virtual:search" is the index of the search. It is a file of its own that is downloaded when the search is opened.
  */
-const docs = (): Plugin => {
+const docs = (site: SiteId): Plugin => {
   /** Reading the types takes a second or two, and the browser and server builds need the same answer. */
-  let api: ApiEntry[] | null = null;
-  const modules: Record<string, () => unknown> = {
-    "virtual:api": () => (api ??= readApi()),
-    "virtual:search": () => buildSearchIndex((api ??= readApi())),
+  let api: Api | null = null;
+  const parse = (value: unknown) => `JSON.parse(${JSON.stringify(JSON.stringify(value))})`;
+  // JSON.parse is faster than a large object literal, for the browser and for the bundler.
+  const modules: Record<string, () => string> = {
+    "virtual:api": () => {
+      const { entries, looks } = (api ??= readApi());
+      return `export default ${parse(entries)};\nexport const looks = ${parse(looks)};`;
+    },
+    "virtual:search": () => `export default ${parse(buildSearchIndex(site, (api ??= readApi())))};`,
   };
 
   return {
@@ -38,13 +65,11 @@ const docs = (): Plugin => {
     resolveId: (id) => (id in modules ? { id: `\0${id}`, moduleSideEffects: false } : null),
     load(id) {
       const make = id.startsWith("\0") && modules[id.slice(1)];
-      if (!make) return null;
-      // JSON.parse is faster than a large object literal, for the browser and for the bundler.
-      return { code: `export default JSON.parse(${JSON.stringify(JSON.stringify(make()))});`, moduleSideEffects: false };
+      return make ? { code: make(), moduleSideEffects: false } : null;
     },
     configureServer(server) {
-      const files = [`${ROOT}content`, `${FRAMEWORK}src`];
-      server.watcher.add(files);
+      const texts = Object.values(SITES).map(({ root }) => `${root}content`);
+      server.watcher.add([...texts, `${FRAMEWORK}src`]);
       server.watcher.on("change", (file) => {
         const isText = file.endsWith(".md");
         if (!isText && !file.startsWith(`${FRAMEWORK}src`)) return;
@@ -62,4 +87,5 @@ const docs = (): Plugin => {
 };
 export default docs;
 
-export const listFiles = (pattern: string): string[] => globSync(pattern, { cwd: ROOT }).map((file) => file.replaceAll("\\", "/")).sort();
+export const listFiles = (pattern: string): string[] =>
+  globSync(pattern, { cwd: ROOT, exclude: (file) => /node_modules|dist/.test(String(file)) }).map((file) => file.replaceAll("\\", "/")).sort();

@@ -118,14 +118,21 @@ export const setLatestVersion = (lookup: (fn: Fn) => Fn): void => {
 const latest = (fn: Fn): Fn => (import.meta.env.DEV && latestVersion ? latestVersion(fn) : fn);
 
 /** Lets tests and tools see which composables run. Dev only. */
-let runObserver: ((fn: Fn) => void) | null = null;
-export const observeRuns = (observer: ((fn: Fn) => void) | null): void => {
+export interface RunObserver {
+  /** Right before a composable runs. `g.args` are still those of the last time. */
+  started(g: Group, fn: Fn, args: readonly unknown[]): void;
+  /** Also called when it failed. */
+  ended?(g: Group): void;
+}
+let runObserver: RunObserver | null = null;
+export const inspectRuns = (observer: RunObserver | null): void => {
   runObserver = observer;
 };
+export const observeRuns = (observer: ((fn: Fn) => void) | null): void => inspectRuns(observer && { started: (_g, fn) => observer(fn) });
 
 export const compose = (g: Group, fn: Fn, args: unknown[]): unknown => {
   fn = latest(fn);
-  if (import.meta.env.DEV && runObserver && g.restartable) runObserver(fn);
+  if (import.meta.env.DEV && runObserver && g.restartable) runObserver.started(g, fn, args);
   const prev = current;
   if (g.restartable) clearDeps(g);
   g.dirty = false;
@@ -163,6 +170,7 @@ export const compose = (g: Group, fn: Fn, args: unknown[]): unknown => {
     g.used = null;
     g.byKey = null;
     g.oldLambdas = null;
+    if (import.meta.env.DEV && runObserver && g.restartable) runObserver.ended?.(g);
   }
 };
 
@@ -196,7 +204,7 @@ const isPlain = (v: unknown): v is Record<string, unknown> =>
 
 /** Plain objects are compared by content two levels deep, enough for `{ attrs: { ... }, on: { ... } }`. */
 const PROPS_DEPTH = 2;
-const sameArg = (a: unknown, b: unknown, depth: number): boolean => {
+export const sameArg = (a: unknown, b: unknown, depth: number): boolean => {
   if (Object.is(a, b)) return true;
   if (typeof a === "object" && a && typeof (a as Partial<Equatable>).equals === "function") {
     return (a as Equatable).equals(b);

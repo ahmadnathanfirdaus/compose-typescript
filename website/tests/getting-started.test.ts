@@ -4,9 +4,10 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { plainCode } from "../src/content/highlight.ts";
-import { parsePage } from "../src/content/markdown.ts";
-import { ROOT } from "../plugins/docs.ts";
+import { plainCode } from "../shared/content/highlight.ts";
+import { parsePage } from "../shared/content/markdown.ts";
+import { FRAMEWORK } from "../plugins/api-reference.ts";
+import { ROOT } from "../plugins/sites.ts";
 
 const run = promisify(execFile);
 let project = "";
@@ -55,4 +56,17 @@ test("the tests on the page about testing pass", async () => {
   const report = join(project, "report.json");
   await run(join(ROOT, "node_modules/.bin/vitest"), ["run", "--reporter=json", `--outputFile=${report}`], { cwd: project, env: { ...env, NODE_ENV: "test" } });
   expect(JSON.parse(await readFile(report, "utf8"))).toMatchObject({ success: true, numPassedTests: 4 });
+}, 60_000);
+
+test("the package that the guide builds is right for TypeScript, and its test passes", async () => {
+  const folder = join(project, "my-tags");
+  const names = await writeFiles("component-packages", folder);
+  expect(names).toEqual(expect.arrayContaining(["src/index.ts", "src/tag.ts", "demo/changed.ts", "tests/tag.test.ts", "package.json"]));
+  // The template brings these two.
+  for (const file of ["tsconfig.json", "vitest.config.ts"]) await writeFile(join(folder, file), await readFile(`${FRAMEWORK}create/templates/library/${file}`, "utf8"));
+  const checked = await run(join(ROOT, "node_modules/.bin/tsc"), ["-p", "tsconfig.json", "--pretty", "false"], { cwd: folder, env }).then(() => "", (error) => error.stdout);
+  expect(checked).toBe("");
+  const report = join(folder, "report.json");
+  await run(join(ROOT, "node_modules/.bin/vitest"), ["run", "--reporter=json", `--outputFile=${report}`], { cwd: folder, env: { ...env, NODE_ENV: "test" } });
+  expect(JSON.parse(await readFile(report, "utf8"))).toMatchObject({ success: true, numPassedTests: 2 });
 }, 60_000);

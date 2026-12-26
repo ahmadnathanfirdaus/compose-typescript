@@ -28,6 +28,7 @@ const control = (p: SliderProps, valueText: string) => {
   return { value, onValueChange, onValueChangeFinished, min, max, step, enabled, name, contentDescription: p.label, valueText: () => valueText };
 };
 
+/** A rough value on a scale. */
 export const Slider = (props: SliderProps): void => {
   const p = { ...props, ...lookFor("slider", props) };
   const { enabled = true, valueText = String(p.value) } = p;

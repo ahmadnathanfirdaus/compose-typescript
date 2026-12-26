@@ -1,4 +1,18 @@
 import { isComposableName } from "../../transform-composables.js";
+import { startOf } from "../syntax.js";
+
+/** Renames it everywhere, when everywhere is this file and the word stands for nothing else in it. */
+const rename = (binding, better, { file, code }) => {
+  const { name } = binding.id;
+  const places = new Map([binding.id, ...binding.uses].map((id) => [startOf(id), id]));
+  if (!file.isFree(better) || code.match(new RegExp(`(?<![\\w$])${name.replaceAll("$", "\\$")}(?![\\w$])`, "g")).length !== places.size) return [];
+  const edits = [...places.values()].map((id) => {
+    const parent = file.parentOf(id);
+    return { start: startOf(id), end: startOf(id) + name.length, text: parent.type === "Property" && parent.shorthand ? `${name}: ${better}` : better, isShared: parent.type === "ExportSpecifier" };
+  });
+  if (edits.some((edit) => edit.isShared)) return [];
+  return [{ title: `Rename it to ${better}`, edits: edits.map(({ start, end, text }) => ({ start, end, text })) }];
+};
 
 /**
  * Composables are recognized by name. A function like `row(...)` that only puts others together works all the same,
@@ -6,7 +20,8 @@ import { isComposableName } from "../../transform-composables.js";
  */
 export const lowercaseComposable = {
   name: "lowercase-composable",
-  check: ({ ast, file, places, composition, state }) =>
+  about: "Functions that remember something and are not named like a composable.",
+  check: ({ ast, file, places, composition, state, code }) =>
     file.functions.flatMap((fn) => {
       const binding = file.bindingOf(fn);
       if (binding?.scope !== ast || isComposableName(binding.id.name) || places.placeOf(fn).kind !== "named") return [];
@@ -23,6 +38,7 @@ export const lowercaseComposable = {
       return [{
         node: binding.id, message: `${name}() calls ${file.calleeOf(held).name}(), but its name does not say that it is a composable, so two calls of it can mix up what they remember.`,
         help: `Call it ${better}.`,
+        fixes: isExported ? [] : rename(binding, better, { file, code }),
       }];
     }),
 };

@@ -27,6 +27,13 @@ export const clearDeps = (observer: Observer): void => {
   for (const d of deps) d.unsubscribe(observer);
 };
 
+/** Lets tools see what changes, before the readers hear about it. Dev only. */
+export type ChangeObserver = (source: Source, readers: ReadonlySet<Observer>) => void;
+let changeObserver: ChangeObserver | null = null;
+export const observeChanges = (observer: ChangeObserver | null): void => {
+  changeObserver = observer;
+};
+
 /** Something that can be read and can change. The state collections use one directly. */
 export class Source {
   protected observers = new Set<Observer>();
@@ -42,6 +49,7 @@ export class Source {
   }
 
   emitChange(): void {
+    if (import.meta.env.DEV && changeObserver) changeObserver(this, this.observers);
     for (const o of [...this.observers]) o.notify();
   }
 }
@@ -122,3 +130,10 @@ export const derivedStateOf = <T>(
 ): State<T> => new DerivedImpl(calculation, policy);
 
 export const isMutableState = (value: unknown): value is MutableState<unknown> => value instanceof StateImpl;
+
+/** For tools: what a state holds, without counting as a read and without running a calculation. Null for anything else. */
+export const peekState = (value: unknown): { value: unknown; isStale: boolean; isDerived: boolean } | null => {
+  if (value instanceof StateImpl) return { value: value["current"], isStale: false, isDerived: false };
+  if (value instanceof DerivedImpl) return { value: value["cached"], isStale: value["stale"], isDerived: true };
+  return null;
+};

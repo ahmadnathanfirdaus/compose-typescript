@@ -1,24 +1,9 @@
 ---
-title: Audio
-description: Players for songs and voice messages, and pictures of sound.
-components: AudioPlayer, Waveform, WaveformBar
+title: Audio, moved
+description: These components belong to Compose UI since version 0.2. Every one of them has its page there, with live examples and all options.
+moved: AudioPlayer, Waveform, WaveformBar
+isMoved: true
 ---
-These come from `compose-typescript/audio`. Starting one player with sound pauses the other one that has sound.
+Since version 0.2, components with a look belong to [Compose UI](ui:/), the design system that comes with the framework. They are imported from `compose-typescript/ui/audio`. [Moving from 0.1](/docs/moving-from-0-1) has the command that changes your imports.
 
-## Player
-
-With `durationMs` and `waveform` the compact player shows everything without loading the file. That matters in a chat with a hundred voice messages.
-
-::example audio/players
-
-## The picture
-
-`computeWaveform()` has to read the whole file. Do it once, before uploading, and store the numbers next to the file.
-
-::example audio/waveform
-
-`WaveformBar` is the same picture as a seek bar, and `rememberPlaylistState()` plays one track after the other. Recording is in the guide about [video and audio](/docs/media).
-
-## Options
-
-::components
+::moved

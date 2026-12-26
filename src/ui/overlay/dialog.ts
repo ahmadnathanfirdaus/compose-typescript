@@ -34,6 +34,7 @@ export const inTheMiddle = (p: Pick<ModalProps, "modifier"> & DialogLook, width 
   ...rising,
 }) satisfies Partial<BasicDialogProps>;
 
+/** A window above the page, for a short task. */
 export const Dialog = (props: DialogProps, content: Content): void => {
   const p = { ...props, ...lookFor("dialog", props) };
   BasicDialog({ ...modalOf(p), label: p.label, ...inTheMiddle(p) }, content);

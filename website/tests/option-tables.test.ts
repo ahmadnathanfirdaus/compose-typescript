@@ -3,8 +3,8 @@ import { parseAst } from "vite";
 import { describe, expect, test } from "vitest";
 import api from "virtual:api";
 import { FRAMEWORK } from "../plugins/api-reference.ts";
-import { plainText } from "../src/content/blocks.ts";
-import { describeComponent } from "../src/content/reference.ts";
+import { plainText } from "../shared/content/blocks.ts";
+import { describeComponent } from "../shared/content/reference.ts";
 
 const entryOf = (name: string) => api.find((entry) => entry.name === name)!;
 const rowsOf = (name: string) => describeComponent(entryOf(name)).tables.flatMap((table) => table.rows);

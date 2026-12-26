@@ -189,5 +189,8 @@ export const toMutableStateList = <T>(items: Iterable<T>): SnapshotStateList<T> 
 
 export const mutableStateListOf = <T>(...items: T[]): SnapshotStateList<T> => toMutableStateList(items);
 
+/** For tools: the array behind a list, and what tells its readers. */
+export const internalsOf = (list: object): { readonly items: readonly unknown[]; readonly source: Source } | undefined => internals.get(list);
+
 export const isStateList = (value: unknown): value is SnapshotStateList<unknown> =>
   typeof value === "object" && value !== null && internals.has(value);

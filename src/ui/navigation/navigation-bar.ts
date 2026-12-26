@@ -36,5 +36,6 @@ export const NavigationBar = (props: NavigationContainerProps, content: Content)
   }, content);
 };
 
+/** One page in a navigation bar. */
 export const NavigationBarItem = (props: NavigationItemProps): void =>
-  StackedNavigationItem({ ...props, ...lookFor("navigationBarItem", props) }, Modifier.css({ flex: "1 1 0" }).widthIn({ max: 168 }));
+  StackedNavigationItem({ ...props, ...lookFor("navigationBarItem", props) }, Modifier.css({ flex: "1 1 0" }).widthIn({ max: 168 }), true);

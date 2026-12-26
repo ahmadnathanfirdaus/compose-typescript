@@ -1,28 +1,9 @@
 ---
-title: Cards, chips, badges
-description: Areas that set content apart, small choices, and marks that say something is new.
-components: Surface, Card, Badge, BadgedBox, ChipGroup, FilterChip, InputChip, AssistChip, SuggestionChip
+title: Cards, chips, badges, moved
+description: These components belong to Compose UI since version 0.2. Every one of them has its page there, with live examples and all options.
+moved: Surface, Card, Badge, BadgedBox, ChipGroup, FilterChip, InputChip, AssistChip, SuggestionChip
+isMoved: true
 ---
-## Cards
+Since version 0.2, components with a look belong to [Compose UI](ui:/), the design system that comes with the framework. They are imported from `compose-typescript/ui`. [Moving from 0.1](/docs/moving-from-0-1) has the command that changes your imports.
 
-A `Card` is a `Surface` with a column in it. With `onClick` the whole card is a button, and with `href` it is a link. A link cannot contain other links or buttons, so give a card with buttons in it neither of the two.
-
-::example surfaces/cards
-
-Pass a theme color as `color`, and the text color follows: `Colors.primaryContainer` brings `Colors.onPrimaryContainer`. For a color from outside the theme, set `contentColor` as well.
-
-## Chips
-
-A `ChipGroup` is one stop for the Tab key, and the arrow keys move inside it. With `selection: "single"` its filter chips are announced as radio buttons.
-
-::example surfaces/chips
-
-## Badges
-
-A badge without a number is a dot, and one with the number 0 shows nothing. Put the meaning into the name of the button as well, because a badge on its own is only a number.
-
-::example surfaces/badges
-
-## Options
-
-::components
+::moved

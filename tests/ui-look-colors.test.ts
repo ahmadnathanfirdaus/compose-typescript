@@ -9,7 +9,7 @@ const cssOf = (changes?: Changes) => renderToString(() => Text("a"), composeUiTh
 
 const SURFACES = ["background", "surface", "surfaceRaised", "surfaceVariant", "surfaceContainer", "surfaceContainerHigh", "selected", "well", "tray", "key"];
 const PAIRS = [
-  ["onPrimary", "primary"], ["onPrimaryContainer", "primaryContainer"], ["primaryText", "primaryContainer"], ["onSecondary", "secondary"],
+  ["onPrimary", "primary"], ["onPrimaryContainer", "primaryContainer"], ["primaryText", "primaryContainer"], ["inversePrimary", "inverseSurface"], ["onSecondary", "secondary"],
   ["onSecondaryContainer", "secondaryContainer"], ["onInverseSurface", "inverseSurface"],
   ...["Error", "Success", "Warning"].flatMap((name) => [[`on${name}`, name.toLowerCase()], [`on${name}Container`, `${name.toLowerCase()}Container`]]),
 ];

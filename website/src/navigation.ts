@@ -1,57 +1,46 @@
-/** Every page in reading order. The side navigation, "previous" and "next", and the contents page follow this list. */
-export interface PageLink {
-  /** Path on the site, which is also the place of its text: "/docs/state" is content/docs/state.md. */
-  path: string;
-  /** Short name for the navigation. */
-  label: string;
-}
-export interface NavigationSection {
-  title: string;
-  pages: PageLink[];
-}
-
-const pages = (folder: string, entries: Record<string, string>): PageLink[] =>
-  Object.entries(entries).map(([slug, label]) => ({ path: `/${folder}/${slug}`, label }));
+import { pages, type NavigationSection } from "../shared/navigation.ts";
 
 export const SECTIONS: NavigationSection[] = [
-  { title: "Start", pages: pages("docs", { "getting-started": "Getting started", compose: "Coming from Compose", browsers: "Browsers and limits" }) },
-  { title: "Concepts", pages: pages("docs", { composables: "Composables", state: "State and effects", styling: "Modifiers and theme" }) },
+  {
+    title: "Start",
+    pages: pages("docs", { "getting-started": "Getting started", compose: "Coming from Compose", "moving-from-0-1": "Moving from 0.1", browsers: "Browsers and limits" }),
+  },
+  { title: "Concepts", pages: pages("docs", { composables: "Composables", state: "State and effects", styling: "Modifiers", themes: "Themes" }) },
   {
     title: "Building an app",
     pages: pages("docs", {
-      pages: "Pages and data", rendering: "Rendering and code size", architecture: "ViewModels and layers", networking: "Networking", languages: "Languages",
-      pwa: "Installable apps", errors: "Errors", logging: "Logging", testing: "Testing",
+      pages: "Pages and data", rendering: "Rendering and code size", architecture: "ViewModels and layers", networking: "Networking", forms: "Forms",
+      languages: "Languages", pwa: "Installable apps", errors: "Errors", logging: "Logging", testing: "Testing",
     }),
   },
   {
     title: "Building screens",
     pages: pages("docs", {
       lists: "Lists and tables", motion: "Gestures and transitions", dates: "Dates and times", files: "Files and images", media: "Video and audio",
-      devices: "Permissions and devices",
+      devices: "Permissions and devices", qr: "QR codes",
     }),
-  },
-  {
-    title: "Basic components",
-    pages: pages("components", { "basic-text": "Text and fields", "basic-choices": "Buttons and choices", "basic-overlays": "Overlays and tables" }),
   },
   {
     title: "Components",
     pages: [
       { path: "/components", label: "All components" },
       ...pages("components", {
-        layout: "Layout", text: "Text", buttons: "Buttons and links", surfaces: "Cards, chips, badges", media: "Images and icons",
-        "text-fields": "Text fields", choices: "Choices and sliders", search: "Search and suggestions", dates: "Date and time pickers",
-        scaffold: "Page frame", navigation: "Navigation and tabs", dialogs: "Dialogs and sheets", menus: "Menus and tooltips",
-        feedback: "Loading and messages", lists: "Lazy lists and pagers", tables: "Tables", gestures: "Drag, swipe, pull", animation: "Animation",
-        files: "Files and uploads", "image-tools": "Image tools", video: "Video", audio: "Audio", devices: "Permissions and camera", composition: "Effects and providers",
+        layout: "Layout", links: "Links and titles", media: "Images and icons", lists: "Lazy lists and pagers", gestures: "Drag and reorder", animation: "Animation",
+        video: "Video", devices: "Camera and screen", composition: "Effects and providers",
       }),
     ],
   },
+  {
+    title: "Basic components",
+    pages: pages("components", {
+      "basic-text": "Text and fields", "basic-choices": "Buttons and choices", "basic-selects": "Selects and codes", "basic-overlays": "Overlays and tables",
+      "basic-structure": "Steps, trees, people",
+    }),
+  },
+  {
+    title: "Packages and tools",
+    pages: pages("docs", {
+      "dev-panel": "Developer panel", vscode: "VS Code", eslint: "ESLint", "building-blocks": "Building blocks", "component-packages": "Write a component package",
+    }),
+  },
 ];
-
-export const ALL_PAGES: PageLink[] = SECTIONS.flatMap((section) => section.pages);
-
-export const neighboursOf = (path: string): { previous?: PageLink; next?: PageLink } => {
-  const at = ALL_PAGES.findIndex((page) => page.path === path);
-  return at < 0 ? {} : { previous: ALL_PAGES[at - 1], next: ALL_PAGES[at + 1] };
-};

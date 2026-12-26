@@ -1,11 +1,12 @@
 import {
-  AnimatedVisibility, fadeIn, fadeOut, key, mix, DisposableEffect, remember, rememberElementRef, slideInVertically, slideOutVertically, tween, Modifier, Element, Icon,
+  AnimatedVisibility, fadeIn, fadeOut, key, mix, DisposableEffect, remember, rememberElementRef, slideInVertically, slideOutVertically, Modifier, Element, Icon,
   type WithModifier,
 } from "../../framework.ts";
 import { announce, prepareLiveRegion } from "../../building-blocks/index.ts";
 import { Button, IconButton } from "../button/button.ts";
 import { lookFor, type Look } from "../look/customize.ts";
 import { contentOn } from "../overlay/content-on.ts";
+import { themeSpeed } from "../overlay/theme-speed.ts";
 import { floatingLook, type FloatingColors } from "../overlay/popup-surface.ts";
 import { Colors, Spacing } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
@@ -36,9 +37,10 @@ const sayPastDialog = (layer: Element, text: string): (() => void) | undefined =
 
 const slightlyBelow = () => 8;
 const MOTION = {
-  enter: fadeIn().plus(slideInVertically(slightlyBelow)), exit: fadeOut().plus(slideOutVertically(slightlyBelow)), animationSpec: tween(140),
+  enter: fadeIn().plus(slideInVertically(slightlyBelow)), exit: fadeOut().plus(slideOutVertically(slightlyBelow)),
 };
 
+/** The place where messages appear. Once in the layout. */
 export const SnackbarHost = (state: SnackbarHostState, props: SnackbarHostProps = {}): void => {
   const p = { ...props, ...lookFor("snackbar", props) };
   const layer = rememberElementRef();
@@ -71,7 +73,11 @@ export const SnackbarHost = (state: SnackbarHostState, props: SnackbarHostProps 
         focusout: (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) state.resume(); },
       },
     }, () => {
-      AnimatedVisibility(visible, () => key(before.count, () => SnackbarContent(state, p)), { ...MOTION, modifier: Modifier.css({ display: "grid", "justify-items": "center" }) });
+      AnimatedVisibility(visible, () => key(before.count, () => SnackbarContent(state, p)), {
+        // The layer is always there, except while the page is exported, when no message shows.
+        ...MOTION, animationSpec: layer.current ? themeSpeed("fast")(layer.current) : undefined,
+        modifier: Modifier.css({ display: "grid", "justify-items": "center" }),
+      });
     });
   });
   DisposableEffect(true, () => { prepareLiveRegion(document.body); });
@@ -89,8 +95,6 @@ export const SnackbarHost = (state: SnackbarHostState, props: SnackbarHostProps 
   });
 };
 
-/** The accent as text on the dark message, which is light in dark mode. */
-const ACCENT = `light-dark(oklch(from ${Colors.primary} max(l, 0.8) c h), oklch(from ${Colors.primary} min(l, 0.45) c h))`;
 const OVER = mix("currentColor", 14, "transparent");
 const onMessage = Modifier.hover((m) => m.background(OVER)).focus((m) => m.css({ "outline-color": "currentColor", "outline-offset": "-3px" }));
 const box = Modifier.css({ "pointer-events": "auto", display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: `0 ${Spacing.medium}` }).widthIn({ min: "min(280px, 100%)", max: 560 });
@@ -112,7 +116,7 @@ const SnackbarContent = (state: SnackbarHostState, p: SnackbarLook): void => {
     Element("div", { modifier: BUTTONS }, () => {
       if (action) {
         Button({
-          variant: "text", size: "small", colors: { content: colors.action ?? (colors.container ? contentOn(container) : ACCENT) },
+          variant: "text", size: "small", colors: { content: colors.action ?? (colors.container ? contentOn(container) : Colors.inversePrimary) },
           onClick: () => { state.dismiss(); action.onClick(); }, modifier: onMessage.overrideWith(parts.action),
         }, () => Text(action.label));
       }

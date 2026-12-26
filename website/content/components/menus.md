@@ -1,24 +1,9 @@
 ---
-title: Menus and tooltips
-description: Small windows next to the thing they belong to.
-components: DropdownMenu, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioItem, DropdownMenuGroup, DropdownSubMenu, Tooltip, RichTooltip, Popup
+title: Menus and tooltips, moved
+description: These components belong to Compose UI since version 0.2. Every one of them has its page there, with live examples and all options.
+moved: DropdownMenu, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioItem, DropdownMenuGroup, DropdownSubMenu, Tooltip, RichTooltip, Popup
+isMoved: true
 ---
-They lie on top of everything, also above dialogs, and move to the other side when there is no room.
+Since version 0.2, components with a look belong to [Compose UI](ui:/), the design system that comes with the framework. They are imported from `compose-typescript/ui`. [Moving from 0.1](/docs/moving-from-0-1) has the command that changes your imports.
 
-## Menu
-
-Put the menu in a `Box` together with its button, as in Compose. Give the button `aria-haspopup="menu"` and `aria-expanded`, so people hear that it opens something.
-
-::example menus/dropdown
-
-The menu does not listen to the keys in `shortcut`. It only shows them, and your app handles them.
-
-## Tooltip and popup
-
-A tooltip shows on hover, on keyboard focus, and after a long press. People on phones rarely find it, so nothing they need may be only there.
-
-::example menus/tooltips
-
-## Options
-
-::components
+::moved

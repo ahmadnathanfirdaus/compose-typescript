@@ -90,6 +90,6 @@ A list that never ends hides the footer. For results that people compare or come
 
 ## Tables
 
-Both are real tables for a screen reader. Live examples are on the page about [tables](/components/tables).
+Both are real tables for a screen reader. Live examples are on the pages about [Table](ui:/components/table) and [DataTable](ui:/components/data-table).
 
 `Table` shows what you give it, and sorts it when a column has `sortBy`. `DataTable` does the work on rows that are in the browser. When there are too many to download, pass `pagination` for a server and ask it in `onQueryChange`; the table then shows the rows as they come.

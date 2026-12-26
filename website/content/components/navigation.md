@@ -1,28 +1,9 @@
 ---
-title: Navigation and tabs
-description: Ways to the main pages of an app, tabs, and sections that fold open.
-components: NavigationBar, NavigationBarItem, NavigationRail, NavigationRailItem, NavigationDrawerItem, PermanentNavigationDrawer, DismissibleNavigationDrawer, ModalNavigationDrawer, Tabs, NavigationTabs, Accordion
+title: Navigation and tabs, moved
+description: These components belong to Compose UI since version 0.2. Every one of them has its page there, with live examples and all options.
+moved: NavigationBar, NavigationBarItem, NavigationRail, NavigationRailItem, NavigationDrawerItem, PermanentNavigationDrawer, DismissibleNavigationDrawer, ModalNavigationDrawer, Tabs, NavigationTabs, Accordion
+isMoved: true
 ---
-Items with an `href` are links. They mark themselves as current from the address, also on pages below their own: `/friends` stays marked on `/friends/requests`.
+Since version 0.2, components with a look belong to [Compose UI](ui:/), the design system that comes with the framework. They are imported from `compose-typescript/ui`. [Moving from 0.1](/docs/moving-from-0-1) has the command that changes your imports.
 
-## Bar and rail
-
-A `NavigationBar` with three to five pages belongs at the bottom of a phone; there is one in the example of the [Scaffold](/components/scaffold). A `NavigationRail` is for tablets and small windows.
-
-::example navigation/rail
-
-## Drawers
-
-A permanent drawer is always there, a dismissible one makes room by pushing the content, and a modal one lies on top. The menu of this site on phones is a `ModalNavigationDrawer`.
-
-::example navigation/drawers
-
-## Tabs and sections
-
-`Tabs` switch between parts of one page. When every tab has an address of its own, use `NavigationTabs`: they are links, and they work without JavaScript. An `Accordion` is the `<details>` element of the browser.
-
-::example navigation/tabs
-
-## Options
-
-::components
+::moved

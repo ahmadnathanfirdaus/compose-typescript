@@ -46,6 +46,31 @@ const Results = (query: string) => {
 
 > On an exported page the saved value arrives right after the page has come to life, because the HTML is the same for everyone. An effect may see the initial value first.
 
+### For parts that come and go
+
+`rememberSaveable` lives as long as its place on the page. When one of several tabs is shown at a time, `rememberSaveableStateHolder()` keeps the values of the others under a name each:
+
+```ts
+const Sections = (tab: string, content: (tab: string) => void) => {
+  const holder = rememberSaveableStateHolder();
+  holder.SaveableStateProvider(tab, () => content(tab));
+};
+```
+
+`holder.removeState(tab)` forgets one of them.
+
+### An element
+
+`rememberElementRef()` gives you the real element, for a library or a method that has no Modifier. It is there in effects and event handlers, and `null` while composing.
+
+```ts
+const Search = () => {
+  const field = rememberElementRef<HTMLInputElement>();
+  Element("input", { ref: field, attrs: { "aria-label": "Search" } });
+  Button({ onClick: () => field.current?.focus() }, () => Text("Search"));
+};
+```
+
 ## Effects
 
 Composables only describe the page. Code that does something else, such as listening to an event or loading data, belongs in an effect. Effects run once the page is updated, and never during the HTML export.
@@ -74,6 +99,20 @@ const WindowWidth = () => {
 ```
 
 An effect needs at least one key. Pass `true` when it should run only once.
+
+### The latest value
+
+An effect that runs for a long time keeps the values from its start. `rememberUpdatedState()` hands it the latest one, without starting it again:
+
+```ts
+const Every = (seconds: number, action: () => void) => {
+  const latest = rememberUpdatedState(action);
+  DisposableEffect(seconds, () => {
+    const timer = setInterval(() => latest.value(), seconds * 1000);
+    return () => clearInterval(timer);
+  });
+};
+```
 
 ### From an event
 

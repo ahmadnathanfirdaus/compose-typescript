@@ -1,5 +1,5 @@
 import { defineTheme, mix, type TextStyle } from "../../framework.ts";
-import { asText, edgeOf, readableOn, strongTintOf, tintOf } from "./color-from-accent.ts";
+import { asInverseText, asText, edgeOf, readableOn, strongTintOf, tintOf } from "./color-from-accent.ts";
 import { forOldBrowsers } from "./old-browsers.ts";
 import { changesFromOldOptions } from "./read-old-options.ts";
 
@@ -28,8 +28,8 @@ const defined = defineTheme({
     surfaceVariant: { light: "#dfe2e5", dark: "#32373d" },
     onSurface: { light: "#1b1d20", dark: "#eceef0" },
     muted: { light: "#555b63", dark: "#a7aeb7" },
-    /** Lines between things. */
-    outline: { light: "#cbd0d5", dark: "#363b41" },
+    /** Lines between things. In dark mode light enough to be seen in menus and dialogs, which are the lightest surface. */
+    outline: { light: "#cbd0d5", dark: "#40464d" },
     primary: { light: "#ff7a1a", dark: "#ff8a36" },
     // An app often sets only the color above, so everything that goes with it is made from it, for any color.
     onPrimary: (t) => readableOn(t.colors.primary),
@@ -76,6 +76,8 @@ const defined = defineTheme({
     outlineVariant: (t) => mix(t.colors.outline, 55, t.colors.surface),
     inverseSurface: (t) => t.colors.onSurface,
     onInverseSurface: (t) => t.colors.surface,
+    /** The accent as text on `inverseSurface`, which is dark on light pages. */
+    inversePrimary: (t) => asInverseText(t.colors.primary),
     scrim: "rgb(0 0 0 / 0.5)",
   },
   fonts: { body: "system-ui,sans-serif", heading: (t) => t.fonts.body },

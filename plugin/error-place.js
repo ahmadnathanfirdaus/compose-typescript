@@ -35,13 +35,22 @@ const readText = (file) => {
 /** What transform-composables.js writes in front of a call. No map knows it, so the name after it has to do. */
 const INSERTED = /^\$[cr](?:\$\d+)?\("[^"]*", /;
 
+/** Reading a map takes longer than a question, and there are often several about one file. */
+const readMaps = new WeakMap();
+const readMap = (map) => {
+  if (!readMaps.has(map)) readMaps.set(map, new SourceMap(map));
+  return readMaps.get(map);
+};
+
 /** Where a place in generated code comes from, or null when the map does not know. */
 export const mapPlace = (map, code, { file, line, column }) => {
   const text = code?.split("\n")[line - 1]?.slice(column - 1) ?? "";
   column += INSERTED.exec(text)?.[0].length ?? 0;
-  const entry = new SourceMap(map).findEntry(line - 1, column - 1);
+  const entry = readMap(map).findEntry(line - 1, column - 1);
   if (!entry?.originalSource) return null;
-  return { file: toPath(resolve(dirname(file), toPath(entry.originalSource))), line: entry.originalLine + 1, column: entry.originalColumn + 1 };
+  // An installed package has its version behind the name, as in "text.ts?v=d6e3f90a".
+  const source = toPath(entry.originalSource).replace(/\?.*$/, "");
+  return { file: toPath(resolve(dirname(file), source)), line: entry.originalLine + 1, column: entry.originalColumn + 1 };
 };
 
 /** For code that Node runs. In the dev server Vite has already corrected the stack. */

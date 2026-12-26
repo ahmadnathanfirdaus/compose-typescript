@@ -36,6 +36,7 @@ export interface CheckboxProps extends BoxProps {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
 }
+/** Yes or no, for something that is sent later. */
 export const Checkbox = (p: CheckboxProps): void => {
   Labeled(p, (shared) => BasicCheckbox({ ...shared, checked: p.checked, onCheckedChange: p.onCheckedChange }));
 };

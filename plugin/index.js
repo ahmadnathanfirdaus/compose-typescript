@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { checkSources } from "./check-sources.js";
 import { createPackageCheck, findComponentPackages } from "./component-packages.js";
 import { serveDevPages } from "./dev-pages.js";
+import { createDevPanel } from "./dev-panel.js";
 import { createErrorOverlay } from "./error-overlay.js";
 import { fontImports } from "./font-imports.js";
 import { analyzeModule, hotFooter } from "./hot-modules.js";
@@ -21,7 +22,7 @@ export { transformComposables };
 /** Where the framework lives: linked next to the app, or installed in node_modules. */
 const FRAMEWORK = fileURLToPath(new URL("..", import.meta.url)).replaceAll("\\", "/");
 
-const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, debugLogs = false } = {}) => {
+const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true } = {}) => {
   let config;
   let pwa = null;
   /** The browser bundle is on the disk. Nothing else tells reliably that a build has not failed. */
@@ -40,7 +41,8 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
   /** The runtime must not transform itself. */
   const isSource = (file) => {
     if (isFramework(file)) return /\.tsx?$/.test(file) && !file.startsWith(`${FRAMEWORK}src/runtime/`);
-    return file.includes("/node_modules/") ? /\.[cm]?[jt]sx?$/.test(file) && isPackage(file) : /\.tsx?$/.test(file);
+    if (/\.tsx?$/.test(file) && !file.includes("/node_modules/")) return true;
+    return /\.[cm]?[jt]sx?$/.test(file) && isPackage(file, config.root);
   };
 
   /** Dev version of the transform: stable keys, plus registration for hot reload when the module allows it. */
@@ -62,6 +64,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
     fontImports(),
     checkSources({ isChecked: (file) => isSource(file) && !isFramework(file) && !file.includes("/node_modules/") }),
     errorOverlay.plugin,
+    devPanel && createDevPanel(),
     {
       name: "compose-typescript:server-exports",
       enforce: "post",
@@ -95,6 +98,8 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
           // This plugin has to see every composable, so Vite must not bundle or skip the framework and packages made with it.
           optimizeDeps: { exclude: packages },
           ssr: { noExternal: packages },
+          // A linked package has a copy of its own to be tested with. Two runtimes on one page do not know each other.
+          resolve: { dedupe: ["compose-typescript"] },
           define: {
             // Exported pages and those of the request handler have their styles in them.
             "import.meta.env.COMPOSE_TS_PAGES_HAVE_CSS": JSON.stringify(command === "build" && prerender),

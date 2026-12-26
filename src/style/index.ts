@@ -35,8 +35,11 @@ export { extendModifier, type ExtendedModifier } from "./extend-modifier.ts";
 export { screenFrom, type Breakpoint, type Breakpoints } from "./breakpoints.ts";
 export type { CssProperties, GlobalStyles } from "./global-styles.ts";
 export { copyTheme, defineTheme, type AppTheme, type DefinedTheme } from "./theme/define-theme.ts";
+export { offerThemeChoice } from "./theme/theme-choices.ts";
 export { mix } from "./theme/color-mix.ts";
 export type { ScopeOptions } from "./theme/theme-scope.ts";
+// Packages that export a theme need these names for their own types.
+export type { ThemeChanges, ThemeTokens } from "./theme/theme-types.ts";
 export type { FontFamily, FontFile, FontMetrics } from "./theme/fonts.ts";
 export type { OldThemeOptions, PageStyle } from "./page-css.ts";
 export { LocalContentColor, LocalTextStyle, ProvideTextStyle, type TextStyle } from "./text-style.ts";

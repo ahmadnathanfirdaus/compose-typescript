@@ -62,6 +62,7 @@ const parts = (p: MenuItemLook, content: Content, checked?: boolean, opens?: boo
 };
 const withLook = <P extends MenuItemLook>(p: P): P => ({ ...p, ...lookFor("dropdownMenuItem", p) });
 
+/** One action of a menu. */
 export const DropdownMenuItem = (props: DropdownMenuItemProps, content: Content): void => {
   const p = withLook(props);
   BasicMenuItem({ onClick: p.onClick, enabled: p.enabled, modifier: itemLook(p).overrideWith(p.modifier) }, parts(p, content));

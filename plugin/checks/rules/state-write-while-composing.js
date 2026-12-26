@@ -11,6 +11,7 @@ const HELP = "Move it into an event handler or an effect. For a value that follo
  */
 export const stateWriteWhileComposing = {
   name: "state-write-while-composing",
+  about: "State that a composable changes every time it runs, which makes it run again without end.",
   check: ({ file, places, composition, state, code }) => {
     const textOf = (node) => code.slice(startOf(node), endOf(node));
     const isAlways = (node, owner) => {

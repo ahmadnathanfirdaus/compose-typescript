@@ -5,9 +5,10 @@ import { promisify } from "node:util";
 import { API } from "typescript/sync";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { FRAMEWORK, publicEntries } from "../plugins/api-reference.ts";
-import { listFiles, ROOT } from "../plugins/docs.ts";
-import { plainCode } from "../src/content/highlight.ts";
-import { parsePage } from "../src/content/markdown.ts";
+import { listFiles } from "../plugins/docs.ts";
+import { ROOT } from "../plugins/sites.ts";
+import { plainCode } from "../shared/content/highlight.ts";
+import { parsePage } from "../shared/content/markdown.ts";
 
 let folder = "";
 beforeAll(async () => { folder = await mkdtemp(join(ROOT, "node_modules/.snippets-")); });
@@ -41,10 +42,11 @@ const withImports = (code: string, names: Map<string, string>): string => {
 test("TypeScript accepts every piece of code on the pages", async () => {
   const names = readNames();
   const files: string[] = [];
-  for (const page of listFiles("content/*/*.md")) {
+  for (const page of listFiles("{content,ui/content}/*/*.md")) {
+    // Its files belong together. getting-started.test.ts makes them and checks them.
+    if (page.endsWith("/component-packages.md")) continue;
     const { blocks } = parsePage(await readFile(ROOT + page, "utf8"));
     for (const [i, block] of blocks.entries()) {
-      // The page about testing runs its code in getting-started.test.ts.
       if (block.kind !== "code" || block.language !== "ts") continue;
       const file = join(folder, page.replace(/\.md$/, ""), `${i}.ts`);
       await mkdir(dirname(file), { recursive: true });
@@ -59,4 +61,4 @@ test("TypeScript accepts every piece of code on the pages", async () => {
   await writeFile(join(folder, "tsconfig.json"), JSON.stringify({ compilerOptions: { ...compilerOptions, noUnusedLocals: false }, files: [...files, join(folder, "context.d.ts")] }));
   const errors = await promisify(execFile)(join(ROOT, "node_modules/.bin/tsc"), ["-p", folder, "--pretty", "false"], { cwd: folder }).then(() => "", (error) => error.stdout);
   expect(errors).toBe("");
-}, 60_000);
+}, 120_000);

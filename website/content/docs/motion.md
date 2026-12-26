@@ -14,6 +14,7 @@ The important part is where the value is read. Inside `graphicsLayer(() => ...)`
 |---|---|
 | `animateFloatAsState`, `animateIntAsState`, `animateDpAsState` | numbers |
 | `animateColorAsState` | any CSS color, also from the theme |
+| `animateValueAsState` | anything else, with a converter that turns it into numbers and back |
 | `updateTransition` | several values with one state |
 | `rememberInfiniteTransition` | values that never stop |
 | `Animatable` | a value that you move from an event handler or an effect |
@@ -76,6 +77,6 @@ const Knob = () => {
 | `dragAndDropSource()`, `dragAndDropTarget()` | dragging one thing onto another |
 | `pointerInput()` | everything else |
 
-> A gesture cannot be made with a keyboard, and not everyone can make it with a finger. Always offer a button that does the same. The [ready-made gestures](/components/gestures) bring one.
+> A gesture cannot be made with a keyboard, and not everyone can make it with a finger. Always offer a button that does the same. The ready-made ones bring it: [reordering](/components/gestures), and [pulling](ui:/components/pull-to-refresh) and [swiping](ui:/components/swipe-to-dismiss) in Compose UI.
 
 `draggable()` with one direction leaves the other one to the page. So a list still scrolls when a finger starts on something that can be moved sideways.

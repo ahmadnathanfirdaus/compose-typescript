@@ -1,38 +1,26 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import api from "virtual:api";
-import { listFiles, ROOT } from "../plugins/docs.ts";
-import type { Block, Inline } from "../src/content/blocks.ts";
-import { outlineOf } from "../src/content/blocks.ts";
-import { articleOf, componentPages } from "../src/content/library.ts";
-import { examples } from "../src/examples/index.ts";
-import { ALL_PAGES } from "../src/navigation.ts";
+import { listFiles } from "../plugins/docs.ts";
+import { ROOT, SITES } from "../plugins/sites.ts";
+import { outlineOf } from "../shared/content/blocks.ts";
+import type { SiteId } from "../shared/site.ts";
+import { examples as frameworkExamples } from "../src/examples/index.ts";
+import { examples as uiExamples } from "../ui/src/examples/index.ts";
+import { ALL_TEXTS, fieldsOf, LIBRARIES, linksIn, ofCode, SITE_IDS, textOf, textPaths } from "./both-sites.ts";
 
-/** These are not made of one text file. */
-const WITHOUT_TEXT = new Set(["/components"]);
-const PATHS = ALL_PAGES.map((page) => page.path).filter((path) => !WITHOUT_TEXT.has(path));
-
-const linksIn = (blocks: readonly Block[]): string[] => {
-  const inLine = (content: readonly Inline[]) => content.flatMap((part) => (typeof part === "object" && part.kind === "link" ? [part.href] : []));
-  return blocks.flatMap((block) => {
-    switch (block.kind) {
-      case "text":
-      case "note": return inLine(block.content);
-      case "list": return block.items.flatMap(inLine);
-      case "table": return [...block.head, ...block.rows.flat()].flatMap(inLine);
-      default: return [];
-    }
-  });
-};
+const anchorsOf = (site: SiteId, path: string): string[] =>
+  ofCode(site)[path] ?? LIBRARIES[site].articleOf(path)!.blocks.flatMap((block) => (block.kind === "moved" ? block.components.map(({ name }) => name) : outlineOf([block]).map(({ id }) => id)));
 
 describe("pages", () => {
-  test("the navigation and the text files are the same set", () => {
-    const files = listFiles("content/*/*.md").map((file) => file.slice("content".length, -".md".length));
-    expect([...PATHS].sort()).toEqual(files.sort());
+  test.each(SITE_IDS)("%s: the navigation and the text files are the same set", (site) => {
+    const folder = SITES[site].root.slice(ROOT.length);
+    const files = listFiles(`${folder}content/*/*.md`).map((file) => file.slice(`${folder}content`.length, -".md".length));
+    // Pages that only point to a new place are for old links, and not in the navigation.
+    expect(textPaths(site).toSorted()).toEqual(files.filter((path) => !fieldsOf(site, path).isMoved).toSorted());
   });
 
-  test.each(PATHS)("%s can be compiled and says what it is about", (path) => {
-    const article = articleOf(path)!;
+  test.each(ALL_TEXTS)("%s %s can be compiled and says what it is about", (site, path) => {
+    const article = LIBRARIES[site].articleOf(path)!;
     expect(article.title.length).toBeGreaterThan(2);
     // Search engines cut off at about 160 characters.
     expect(article.description.length).toBeGreaterThan(40);
@@ -40,46 +28,30 @@ describe("pages", () => {
     expect(outlineOf(article.blocks).length).toBeGreaterThan(1);
   });
 
-  test.each(PATHS)("%s has no broken link", (path) => {
-    for (const href of linksIn(articleOf(path)!.blocks)) {
+  test.each(ALL_TEXTS)("%s %s has no broken link, also to the other site", (site, path) => {
+    for (const href of linksIn(LIBRARIES[site].articleOf(path)!.blocks)) {
       if (/^https?:/.test(href)) continue;
-      const [target, anchor] = href.split("#");
-      expect([...PATHS, ...WITHOUT_TEXT, "/", "/contents"], `${path} links to ${href}`).toContain(target);
-      if (anchor) expect(outlineOf(articleOf(target)!.blocks).map((item) => item.id), `${path} links to ${href}`).toContain(anchor);
+      const [, other, target, anchor] = /^(?:(framework|ui):)?([^#]*)(?:#(.+))?$/.exec(href)!;
+      const to = (other ?? site) as SiteId;
+      expect([...textPaths(to), ...Object.keys(ofCode(to))], `links to ${href}`).toContain(target);
+      if (anchor) expect(anchorsOf(to, target), `links to ${href}`).toContain(anchor);
     }
   });
 
   test("the texts have no em dashes and no leftover marks", () => {
-    for (const path of PATHS) {
-      const text = readFileSync(`${ROOT}content${path}.md`, "utf8");
-      expect(text, path).not.toMatch(/—| – |TODO|FIXME/);
-    }
+    for (const [site, path] of ALL_TEXTS) expect(textOf(site, path), path).not.toMatch(/—| – |TODO|FIXME/);
   });
 });
 
-describe("components", () => {
-  test("every exported component has a page, and only one", () => {
-    const listed = componentPages().flatMap((page) => page.names);
-    const exported = api.filter((entry) => entry.isComponent).map((entry) => entry.name);
-    expect(exported.filter((name) => !listed.includes(name)), "without a page").toEqual([]);
-    expect(listed.filter((name) => !exported.includes(name)), "not in the framework").toEqual([]);
-    expect(listed.filter((name, i) => listed.indexOf(name) !== i), "on two pages").toEqual([]);
-  });
-
-  test("every page about components shows a live example", () => {
-    for (const { path } of componentPages()) {
-      expect(articleOf(path)!.blocks.some((block) => block.kind === "example"), path).toBe(true);
-    }
-  });
-});
-
-describe("examples", () => {
-  const files = listFiles("src/examples/*/*.ts").map((file) => file.slice("src/examples/".length, -".ts".length));
-  const shown = [...PATHS.flatMap((path) => articleOf(path)!.blocks.flatMap((block) => (block.kind === "example" ? [block.id] : []))), "home/counter"];
+describe.each([["framework", frameworkExamples, ["home/counter"]], ["ui", uiExamples, []]] as const)("examples of %s", (site, examples, elsewhere) => {
+  const folder = `${SITES[site].root}src/examples/`;
+  const files = listFiles(`${folder.slice(ROOT.length)}*/*.ts`).map((file) => (ROOT + file).slice(folder.length, -".ts".length));
+  const paths = textPaths(site);
+  const shown: string[] = [...paths.flatMap((path) => LIBRARIES[site].articleOf(path)!.blocks.flatMap((block) => (block.kind === "example" ? [block.id] : []))), ...elsewhere];
 
   test("what runs is the file whose source is shown", () => {
     // index.ts maps each name to an import of the file with the same name.
-    const index = readFileSync(`${ROOT}src/examples/index.ts`, "utf8");
+    const index = readFileSync(`${folder}index.ts`, "utf8");
     for (const id of Object.keys(examples)) expect(index).toContain(`"${id}": lazyComposable(() => import("./${id}.ts")`);
   });
 
@@ -87,20 +59,19 @@ describe("examples", () => {
     expect(shown.filter((id) => !(id in examples))).toEqual([]);
     expect(Object.keys(examples).filter((id) => !shown.includes(id))).toEqual([]);
     // Files that hold no example are imported by one.
-    expect(files.filter((id) => !(id in examples))).toEqual(["dates/labels"]);
+    expect(files.filter((id) => !(id in examples) && !id.endsWith("/labels"))).toEqual([]);
   });
 
   test("their lines fit on the page", () => {
     for (const id of files) {
-      const source = readFileSync(`${ROOT}src/examples/${id}.ts`, "utf8");
-      const long = source.split("\n").filter((line) => line.length > 88 && !/^\s*"[^"]*";?$/.test(line));
-      expect(long, id).toEqual([]);
+      const source = readFileSync(`${folder}${id}.ts`, "utf8");
+      expect(source.split("\n").filter((line) => line.length > 88 && !/^\s*(const [A-Z]+ = )?"[^"]*";?$/.test(line)), id).toEqual([]);
     }
   });
 
   test("the files that they load exist", () => {
     for (const id of files) {
-      const source = readFileSync(`${ROOT}src/examples/${id}.ts`, "utf8");
+      const source = readFileSync(`${folder}${id}.ts`, "utf8");
       for (const [, path] of source.matchAll(/publicUrl\("([^"]+)"\)/g)) expect(existsSync(`${ROOT}public${path}`), path).toBe(true);
     }
   });

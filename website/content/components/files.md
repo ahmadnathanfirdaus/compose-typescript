@@ -1,22 +1,9 @@
 ---
-title: Files and uploads
-description: Choosing files, checking them, and showing how far they are.
-components: FileDropZone, FileThumbnail, UploadList, UploadItem, UploadSummary
+title: Files and uploads, moved
+description: These components belong to Compose UI since version 0.2. Every one of them has its page there, with live examples and all options.
+moved: FileDropZone, FileThumbnail, UploadList, UploadItem, UploadSummary
+isMoved: true
 ---
-These come from `compose-typescript/files`. The guide about [files and images](/docs/files) has the part without an interface: queues, retries, and large files in pieces.
+Since version 0.2, components with a look belong to [Compose UI](ui:/), the design system that comes with the framework. They are imported from `compose-typescript/ui/files`. [Moving from 0.1](/docs/moving-from-0-1) has the command that changes your imports.
 
-## Choose
-
-The zone is one large button, so it also works from the keyboard. Files that do not fit come back with a reason.
-
-::example files/drop-zone
-
-For a button of your own, `rememberFilePicker()` has an `open()` function. `onPasteFiles()` is a modifier that takes pasted screenshots.
-
-## Send
-
-::example files/uploads
-
-## Options
-
-::components
+::moved

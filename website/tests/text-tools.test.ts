@@ -1,18 +1,19 @@
 import { describe, expect, test } from "vitest";
-import { highlight, plainCode } from "../src/content/highlight.ts";
-import { parseInline, parsePage, slugOf } from "../src/content/markdown.ts";
-import { parseComment } from "../src/content/reference.ts";
-import type { SearchEntry } from "../src/search/entries.ts";
-import { excerptOf, find } from "../src/search/find.ts";
+import { highlight, plainCode } from "../shared/content/highlight.ts";
+import { parseInline, parsePage, slugOf } from "../shared/content/markdown.ts";
+import { parseComment } from "../shared/content/reference.ts";
+import type { SearchEntry } from "../shared/search/entries.ts";
+import { excerptOf, find } from "../shared/search/find.ts";
 import { listFiles } from "../plugins/docs.ts";
-import { sources } from "../src/content/library.ts";
+import { LIBRARIES } from "./both-sites.ts";
 
 const kindOf = (code: string, text: string) => highlight(code, "ts").find(([, part]) => part.trim() === text)?.[0];
 
 describe("highlight", () => {
   test("never loses or changes a character", () => {
-    for (const file of listFiles("src/examples/*/*.ts")) {
-      const source = sources.example(file.slice("src/examples/".length, -3))!;
+    for (const file of listFiles("{src,ui/src}/examples/*/*.ts")) {
+      const [folder, id] = file.slice(0, -".ts".length).split("src/examples/");
+      const source = LIBRARIES[folder ? "ui" : "framework"].sources.example(id)!;
       expect(plainCode(highlight(source, "ts"))).toBe(source);
     }
     for (const code of ["`a ${b(`c ${d}`)} e`", "`unfinished ${x", "'it\\'s'", "/* open", ""]) expect(plainCode(highlight(code, "ts"))).toBe(code);

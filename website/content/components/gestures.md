@@ -1,19 +1,10 @@
 ---
-title: Drag, swipe, pull
-description: Gestures that also work with a mouse and from the keyboard.
-components: PullToRefreshBox, SwipeToDismissBox, ReorderableColumn, ReorderableRow, ReorderableGrid
+title: Drag and reorder
+description: Moving things with a finger, a mouse, or the keyboard, within a list and between windows.
+components: ReorderableColumn, ReorderableRow, ReorderableGrid
+moved: PullToRefreshBox, SwipeToDismissBox
 ---
-Every gesture here has another way for people who cannot make it. For pulling it is a button, which `button: "always"` keeps in view. That is why the components ask for so many words: they are read aloud, or they name a button that appears with the Tab key.
-
-## Pull
-
-::example gestures/pull
-
-## Swipe
-
-Press Tab to see the button that does the same. Take the item out of your list in `onDismiss`, and offer a way back, for example a snackbar with "Undo".
-
-::example gestures/swipe
+Every gesture here has another way for people who cannot make it. That is why the components ask for so many words: they are read aloud while somebody moves a thing with the keyboard.
 
 ## Put in order
 
@@ -32,3 +23,9 @@ Every item has to be on the page, so this does not work inside a lazy list. `rem
 ## Options
 
 ::components
+
+## In Compose UI
+
+These were on this page in version 0.1. They have a look, so they belong to [Compose UI](ui:/) now.
+
+::moved

@@ -11,7 +11,7 @@ const HELP = `Starts a project with compose-typescript.
   npm create compose-typescript@latest [folder] -- [--template <name>]
 
 Templates:
-${names.map((name) => `  ${name.padEnd(6)}${TEMPLATES[name]}`).join("\n")}
+${names.map((name) => `  ${name.padEnd(9)}${TEMPLATES[name]}`).join("\n")}
 
 Without a folder or a template, it asks.`;
 

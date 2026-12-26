@@ -6,7 +6,7 @@ Video is in `compose-typescript/video` and audio in `compose-typescript/audio`. 
 
 ## Play
 
-`VideoPlayer` and `AudioPlayer` have controls of their own. The exported HTML has the plain player of the browser, which is replaced when the page comes to life.
+[VideoPlayer](ui:/components/video-player) and [AudioPlayer](ui:/components/audio-player) of Compose UI have controls of their own. The exported HTML has the plain player of the browser, which is replaced when the page comes to life.
 
 ```ts
 const Film = () => {
@@ -26,6 +26,17 @@ Give a `poster`: iPhones show nothing without it until someone presses play. Giv
 `rememberPlayerState()` controls the video from outside and tells the position. With `rememberPositionAs` it continues where the person stopped, on this device.
 
 Browsers only start a video by themselves when it is silent. `autoplayWhenVisible` does that while the video is in view, and not for people who asked for less motion or less data.
+
+### Short sounds
+
+`rememberSoundEffects()` loads sounds ahead, so they come without a delay.
+
+```ts
+const SendButton = (send: () => void) => {
+  const sounds = rememberSoundEffects({ sent: "/sounds/sent.mp3" });
+  Button({ onClick: () => { send(); sounds.play("sent"); } }, () => Text("Send"));
+};
+```
 
 ### Streams
 

@@ -1,4 +1,4 @@
-import { copyTheme, type Content } from "../../framework.ts";
+import { copyTheme, offerThemeChoice, type Content } from "../../framework.ts";
 import { provideLooks, rememberLooks, type ComponentLooks } from "../look/customize.ts";
 import { forOldBrowsers, type Accent } from "./old-browsers.ts";
 import { UiThemeScope, uiTheme } from "./theme.ts";
@@ -8,6 +8,10 @@ const DENSITIES = {
   comfortable: { control: 44, small: 34, large: 56, edge: 3, edgeSmall: 2, edgeLarge: 4 },
   compact: { control: 34, small: 28, large: 44, edge: 2, edgeSmall: 2, edgeLarge: 3 },
 };
+// For the developer panel, which knows no design system.
+if (import.meta.env.DEV) {
+  offerThemeChoice(uiTheme, "density", { comfortable: { groups: { sizes: DENSITIES.comfortable } }, compact: { groups: { sizes: DENSITIES.compact } } });
+}
 interface Extras {
   /** "compact" for tables and tools with much on the screen. On touch screens everything keeps an area of 44px. */
   density?: keyof typeof DENSITIES;

@@ -35,11 +35,12 @@ describe("build output", () => {
     expect(html).toContain('src="/repo/logo.svg"');
   });
 
-  it("keeps load() and hot reload code out of the browser bundle", async () => {
+  it("keeps load(), hot reload, and the developer panel out of the browser bundle", async () => {
     const files = await readdir(join(outDir, "assets"));
     const js = (await Promise.all(files.filter((f) => f.endsWith(".js")).map((f) => read(join("assets", f))))).join("");
     expect(js).toContain("Click");
     expect(js).not.toContain("server-only-token");
     expect(js).not.toMatch(/import\.meta\.hot|Hot reload|__compose-typescript/);
+    expect(js).not.toMatch(/compose-typescript-(panel|handle)|compose-typescript:panel|madeAt/);
   });
 });

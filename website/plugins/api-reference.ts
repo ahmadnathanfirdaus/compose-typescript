@@ -28,16 +28,32 @@ export interface ApiEntry {
   parameters: ApiParameter[];
 }
 
+/** What can be changed about one kind of component, from `ComponentLooks` of Compose UI. */
+export interface ApiLook {
+  /** Its name in ComposeUiTheme({ components }), e.g. "button". */
+  name: string;
+  doc: string;
+  /** Those of `shape`, `textStyle`, and `contentPadding` that it has, and what else is not a color or a part. */
+  options: string[];
+  colors: string[];
+  parts: string[];
+}
+export interface Api {
+  entries: ApiEntry[];
+  looks: ApiLook[];
+}
+
 export const FRAMEWORK = `${resolve(import.meta.dirname, "../..").replaceAll("\\", "/")}/`;
 
 /** Entries that hold helpers for tests, for packages of components, or for the service worker, or that apps never import by hand. */
-const INTERNAL_ENTRIES = /testing$|\/building-blocks$|\/worker$|\/hot$|\/runtime$|\/vite$/;
+const INTERNAL_ENTRIES = /testing$|\/building-blocks$|\/worker$|\/hot$|\/runtime$/;
 
 /** "./date" becomes "compose-typescript/date". */
 export const publicEntries = (): { from: string; file: string }[] => {
   const { exports } = JSON.parse(readFileSync(`${FRAMEWORK}package.json`, "utf8")) as { exports: Record<string, { default: string }> };
   return Object.entries(exports).flatMap(([name, { default: file }]) =>
-    INTERNAL_ENTRIES.test(name) ? [] : [{ from: `compose-typescript${name.slice(1)}`, file: file.slice(2) }]);
+    // Tools for building, such as "./vite", are outside of src and have no components.
+    INTERNAL_ENTRIES.test(name) || !file.startsWith("./src/") ? [] : [{ from: `compose-typescript${name.slice(1)}`, file: file.slice(2) }]);
 };
 
 /** Names that an old entry still gives. They are described where they are now. */
@@ -71,6 +87,8 @@ const createReader = (checker: Checker) => {
 
   const describeType = (symbol: TsSymbol, type: Type): string => {
     const written = writtenType(symbol);
+    // The names that `colors` and `parts` take say more than the formula that makes them.
+    if (written?.startsWith("{ readonly [K in ")) return `{ ${checker.getPropertiesOfType(checker.getNonNullableType(type)).map((p) => `${p.name}?`).join(", ")} }`;
     // Values that are written out are in the order of their author; the compiler sorts them.
     if (written?.includes('"')) return written;
     return literalValues(type) ?? written ?? oneLine(checker.typeToString(type));
@@ -84,6 +102,11 @@ const createReader = (checker: Checker) => {
   /** Options are objects described in the framework. A class, a function, or a type of the browser is a value. */
   const optionsOf = (type: Type): ApiOption[] => {
     const plain = checker.getNonNullableType(type);
+    if (hasFlag(plain.flags, TypeFlags.Union)) {
+      // Options of which one decides what another one looks like: every member has them, and the first says it for all.
+      const members = (plain as Type & { getTypes(): readonly Type[] }).getTypes().map(optionsOf);
+      return members.every((options) => options.length) ? [...new Map(members.flat().toReversed().map((option) => [option.name, option])).values()].toReversed() : [];
+    }
     if (!hasFlag(plain.flags, TypeFlags.Object | TypeFlags.Intersection)) return [];
     if (checker.isArrayLikeType(plain) || checker.getSignaturesOfType(plain, SignatureKind.Call).length) return [];
     const properties = checker.getPropertiesOfType(plain);
@@ -118,18 +141,30 @@ const createReader = (checker: Checker) => {
     return signatures.length > 0 && signatures.every((s) => hasFlag(s.getReturnType().flags, TypeFlags.Void));
   };
 
-  return { documentation, parametersOf, returnsNothing };
+  const namesIn = (type: Type | undefined): string[] => (type ? checker.getPropertiesOfType(checker.getNonNullableType(type)).map((p) => p.name) : []);
+
+  /** The members of the interface that every component of Compose UI adds itself to. */
+  const looksIn = (type: Type): ApiLook[] => checker.getPropertiesOfType(type).map((symbol) => {
+    const options = checker.getPropertiesOfType(checker.getTypeOfSymbol(symbol));
+    const typeOf = (name: string) => { const option = options.find((o) => o.name === name); return option && checker.getTypeOfSymbol(option); };
+    return {
+      name: symbol.name, doc: oneLine(documentation(symbol)), colors: namesIn(typeOf("colors")), parts: namesIn(typeOf("parts")),
+      options: options.map((o) => o.name).filter((name) => name !== "colors" && name !== "parts"),
+    };
+  });
+
+  return { documentation, parametersOf, returnsNothing, looksIn };
 };
 
 /** Reads every public name of the framework with the TypeScript compiler, so the tables cannot say something else than the types. */
-export const readApi = (): ApiEntry[] => {
+export const readApi = (): Api => {
   const api = new API({ cwd: FRAMEWORK });
   try {
     const config = `${FRAMEWORK}tsconfig.json`;
     const project = api.createSnapshot({ openProjects: [config] }).getProjects()[0];
     if (!project) throw new Error(`Could not open ${config}`);
     const { checker } = project;
-    const { documentation, parametersOf, returnsNothing } = createReader(checker);
+    const { documentation, parametersOf, returnsNothing, looksIn } = createReader(checker);
     const found = new Map<string, ApiEntry>();
 
     for (const { from, file } of publicEntries()) {
@@ -151,7 +186,9 @@ export const readApi = (): ApiEntry[] => {
         });
       }
     }
-    return [...found.values()];
+    const ui = checker.getExportsOfModule(checker.getSymbolOfSourceFile(`${FRAMEWORK}src/ui/index.ts`)!);
+    const looks = ui.find((symbol) => symbol.name === "ComponentLooks")!;
+    return { entries: [...found.values()], looks: looksIn(checker.getDeclaredTypeOfSymbol(hasFlag(looks.flags, SymbolFlags.Alias) ? checker.getAliasedSymbol(looks) : looks)) };
   } finally {
     api.close();
   }

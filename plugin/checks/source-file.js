@@ -39,11 +39,14 @@ export const readSourceFile = (ast) => {
   /** What a name stands for here, or null for a global. */
   const resolve = (id) => names.find(id.name, around(id));
 
+  /** Names that this file uses and does not declare. */
+  const globals = new Set();
   for (const id of identifiers) {
     const parent = parentOf(id);
     if (isLabel(id, parent)) continue;
     const binding = resolve(id);
-    if (binding && binding.id !== id) binding.uses.push(id);
+    if (!binding) globals.add(id.name);
+    else if (binding.id !== id) binding.uses.push(id);
   }
 
   /** The place a value ends up in, seen through `as`, `a ? value : b`, and `a && value`: `{ parent, node }`. */
@@ -85,6 +88,9 @@ export const readSourceFile = (ast) => {
 
   return {
     calls, functions, loops, writes, members, exits, parentOf, around, resolve, placeOf, functionAround, bindingOf, functionOf, isInside, usesNamesOf,
+    allCalled: names.allCalled,
+    /** true when nothing in the file is called like that, so a fix can use the name. */
+    isFree: (name) => !globals.has(name) && !names.allCalled(name).length,
     calleeOf: (call) => {
       const callee = unwrap(call.callee);
       return callee.type === "Identifier" && !call.optional ? callee : null;

@@ -6,6 +6,8 @@ import { createHttpClient, type HttpError } from "compose-typescript/network";
 import { expect, test } from "vitest";
 import * as main from "compose-typescript";
 import { Typography } from "compose-typescript/ui";
+import api from "virtual:api";
+import { ALL_TEXTS, LIBRARIES, SITE_IDS, textOf } from "./both-sites.ts";
 
 /** What the texts say about results. When one of these fails, a page is wrong. */
 test("docs/dates: the results next to the code", () => {
@@ -38,7 +40,7 @@ test("docs/files: the presets exist by the names that are used", () => {
   expect(Object.keys(IMAGE_PRESETS)).toEqual(["original", "high", "medium", "small"]);
 });
 
-test("components/text: thirteen styles", () => {
+test("ui: components/text: thirteen styles", () => {
   expect(Object.keys(Typography)).toHaveLength(13);
   expect(Object.keys(Typography)[0]).toBe("displayLarge");
   expect(Object.keys(Typography).at(-1)).toBe("labelSmall");
@@ -52,9 +54,34 @@ test("docs/compose: what is missing is really missing", () => {
 });
 
 test("docs/styling: every method in the table exists", async () => {
-  const { articleOf } = await import("../src/content/library.ts");
-  const table = articleOf("/docs/styling")!.blocks.find((block) => block.kind === "table")!;
+  const { library } = await import("../src/library.ts");
+  const table = library.articleOf("/docs/styling")!.blocks.find((block) => block.kind === "table")!;
   const names = table.rows.flatMap((row) => row[1]).flatMap((part) => (typeof part === "object" ? [part.text] : []));
   expect(names.length).toBeGreaterThan(30);
   for (const name of names) expect(typeof (main.Modifier as unknown as Record<string, unknown>)[name], name).toBe("function");
+});
+
+test("docs/moving-from-0-1: the table names every place that things moved from and to", async () => {
+  // @ts-expect-error The command line of the framework is plain JavaScript.
+  const { readNewPlaces } = (await import("../../cli/new-places.js")) as { readNewPlaces: () => Map<string, Map<string, string>> };
+  const text = textOf("framework", "/docs/moving-from-0-1");
+  const rows = text.split("\n").filter((line) => line.startsWith("| "));
+  for (const [from, names] of readNewPlaces()) {
+    if (from === "compose-typescript") continue;
+    const row = rows.find((line) => line.includes(`from \`${from}\``) || line.includes(`from \`${from.slice("compose-typescript".length)}\``));
+    expect(row, from).toBeDefined();
+    for (const to of new Set(names.values())) expect(row).toContain(`\`${to}\``);
+    for (const [name] of row!.split(" from ")[0].matchAll(/(?<=`)[A-Z]\w+(?=`)/g)) expect(names.has(name), `${name} in ${from}`).toBe(true);
+  }
+});
+
+test("every remember function, and everything else that gives a value while composing, is explained on a page", () => {
+  const texts = ALL_TEXTS.map(([site, path]) => textOf(site, path)).join("\n");
+  const names = api.filter((entry) => !/\/(testing|building-blocks|runtime|hot)$/.test(entry.from)).map((entry) => entry.name)
+    .filter((name) => /^(remember([A-Z]|$)|[a-z]\w*AsState$|(retain|produceState|updateTransition)$)/.test(name));
+  expect(names.length).toBeGreaterThan(60);
+  // The option tables show rememberCarouselState() next to Carousel.
+  const components = new Set(SITE_IDS.flatMap((site) => LIBRARIES[site].componentPages().flatMap((page) => page.names)));
+  const isKnown = (name: string) => components.has(name.replace(/^remember|State$/g, "")) || new RegExp(`(?<![\\w$])${name}(?![\\w$])`).test(texts);
+  expect(names.filter((name) => !isKnown(name))).toEqual([]);
 });

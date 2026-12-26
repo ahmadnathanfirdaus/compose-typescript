@@ -8,6 +8,7 @@ import { stillWell } from "../form/field-look.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { floating, quiet } from "../look/relief.ts";
 import { useMotionCss } from "../theme/motion-css.ts";
+import { selectedContentOf } from "../theme/color-from-accent.ts";
 import { Colors, Motion, Shapes, Sizes, Typography } from "../theme/theme.ts";
 
 /** `icon` is the arrow of a branch. `selected` and `selectedContent` belong to a chosen row. */
@@ -80,7 +81,7 @@ export const TreeView = <T = unknown>(props: TreeViewProps<T>): void => {
     let m = Modifier.css({ display: "flex", "align-items": "center", gap: "6px", "box-sizing": "border-box", "min-width": "0" }).css(textCss({ style: Typography.bodySmall }))
       .heightIn({ min: `max(${Sizes.small}, ${Sizes.touch})` }).padding({ horizontal: 8, vertical: 4 }).borderRadius(Shapes.extraSmall).then(quiet(HOVER)).focus((f) => f.css({ "outline-offset": "-2px" }));
     if (colors.content) m = m.color(colors.content);
-    if (s.isSelected) m = m.background(colors.selected ?? Colors.selected).color(colors.selectedContent ?? Colors.onSurface).hover((h) => h.background(colors.selected ?? Colors.selected));
+    if (s.isSelected) m = m.background(colors.selected ?? Colors.selected).color(selectedContentOf(colors, Colors.onSurface)).hover((h) => h.background(colors.selected ?? Colors.selected));
     if (s.isDropTarget) m = m.background(Colors.primaryContainer).css({ outline: `2px dashed ${Colors.primaryText}`, "outline-offset": "-2px" }).attr("data-k-tree-over", "");
     if (s.isCut) m = m.alpha(0.55);
     m = m.overrideWith(own).overrideWith(parts.row);

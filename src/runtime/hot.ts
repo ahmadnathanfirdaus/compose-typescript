@@ -6,6 +6,8 @@ type Fn = (...args: any[]) => any;
 /** One composable across all its versions. */
 interface Family {
   current: Fn;
+  /** Key of the module it is written in. */
+  file: string;
 }
 interface HotModule {
   signature: string;
@@ -41,7 +43,7 @@ export const registerModule = (file: string, signature: string, composables: Rec
       module.changed.add(family);
       familyOf.set(fn, family);
     } else {
-      const created = { current: fn };
+      const created = { current: fn, file };
       module.families.set(name, created);
       familyOf.set(fn, created);
     }
@@ -70,6 +72,9 @@ export const applyUpdate = (file: string): void => {
     console.error("Hot reload failed. Fix the error, and the page reloads by itself.", error);
   }
 };
+
+/** Key of the hot module that a composable is written in. */
+export const hotFileOf = (fn: Fn): string | undefined => familyOf.get(fn)?.file;
 
 /** For tests: replaces the page reload. */
 export const setReloadPage = (reload: () => void): void => {

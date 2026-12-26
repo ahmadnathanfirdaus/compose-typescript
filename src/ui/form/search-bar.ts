@@ -194,6 +194,7 @@ export interface SearchSuggestionProps extends WithModifier, SearchSuggestionLoo
   onClick: () => void;
   leadingIcon?: Content;
 }
+/** One row of the suggestions. */
 export const SearchSuggestion = (props: SearchSuggestionProps, content: Content): void => {
   const p = { ...props, ...lookFor("searchSuggestion", props) };
   const { content: color, active: activeColor } = p.colors ?? {};

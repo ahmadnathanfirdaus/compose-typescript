@@ -30,10 +30,12 @@ const list = (tag: "ul" | "ol", fallback: string, props: ListProps, content?: Co
   emit(tag, m.overrideWith(lookModifier(p)).overrideWith(p.modifier).toProps(), content);
 };
 
+/** A list with dots. */
 export const BulletList: ContainerWidget<ListProps> = (a: ListProps | Content, b?: Content): void => {
   const [p, content] = splitArgs(a, b);
   list("ul", "disc", p, content);
 };
+/** A list with numbers. */
 export const NumberedList: ContainerWidget<ListProps> = (a: ListProps | Content, b?: Content): void => {
   const [p, content] = splitArgs(a, b);
   list("ol", "decimal", p, content);

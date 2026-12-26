@@ -56,6 +56,8 @@ const Camera = () => {
 };
 ```
 
-Ask from a click, and say why before you ask. Browsers show the question once; after a refusal only their settings help. `PermissionGate` does these steps for you, and there is [an example](/components/devices).
+Ask from a click, and say why before you ask. Browsers show the question once; after a refusal only their settings help. [PermissionGate](ui:/components/permission-gate) of Compose UI does these steps for you.
+
+`rememberMultiplePermissionsState(["camera", "microphone"])` treats several as one, for example for a video call. `allGranted` tells whether nothing is missing, and `request()` asks for the rest.
 
 Some browsers do not tell the status of every permission. It is then `"prompt"`, and only asking gives the answer.

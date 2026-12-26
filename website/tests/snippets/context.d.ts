@@ -88,3 +88,16 @@ declare const average: string;
 declare const sort: import("compose-typescript").MutableState<import("compose-typescript").TableSort | null>;
 declare const emailError: string | undefined;
 declare const city: import("compose-typescript").MutableState<string>;
+/** The page about forms. */
+declare const api: {
+  signUp(values: object): Promise<{ isTaken: boolean }>;
+  isTaken(name: string, signal: AbortSignal): Promise<boolean>;
+  save(values: object): Promise<void>;
+  cities(request: { query: string; cursor: string | null; signal: AbortSignal }): Promise<{ items: { id: number; label: string }[]; nextCursor: string | null }>;
+};
+/** The pages about tables. */
+interface Order { id: number; customer: string; total: number }
+declare const money: (amount: number) => string;
+declare const theme: import("compose-typescript").Theme & { colors: { ink: string } };
+/** The page about the developer panel. */
+declare const shopTheme: import("compose-typescript").AppTheme<{ space: { s: number; m: number } }>;

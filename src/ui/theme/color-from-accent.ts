@@ -18,9 +18,16 @@ const share = (luminance: number): string => `max(0, (${luminance} - y) / (1.001
 /** Nearly black with a touch of the color, or white, whichever can be read on it. */
 export const readableOn = (color: string): string => blend(color, "clamp(0, y - 0.18, 0.02)", `(1 - ${above(0.18)})`);
 
+/** For what is chosen: somebody who gives it another color, but none for its text, gets one that can be read on it. */
+export const selectedContentOf = <C extends string | undefined>({ selected, selectedContent }: { selected?: string; selectedContent?: string }, usual: C): string | C =>
+  selectedContent ?? (selected ? readableOn(selected) : usual);
+
 /** The color as text on any surface of the theme. A lower lightness keeps the color stronger, and the luminance decides in the end. */
-export const asText = (color: string): string =>
-  lightDark(atMost(`oklch(from ${color} min(l, 0.5) min(c, 0.16) h)`, 0.1), `oklch(from ${color} max(l, 0.81) min(c, 0.13) h)`);
+export const asText = (color: string): string => lightDark(darkText(color), lightText(color));
+const darkText = (color: string): string => atMost(`oklch(from ${color} min(l, 0.5) min(c, 0.16) h)`, 0.1);
+const lightText = (color: string): string => `oklch(from ${color} max(l, 0.81) min(c, 0.13) h)`;
+/** The same on `inverseSurface`, which is dark on light pages. */
+export const asInverseText = (color: string): string => lightDark(lightText(color), darkText(color));
 
 /** Darker where the color is above `from`, but never above `most`. Below it is lighter, with the luminance `to`. */
 const side = (color: string, from: number, to: number, most: number): string => blend(

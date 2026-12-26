@@ -1,4 +1,5 @@
 import { isComposableName } from "../../transform-composables.js";
+import { readBefore } from "./read-before.js";
 
 const HELP = "Change a state there instead, and show the composable while composing: if (isOpen.value) Dialog(...).";
 const HELP_VALUE = "Read it while composing, into a const above, and use that const there.";
@@ -13,7 +14,8 @@ const whenOf = ({ kind, name, through }) => {
 /** onClick: () => Dialog(...) builds nothing. It fails, but only when somebody clicks. */
 export const composableInCallback = {
   name: "composable-in-callback",
-  check: ({ file, places, composition }) => {
+  about: "Composables in event handlers, effects, timers, and async functions, where nothing is composing.",
+  check: ({ file, places, composition, code }) => {
     const seen = new Set();
     const reports = [];
     for (const { node, name, isValue } of composition.all()) {
@@ -24,7 +26,7 @@ export const composableInCallback = {
       // An async composable is one mistake, and not one per line in it.
       if (place.kind === "async" && ((ownName && isComposableName(ownName)) || composition.isContent(owner))) continue;
       seen.add(owner); // one report per callback says it all
-      reports.push({ node, message: `${name} is called ${whenOf(place)}.`, help: EFFECTS.test(name) ? HELP_EFFECT : isValue ? HELP_VALUE : HELP });
+      reports.push({ node, message: `${name} is called ${whenOf(place)}.`, help: EFFECTS.test(name) ? HELP_EFFECT : isValue ? HELP_VALUE : HELP, fixes: readBefore(node, { file, places, composition, code }) });
     }
     return reports;
   },

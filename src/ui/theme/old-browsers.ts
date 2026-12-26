@@ -8,7 +8,7 @@ export interface Accent {
   given?: readonly string[];
 }
 const RELIEF: Record<string, Pair> = {
-  onPrimary: ["#231000", "#231000"], primaryEdge: ["#b84a00", "#a84500"], primaryText: ["#a63f00", "#ffa364"],
+  onPrimary: ["#231000", "#231000"], primaryEdge: ["#b84a00", "#a84500"], primaryText: ["#a63f00", "#ffa364"], inversePrimary: ["#ffa364", "#a63f00"],
   selected: ["#fff1e5", "#3a2b1f"], primaryContainer: ["#ffd9bf", "#5a3718"],
   errorContainer: ["#fad7d3", "#4a2220"], successContainer: ["#d3ecdc", "#1c3b2a"], warningContainer: ["#fbe5bb", "#443312"],
   onError: ["#fff", "#000"], onSuccess: ["#fff", "#000"], onWarning: ["#fff", "#000"],
@@ -24,6 +24,7 @@ export const forOldBrowsers = ({ primary, given = [] }: Accent = {}): string[] =
     ...(!ownText && { primary: [mix(primary[0], 55, "#000"), mix(primary[1], 55, "#fff")], onPrimary: ["#fff", "#000"] }),
     primaryEdge: [mix(primary[0], 35, "#000"), mix(primary[1], 40, "#000")],
     primaryText: [mix(primary[0], 45, "#000"), mix(primary[1], 45, "#fff")],
+    inversePrimary: [mix(primary[0], 45, "#fff"), mix(primary[1], 45, "#000")],
     selected: [mix(primary[0], 12, "#fff"), mix(primary[1], 18, "#24272b")], primaryContainer: [mix(primary[0], 25, "#fff"), mix(primary[1], 30, "#24272b")],
   };
   const css = Object.entries(colors).filter(([name]) => name === "primary" || !given.includes(name))

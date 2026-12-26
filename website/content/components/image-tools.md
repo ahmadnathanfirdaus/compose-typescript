@@ -1,22 +1,9 @@
 ---
-title: Image tools
-description: Cut out a part, choose a size, and look at pictures over the whole screen.
-components: ImageCropper, ImageViewer, ImageQualityPicker
+title: Image tools, moved
+description: These components belong to Compose UI since version 0.2. Every one of them has its page there, with live examples and all options.
+moved: ImageCropper, ImageViewer, ImageQualityPicker
+isMoved: true
 ---
-These come from `compose-typescript/image`. The pictures are worked on in the browser of the visitor, in a background worker. Nothing is uploaded.
+Since version 0.2, components with a look belong to [Compose UI](ui:/), the design system that comes with the framework. They are imported from `compose-typescript/ui/image`. [Moving from 0.1](/docs/moving-from-0-1) has the command that changes your imports.
 
-## Crop and size
-
-The cropper only knows the frame. `toOptions()` turns it into options for `processImage()`, which does the cutting. Below it, `ImageQualityPicker` says how large the whole photo would be at each choice.
-
-::example image-tools/cropper
-
-## Look
-
-::example image-tools/viewer
-
-For a photo that grows out of the page into the viewer, give both the same `sharedElement()` through `pictureModifier`.
-
-## Options
-
-::components
+::moved

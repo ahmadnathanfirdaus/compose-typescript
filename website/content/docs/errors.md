@@ -65,7 +65,7 @@ export default defineConfig({
 
 ## Hints while you work
 
-The dev server and `vite build` point out mistakes with composables that would otherwise only show when somebody clicks. Each hint names the file, the line, and what to do instead. Hints never stop a build.
+The dev server and `vite build` point out mistakes with composables that would otherwise only show when somebody clicks. Each hint names the file, the line, and what to do instead. Hints never stop a build. [ESLint](/docs/eslint) shows the same ones in your editor.
 
 | Hint | What is wrong |
 |---|---|

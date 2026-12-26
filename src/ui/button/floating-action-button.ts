@@ -60,6 +60,7 @@ export interface ExtendedFloatingActionButtonProps extends FabProps, ExtendedFlo
   /** false leaves only the icon, for instance while the page is scrolled. The name for screen readers stays. */
   expanded?: boolean;
 }
+/** The main action of a page, with words. */
 export const ExtendedFloatingActionButton = (props: ExtendedFloatingActionButtonProps): void => {
   const p = withModifierColor({ ...props, ...lookFor("extendedFloatingActionButton", props) });
   const { text, icon, expanded = true } = p;

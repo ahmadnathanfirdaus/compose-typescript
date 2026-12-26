@@ -141,6 +141,7 @@ export interface IconButtonProps extends PressProps, ButtonLook {
   /** Width and height in px, or a name: 34, 44, or 56. Below 44 the touch area stays 44. */
   size?: ButtonSize | number;
 }
+/** A button with only an icon. */
 export const IconButton = (props: IconButtonProps, content: Content): void => {
   const p = withModifierColor({ ...props, ...lookFor("iconButton", props) });
   const { variant = "standard", size = "medium" } = p;

@@ -2,6 +2,7 @@ import { Alignment, Modifier, px, widgetCss, type Arrangement, type Content, typ
 import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, withModifierColor, type Look } from "../look/customize.ts";
 import { heldDown, plate, PRESSED, raised } from "../look/relief.ts";
+import { selectedContentOf } from "../theme/color-from-accent.ts";
 import { Colors, Shapes, Sizes, Spacing } from "../theme/theme.ts";
 import { shadowOf } from "./elevation.ts";
 import { emitSurface, surfaceColors, type SurfaceProps } from "./surface.ts";
@@ -46,7 +47,7 @@ const lookOf = (p: CardProps): ModifierChain => {
   let m = raised({ color: container, contentColor: content, edge: colors.edge ?? (isOwn ? undefined : Colors.keyEdge), shape: Shapes.medium, shadow })
     .border(border?.width ?? 1, border?.color ?? "transparent").attr("data-k-card", "");
   // The one that is chosen stays down, like a toggle button. The line can be seen where the tint cannot.
-  if (p.selected) m = m.overrideWith(heldDown(colors.selected ?? Colors.selected, colors.selectedContent ?? Colors.onSurface).css({ "border-color": colors.border ?? Colors.primaryText }));
+  if (p.selected) m = m.overrideWith(heldDown(colors.selected ?? Colors.selected, selectedContentOf(colors, Colors.onSurface)).css({ "border-color": colors.border ?? Colors.primaryText }));
   return enabled ? m : m.overrideWith(Modifier.css({ ...PRESSED, cursor: "not-allowed", opacity: "0.5" }));
 };
 

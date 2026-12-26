@@ -49,8 +49,14 @@ const itemModifier = (p: NavigationItemProps, selected: boolean): ModifierChain 
 const iconOf = (p: NavigationItemProps, selected: boolean): Content => () =>
   PlaceIcon(selected, { ...colorsOf(p), icon: p.colors?.icon }, (selected && p.selectedIcon) || p.icon, p.parts?.icon);
 
-/** Icon above its label, for bars and rails. */
-export const StackedNavigationItem = (p: NavigationItemProps, place: ModifierChain): void => {
+/**
+ * Large text of the browser makes labels larger only as far as eleven letters fit into their share of the bar, or they would be
+ * cut off. The same for every label, so that they look alike.
+ */
+const SHARE_SIZE = `min(${Typography.labelSmall.fontSize}, max(11px, 15cqi))`;
+
+/** Icon above its label, for bars and rails. With `isShare` its width comes from the bar, not from the label. */
+export const StackedNavigationItem = (p: NavigationItemProps, place: ModifierChain, isShare = false): void => {
   const { label, labelVisibility = "always", badge, contentDescription } = p;
   const selected = rememberSelected(p);
   const showLabel = labelVisibility === "always" || (labelVisibility === "selected" && selected);
@@ -61,7 +67,7 @@ export const StackedNavigationItem = (p: NavigationItemProps, place: ModifierCha
       .css({ display: "flex", "flex-direction": "column", "align-items": "center", "justify-content": "center", gap: "1px", "min-width": "0" })
       // More at the top, where a badge stands above the icon.
       .heightIn({ min: Sizes.row }).padding({ horizontal: 2, top: 7, bottom: 4 })
-      .attrs({ title: labelVisibility === "never" ? label : undefined }).then(place)
+      .attrs({ title: labelVisibility === "never" ? label : undefined }).then(isShare ? Modifier.css({ "container-type": "inline-size" }) : undefined).then(place)
       .overrideWith(lookModifier({ ...p, textStyle: undefined })).overrideWith(p.modifier),
   }, () => {
     const icon = iconOf(p, selected);
@@ -69,7 +75,7 @@ export const StackedNavigationItem = (p: NavigationItemProps, place: ModifierCha
     else icon();
     if (showLabel) {
       Text(label, {
-        style: { ...Typography.labelSmall, fontWeight: selected ? 700 : 500, lineHeight: 1.2, ...p.textStyle }, softWrap: false, overflow: "ellipsis",
+        style: { ...Typography.labelSmall, fontWeight: selected ? 700 : 500, lineHeight: 1.2, ...(isShare && { fontSize: SHARE_SIZE }), ...p.textStyle }, softWrap: false, overflow: "ellipsis",
         modifier: Modifier.css({ "max-width": "100%" }).overrideWith(p.parts?.label),
       });
     }

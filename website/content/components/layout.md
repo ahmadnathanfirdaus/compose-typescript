@@ -1,7 +1,8 @@
 ---
 title: Layout
 description: Where things go. Rows, columns, boxes, and grids are CSS, so they are right before any script runs.
-components: Column, Row, Box, Grid, Spacer, HorizontalDivider, VerticalDivider, Divider, BoxWithConstraints, Layout, SubcomposeLayout, Canvas, OnVisible, SelectionContainer, DisableSelection, Element
+components: Column, Row, Box, Grid, Spacer, BoxWithConstraints, Layout, SubcomposeLayout, Canvas, OnVisible, SelectionContainer, DisableSelection, Element
+moved: HorizontalDivider, VerticalDivider, Divider
 ---
 `Column`, `Row`, and `Box` do what they do in Compose. Underneath they are a flex container and a grid with one cell. That is why most layouts need no JavaScript in the browser.
 
@@ -52,3 +53,9 @@ When no component fits, `Element("details", { attrs, on }, content)` makes any H
 ## Options
 
 ::components
+
+## In Compose UI
+
+These were on this page in version 0.1. They have a look, so they belong to [Compose UI](ui:/) now.
+
+::moved
