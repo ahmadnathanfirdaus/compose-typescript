@@ -38,6 +38,8 @@ The framework and its components with a look are two things now. **`npx compose-
 
 ### Repaired
 
+- On an exported site, an unknown address in the second language showed the data of the layout in the first. There is a `404.html` per language now.
+- A redirect of an exported page lost what comes after the `?`.
 - `AnimatedVisibility` with `expandVertically()` jumped by its border, its margins, and the gap of the `Column` around it.
 - The state of components from npm packages could end up in another component, without an error. Linked packages work too.
 - One component with an error emptied the whole page in the dev server.

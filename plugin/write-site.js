@@ -74,10 +74,12 @@ const writeServer = async (config, bundle, files) => {
   config.logger.info(`  server  ${relative(config.root, join(dir, "handler.mjs"))}`);
 };
 
-/** A refresh in the HTML is all a static host can do. */
+/** A static host cannot send people on by itself. The script also takes along what comes after the "?", and the refresh works without scripts. */
 const redirectPage = (target) => {
   const href = target.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-  return `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${href}"><link rel="canonical" href="${href}"><a href="${href}">${href}</a>`;
+  const address = JSON.stringify(target).replace(/</g, "\\u003c");
+  const script = /[?#]/.test(target) ? "" : `<script>location.replace(${address}+location.search+location.hash)</script>`;
+  return `<!doctype html><meta charset="utf-8">${script}<meta http-equiv="refresh" content="0;url=${href}"><link rel="canonical" href="${href}"><a href="${href}">${href}</a>`;
 };
 
 /**
@@ -150,6 +152,14 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
     const missing = await forPage(config, "/404", async () => app.renderPage("/404", await app.loadPayload("/404"), files));
     warnAboutFallbacks("/404");
     await write("404.html", app.fillTemplate(template, missing));
+    // Hosts that look for the nearest one find that of the language. The others show the one above, and the browser asks for the data.
+    for (const locale of app.locales.slice(1)) {
+      const url = `/${locale}/404`;
+      const payload = await forPage(config, url, () => app.loadPayload(url));
+      const page = await forPage(config, url, () => app.renderPage(url, payload, files));
+      await write(`${locale}/404.html`, app.fillTemplate(template, page));
+      if (page.hasData) await write(`${locale}/404/data.json`, JSON.stringify(payload));
+    }
     // Vite left its own index.html behind; without a page of that address it would hide the one made by the server.
     if (!urls.includes("/")) await rm(join(outDir, "index.html"), { force: true });
     for (const [name, content] of Object.entries(app.siteFiles(urls))) await write(name, content);

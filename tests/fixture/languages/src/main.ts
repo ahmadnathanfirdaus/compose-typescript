@@ -3,7 +3,9 @@ import { stringResource } from "./texts/layout/strings.ts";
 
 export default createApp({
   pages: import.meta.glob("./pages/**/*.ts"),
-  layout: (page) => {
+  loadLayout: ({ locale }) => ({ address: `Street in ${locale}` }),
+  layout: (page, { address }) => {
+    BasicText(address);
     BasicText(stringResource("menu"), { as: "h2" });
     Link({ href: "/greeting" }, () => BasicText(stringResource("next")));
     Link({ href: "/greeting", locale: "de" }, () => BasicText("Deutsch"));

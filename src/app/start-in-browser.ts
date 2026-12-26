@@ -1,6 +1,6 @@
-import { joinLocale } from "../i18n/locale.ts";
+import { joinLocale, splitLocale } from "../i18n/locale.ts";
 import { connectServiceWorker } from "../pwa/connect.ts";
-import { loadPage, needsPayload, readyPage, type ActivePage, type RouterConfig } from "../router/load-page.ts";
+import { loadPage, needsPayload, readyPage, redirectTarget, type ActivePage, type RouterConfig } from "../router/load-page.ts";
 import { DownloadError, reloadForNewCode } from "../router/page-code.ts";
 import type { PagePayload } from "../router/page.ts";
 import { RouterHost } from "../router/router-host.ts";
@@ -42,7 +42,7 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
       const known = payload;
       const fetchData = () => (isOwn ? Promise.resolve(known) : config.fetchPayload!({ ...match, search: location.search }, new AbortController().signal));
       ({ payload } = await loadPage(config, match, isOwn || needsData, fetchData));
-      if (payload.redirect) return location.replace(new URL(payload.redirect, location.href));
+      if (payload.redirect) return location.replace(redirectTarget(payload.redirect, match));
       if (isHydrating && embedded?.lazy) await preloadLazy(embedded.lazy);
     } catch (error) {
       if (error instanceof DownloadError && (await reloadForNewCode())) return;
@@ -53,6 +53,11 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
       }
       failure = { error };
     }
+  }
+  // Many hosts have one page for all addresses that they do not know, and that is in the default language.
+  if (config.hasLayoutData && embedded?.status === 404 && splitLocale(embedded.url, i18n).locale !== match.locale) {
+    const own = await config.fetchPayload!({ ...match, path: "/404", search: "" }, new AbortController().signal).catch(() => null);
+    payload = { ...payload, layout: own?.layout ?? payload.layout };
   }
   // Missing pages come without layout data; the page that was served instead has it.
   payload.layout ??= embedded?.layout;

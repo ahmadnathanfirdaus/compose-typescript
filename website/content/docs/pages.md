@@ -12,7 +12,7 @@ The place of a file is its address.
 | `pages/about.ts` | `/about` |
 | `pages/projects/index.ts` | `/projects` |
 | `pages/projects/[slug].ts` | `/projects/anything` |
-| `pages/404.ts` | shown for unknown addresses |
+| `pages/404.ts` | shown for unknown addresses, in the language of the address |
 
 A fixed name wins over one in brackets. The folder must be called `pages`, and the glob in `createApp()` decides which files count.
 
@@ -56,7 +56,7 @@ Two rules follow from this:
 - The result has to survive JSON. A `Date` or an object of a class does not come back as it was. Return texts, numbers, lists, and plain objects.
 - Write it as `export const load` or `export function load` in the page itself, so that the plugin finds it.
 
-Call `notFound()` for data that does not exist, and `redirect("/elsewhere")` to go to another page. Neither returns, so nothing after them runs. On a static host a redirect becomes a small page that forwards at once.
+Call `notFound()` for data that does not exist, and `redirect("/elsewhere")` to go to another page. Neither returns, so nothing after them runs. On a static host a redirect becomes a small page that forwards at once. What comes after the `?` goes along, unless the new address has a `?` or `#` of its own. In a page made per request, `load()` sees the query and decides that itself.
 
 ## The same on both sides
 

@@ -67,6 +67,18 @@ describe("a build with three languages", () => {
     expect(await site.read("greeting/index.html")).toContain("Hello Ana");
   });
 
+  it("has a page for unknown addresses in every language, and what its layout says", async () => {
+    expect(await site.read("404.html")).toMatch(/<html lang="en"[\s\S]*Street in en/);
+    expect(await site.read("de/404.html")).toMatch(/<html lang="de"[\s\S]*Street in de/);
+    expect(JSON.parse(await site.read("de/404/data.json"))).toEqual({ status: 404, layout: { address: "Street in de" } });
+  });
+
+  it("sends people on with what comes after the question mark", async () => {
+    const page = await site.read("de/former/index.html");
+    expect(page).toContain('<script>location.replace("/base/de/greeting"+location.search+location.hash)</script>');
+    expect(page).toContain('content="0;url=/base/de/greeting"');
+  });
+
   it("downloads the texts of one language, together with the page", async () => {
     const german = await preloaded("de/greeting/index.html");
     expect(german).toContain("Gedrückt");

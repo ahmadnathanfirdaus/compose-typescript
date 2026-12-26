@@ -4,7 +4,7 @@ import { compositionLocalOf } from "../runtime/composition-local.ts";
 import { flushSync } from "../runtime/composer.ts";
 import { derivedStateOf, mutableStateOf, type MutableState, type State } from "../runtime/state.ts";
 import { HistoryEntries } from "../saveable/history-entries.ts";
-import { activePage, downloadPageAndTexts, loadPage, needsPayload, readyPage, type ActivePage, type RouterConfig } from "./load-page.ts";
+import { activePage, downloadPageAndTexts, loadPage, needsPayload, readyPage, redirectTarget, type ActivePage, type RouterConfig } from "./load-page.ts";
 import { DownloadError, downloadPage, loadsPerRequest, reloadForNewCode } from "./page-code.ts";
 import type { PagePayload } from "./page.ts";
 import { matchRoute, type RouteMatch } from "./routes.ts";
@@ -241,7 +241,7 @@ export class Router {
     let page: ActivePage;
     try {
       const { payload, page: loaded } = await loadPage(this.config, next, this.needsPayload(next), () => this.takePayload(next, request.signal));
-      if (payload.redirect && !request.signal.aborted) return this.follow(payload.redirect);
+      if (payload.redirect && !request.signal.aborted) return this.follow(redirectTarget(payload.redirect, next));
       page = loaded;
       page.layout ??= now.layout;
     } catch (error) {
@@ -261,14 +261,13 @@ export class Router {
     } else this.show(page);
   }
 
-  private follow(href: string): void {
+  private follow(target: URL): void {
     this.isNavigating.value = false;
     this.request = null;
     if (++this.redirects > MAX_REDIRECTS) {
-      this.show({ ...this.resolve(location.pathname), data: undefined, layout: this.match.layout, error: new Error(`Too many redirects, the last one to ${href}`) });
+      this.show({ ...this.resolve(location.pathname), data: undefined, layout: this.match.layout, error: new Error(`Too many redirects, the last one to ${target.href}`) });
       return;
     }
-    const target = new URL(href, location.href);
     if (target.origin !== location.origin) return location.replace(target);
     history.replaceState(this.entries.next(true), "", target);
     void this.sync(true);

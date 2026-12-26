@@ -1,6 +1,6 @@
 import type { I18nConfig } from "../i18n/locale.ts";
 import { hasTranslations, loadTranslations } from "../i18n/translations.ts";
-import { downloadPage, DownloadError, hasLoad } from "./page-code.ts";
+import { downloadPage, DownloadError, hasLoad, loadsPerRequest } from "./page-code.ts";
 import type { PagePayload } from "./page.ts";
 import { notFoundMatch, type Route, type RouteMatch } from "./routes.ts";
 
@@ -52,6 +52,13 @@ export const downloadPageAndTexts = async (route: Route | null, locale: string):
 export const readyPage = (config: RouterConfig, match: RouteMatch, payload: PagePayload): ActivePage | null => {
   const page = activePage(config.routes, match, payload);
   return page.error || isDownloaded(page) ? page : null;
+};
+
+/** Where redirect() sends people. An exported page cannot see what comes after the "?", so it goes along. */
+export const redirectTarget = (href: string, { route }: RouteMatch): URL => {
+  const target = new URL(href, location.href);
+  if (!loadsPerRequest(route) && !target.search && !target.hash) [target.search, target.hash] = [location.search, location.hash];
+  return target;
 };
 
 export interface LoadedPage {

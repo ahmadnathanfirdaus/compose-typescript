@@ -149,6 +149,22 @@ describe("navigation in the browser", () => {
     expect(html("footer")).toBe("embedded id");
     expect(document.querySelector("p")).toBeNull();
   });
+
+  it("asks for the layout in its language when the host has one page for all unknown addresses", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => { asked.push(decodeURIComponent(url)); return Response.json({ status: 404, layout: { footer: "asked for" } }); });
+    const unknown = async (address: string) => {
+      history.replaceState(null, "", address);
+      document.body.innerHTML = '<div id="app"><p>home</p></div>' +
+        '<script id="compose-typescript-data" type="application/json">{"url":"/404","status":404,"layout":{"footer":"embedded"}}</script>';
+      createApp(options);
+      await settle();
+      return [html("h1"), html("footer")];
+    };
+    expect([await unknown("/not-here"), asked]).toEqual([["not here", "embedded id"], []]);
+    expect(await unknown("/en/not-here")).toEqual(["not here", "asked for en"]);
+    expect(asked).toEqual([expect.stringContaining("/en/404")]);
+  });
 });
 
 describe("links", () => {

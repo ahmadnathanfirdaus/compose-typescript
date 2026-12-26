@@ -214,6 +214,15 @@ describe("redirects and pages made per request", () => {
     expect([location.pathname, text(), browser.length]).toEqual(["/sign-in", "sign in", 2]);
   });
 
+  it("takes the query along, because an exported page cannot see it, unless the new address has one", async () => {
+    for (const [target, arrived] of [["/sign-in", "/sign-in?from=mail#top"], ["/sign-in?new", "/sign-in?new"]]) {
+      vi.stubGlobal("fetch", async () => Response.json({ status: 200, redirect: target }));
+      start({ "./pages/index.ts": home, "./pages/other.ts": { ...other, load: true }, "./pages/sign-in.ts": { default: () => Text("sign in") } }, "/other?from=mail#top");
+      await settle();
+      expect(location.pathname + location.search + location.hash).toBe(arrived);
+    }
+  });
+
   it("gives up when pages redirect to each other", async () => {
     vi.stubGlobal("fetch", async (url: string) => Response.json({ status: 200, redirect: decodeURIComponent(url).includes("/other") ? "/more" : "/other" }));
     start({ "./pages/index.ts": home, "./pages/other.ts": { ...other, load: true }, "./pages/more.ts": { ...other, load: true } });
