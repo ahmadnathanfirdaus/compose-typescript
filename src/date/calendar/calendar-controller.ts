@@ -4,6 +4,7 @@ import { mutableStateOf, type State } from "../../runtime/state.ts";
 import { coerceDateIn, datePartsOf, localDate, plusMonths, startOfMonth, type LocalDate, type Weekday } from "../local-date.ts";
 import type { DisplayedMonth } from "../picker-state.ts";
 import { moveByKey } from "./calendar-math.ts";
+import { screenFrom } from "../../style/breakpoints.ts";
 
 export type CalendarView = "days" | "years" | "months";
 
@@ -36,7 +37,7 @@ export class CalendarController {
 
   /** On narrow screens CSS hides the second month. */
   private get shownMonths(): number {
-    return this.latest.value.monthCount === 2 && globalThis.matchMedia?.("(min-width:48rem)").matches ? 2 : 1;
+    return this.latest.value.monthCount === 2 && globalThis.matchMedia?.(screenFrom("md")).matches ? 2 : 1;
   }
 
   private show(first: LocalDate): void {

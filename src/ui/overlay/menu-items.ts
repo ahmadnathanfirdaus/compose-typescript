@@ -1,14 +1,15 @@
+import { MenuSurface } from "../../basic/overlay/menu-surface.ts";
+import { rememberPresence } from "../../basic/overlay/presence.ts";
+import { rememberSubMenu } from "../../basic/overlay/remember-submenu.ts";
 import type { Content } from "../../runtime/composer.ts";
-import { remember, rememberElementRef, rememberId } from "../../runtime/remember.ts";
-import { mutableStateOf } from "../../runtime/state.ts";
+import { rememberId } from "../../runtime/remember.ts";
 import { Modifier } from "../../style/modifier.ts";
 import { Colors, Typography } from "../../style/theme.ts";
 import { Element, type WithModifier } from "../element.ts";
 import { Icon } from "../media/media.ts";
 import { Text } from "../text/text.ts";
-import { MenuSurface } from "./dropdown-menu.ts";
-import { menuItems } from "./menu-keys.ts";
-import { rememberPresence } from "./presence.ts";
+import { menuLook } from "./dropdown-menu.ts";
+import { floatingMotion } from "./popup-surface.ts";
 import { touchSize } from "./touch-size.ts";
 
 export interface MenuItemLook extends WithModifier {
@@ -82,66 +83,27 @@ export const DropdownMenuGroup = (p: WithModifier & { label: string; hideLabel?:
   });
 };
 
-const OPEN_DELAY = 120;
-const CLOSE_DELAY = 300;
-
 export interface DropdownSubMenuProps extends MenuItemLook {
   /** Text of the item, and the name of the menu it opens. */
   label: string;
 }
 /** An item that opens another menu beside it, or below it on narrow screens. */
 export const DropdownSubMenu = (p: DropdownSubMenuProps, content: Content): void => {
-  const expanded = remember(() => mutableStateOf(false));
-  const trigger = rememberElementRef();
-  const pointer = remember(() => ({ timer: 0, usesKeyboard: false }));
-  const set = (open: boolean, usesKeyboard = false) => {
-    clearTimeout(pointer.timer);
-    pointer.usesKeyboard = usesKeyboard;
-    // Already opened by the mouse: the first item still has to get the focus.
-    if (open && usesKeyboard && expanded.value) menuItems(trigger.current!.parentElement!.querySelector<HTMLElement>("[role=menu]")!)[0]?.focus();
-    expanded.value = open;
-  };
-  const later = (open: boolean, delay: number) => {
-    clearTimeout(pointer.timer);
-    pointer.timer = window.setTimeout(() => set(open), delay);
-  };
-  const isRtl = () => getComputedStyle(trigger.current!).direction === "rtl";
-
-  Element("div", {
-    modifier: Modifier.css({ display: "grid" }),
-    attrs: { role: "none" },
-    on: {
-      // The menu it opens is inside this element, so moving to it is not leaving.
-      pointerenter: (e) => { if (e.pointerType === "mouse" && p.enabled !== false) later(true, OPEN_DELAY); },
-      pointerleave: (e) => { if (e.pointerType === "mouse") later(false, CLOSE_DELAY); },
-      focusout: (e) => {
-        const to = e.relatedTarget as Node | null;
-        if (to && !e.currentTarget.contains(to)) set(false);
-      },
-    },
-  }, () => {
+  const submenu = rememberSubMenu(p.enabled !== false);
+  const expanded = submenu.expanded.value;
+  Element("div", { modifier: Modifier.css({ display: "grid" }), attrs: { role: "none" }, on: submenu.events }, () => {
     Item({
       ...p,
       // A click without a pointer comes from Enter or Space.
-      onClick: (e) => set(true, e.detail === 0),
-      modifier: Modifier.ref(trigger).attr("aria-haspopup", "menu").attr("aria-expanded", String(expanded.value))
-        .on("keydown", (e: KeyboardEvent) => {
-          if (e.key !== (isRtl() ? "ArrowLeft" : "ArrowRight")) return;
-          e.preventDefault();
-          set(true, true);
-        }).then(p.modifier),
+      onClick: (e) => submenu.set(true, e.detail === 0),
+      modifier: submenu.item.attr("aria-haspopup", "menu").attr("aria-expanded", String(expanded)).then(p.modifier),
       trailingIcon: () => Icon("M9 6l6 6-6 6", { size: 16, modifier: atEnd.css({ "box-sizing": "content-box" }) }),
     }, () => Text(p.label));
-    const presence = rememberPresence(expanded.value);
+    const presence = rememberPresence(expanded);
     if (!presence) return;
     MenuSurface({
-      expanded: expanded.value, presence, onDismissRequest: () => set(false), label: p.label, side: "end", gap: 2,
-      takesFocus: () => pointer.usesKeyboard,
-      onKey: (e) => {
-        if (e.key !== (isRtl() ? "ArrowRight" : "ArrowLeft")) return false;
-        set(false);
-        return true;
-      },
+      expanded, presence, onDismissRequest: () => submenu.set(false), label: p.label, side: "end", gap: 2, ...floatingMotion,
+      modifier: menuLook, takesFocus: submenu.takesFocus, onKey: submenu.onMenuKey,
     }, content);
   });
 };

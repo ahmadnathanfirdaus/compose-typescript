@@ -1,5 +1,7 @@
+import { BasicTable } from "../../basic/table/basic-table.ts";
+import { textCss } from "../../basic/text/text-css.ts";
 import { Pagination, type PaginationProps } from "../../paging/pagination.ts";
-import { key, type Content } from "../../runtime/composer.ts";
+import type { Content } from "../../runtime/composer.ts";
 import { Arrangement } from "../../style/arrangement.ts";
 import { Modifier } from "../../style/modifier.ts";
 import { Colors, Typography } from "../../style/theme.ts";
@@ -67,33 +69,22 @@ const TableRegion = <T>(p: TableProps<T>, showsPlaceholders: boolean, modifier?:
     modifier: Modifier.fillMaxWidth().horizontalScroll().then(modifier),
     attrs: { role: "region", "aria-label": p.caption, tabindex: 0 },
   }, () => {
-    Element("table", {}, () => {
-      Text(p.caption, { as: "caption", style: Typography.label, color: Colors.muted, textAlign: "start", modifier: Modifier.padding({ bottom: 8 }) });
-      Element("thead", {}, () => Element("tr", {}, () => {
-        for (const c of p.columns) {
-          key(c.header, () => Element("th", {
-            modifier: cellModifier(c.align, p.verticalAlign).css({ "font-weight": "600", "white-space": "nowrap" }), attrs: { scope: "col" },
-            ...(!c.headerContent && { text: c.header }),
-          }, c.headerContent));
-        }
-      }));
-      Element("tbody", {}, () => {
-        if (showsPlaceholders) return PlaceholderRows(p.loadingRows ?? Math.min(10, p.pagination?.pageSize ?? 5), p.columns.length);
-        for (const row of p.rows) {
-          key(p.rowKey(row), () => Element("tr", {}, () => {
-            p.columns.forEach((c, i) => key(c.header, () => {
-              const cell = cellModifier(c.align, p.verticalAlign).css({ "font-weight": i === 0 ? "600" : "400" });
-              const render = () => {
-                const text = c.cell(row);
-                if (text !== undefined) Text(text);
-              };
-              if (i === 0) Element("th", { modifier: cell, attrs: { scope: "row" } }, render);
-              else Element("td", { modifier: cell }, render);
-            }));
-          }));
-        }
-        if (!p.rows.length && !p.loading && p.empty !== undefined) EmptyRow(p.empty, p.columns.length);
-      });
+    BasicTable({
+      caption: p.caption, rows: showsPlaceholders ? [] : p.rows, rowKey: p.rowKey, captionModifier,
+      columns: p.columns.map((c, i) => ({
+        header: c.header, headerContent: c.headerContent,
+        cell: (row: T) => {
+          const text = c.cell(row);
+          if (text !== undefined) Text(text);
+        },
+        headerModifier: cellModifier(c.align, p.verticalAlign).css({ "font-weight": "600", "white-space": "nowrap" }),
+        cellModifier: cellModifier(c.align, p.verticalAlign).css({ "font-weight": i === 0 ? "600" : "400" }),
+      })),
+      moreRows: () => {
+        if (showsPlaceholders) PlaceholderRows(p.loadingRows ?? Math.min(10, p.pagination?.pageSize ?? 5), p.columns.length);
+        else if (!p.rows.length && !p.loading && p.empty !== undefined) EmptyRow(p.empty, p.columns.length);
+      },
     });
   });
 };
+const captionModifier = Modifier.css(textCss({ style: Typography.label, color: Colors.muted, textAlign: "start", breakWords: true })).padding({ bottom: 8 });

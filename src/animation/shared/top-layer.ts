@@ -1,3 +1,4 @@
+import { inheritedTokens } from "../../style/theme/inherited-tokens.ts";
 import { Colors, Shapes, kebab } from "../../style/theme.ts";
 
 const LAYER: Record<string, string> = {
@@ -29,8 +30,12 @@ export const inheritedStyles = (element: Element): Record<string, string> => {
   if (!around) return {};
   const computed = getComputedStyle(around);
   // Only part of a page can have its own theme, and then it is inside one of these.
-  const names = around.closest("[data-k-through]") ? [...INHERITED, ...THEME] : INHERITED;
-  return Object.fromEntries(names.map((name) => [name, computed.getPropertyValue(name)]).filter(([, value]) => value));
+  const hasOwnTheme = around.closest("[data-k-through]") !== null;
+  const names = hasOwnTheme ? [...INHERITED, ...THEME] : INHERITED;
+  return {
+    ...Object.fromEntries(names.map((name) => [name, computed.getPropertyValue(name)]).filter(([, value]) => value)),
+    ...(hasOwnTheme && inheritedTokens(around)),
+  };
 };
 
 export const setStyles = (element: HTMLElement, styles: Record<string, string>): void => {

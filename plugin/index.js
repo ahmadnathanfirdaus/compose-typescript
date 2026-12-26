@@ -4,6 +4,7 @@ import { checkSources } from "./check-sources.js";
 import { createPackageCheck, findComponentPackages } from "./component-packages.js";
 import { serveDevPages } from "./dev-pages.js";
 import { createErrorOverlay } from "./error-overlay.js";
+import { fontImports } from "./font-imports.js";
 import { analyzeModule, hotFooter } from "./hot-modules.js";
 import { createLazyCode } from "./lazy-code.js";
 import { isPageFile } from "./page-exports.js";
@@ -58,6 +59,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
 
   return [
     stripLogs({ keep: debugLogs }),
+    fontImports(),
     checkSources({ isChecked: (file) => isSource(file) && !isFramework(file) && !file.includes("/node_modules/") }),
     errorOverlay.plugin,
     {
@@ -93,8 +95,12 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
           // This plugin has to see every composable, so Vite must not bundle or skip the framework and packages made with it.
           optimizeDeps: { exclude: packages },
           ssr: { noExternal: packages },
-          // Without the option, everything about the service worker is dropped from the browser bundle.
-          define: { "import.meta.env.COMPOSE_TS_PWA": JSON.stringify(Boolean(pwaOptions && !pwaOptions.remove && (command === "build" || pwaOptions.dev))) },
+          define: {
+            // Exported pages and those of the request handler have their styles in them.
+            "import.meta.env.COMPOSE_TS_PAGES_HAVE_CSS": JSON.stringify(command === "build" && prerender),
+            // Without the option, everything about the service worker is dropped from the browser bundle.
+            "import.meta.env.COMPOSE_TS_PWA": JSON.stringify(Boolean(pwaOptions && !pwaOptions.remove && (command === "build" || pwaOptions.dev))),
+          },
           server: {
             fs: { allow: [searchForWorkspaceRoot(root), FRAMEWORK] },
             // A line in the console leads to the app that wrote it, also when the framework is linked.

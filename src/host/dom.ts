@@ -169,7 +169,8 @@ export class DomHost implements Host {
       if (!stays.has(i)) parent.insertBefore(child, next);
       next = child;
     }
-    // A <select> value can only be applied once its <option>s exist.
-    if (parent.localName === "select") this.syncValue(parent, props?.value);
+    // A <select> value can only be applied once its <option>s exist, which may be in a group.
+    const select = parent.localName === "select" ? parent : parent.localName === "optgroup" ? parent.closest("select") : null;
+    if (select) this.syncValue(select, this.meta.get(select)?.props.value);
   }
 }

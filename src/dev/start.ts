@@ -17,7 +17,8 @@ let isLeaving = false;
 let version = 0;
 
 // Every composable adds several lines to a stack, and Chrome keeps 10. The line in the app would often be missing.
-if (Error.stackTraceLimit < 100) Error.stackTraceLimit = 100;
+const stacks = Error as { stackTraceLimit?: number };
+if ((stacks.stackTraceLimit ?? 100) < 100) stacks.stackTraceLimit = 100;
 
 const IMPORT_FAILED = /dynamically imported module|Importing a module script failed/i;
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

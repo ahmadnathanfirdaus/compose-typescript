@@ -1,3 +1,5 @@
+import { mix } from "./theme/color-mix.ts";
+
 /**
  * Colors are CSS variables, so switching themes does not trigger recomposition.
  * Their values are set through createApp({ theme }), or for part of a page through MaterialTheme.
@@ -9,7 +11,6 @@ const BASE_ROLES = [
 type BaseRole = (typeof BASE_ROLES)[number];
 
 const c = (role: BaseRole) => `var(--k-${kebab(role)})`;
-const mix = (a: string, percent: number, b: string) => `color-mix(in oklab, ${a} ${percent}%, ${b})`;
 
 export const kebab = (s: string): string => s.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
@@ -46,8 +47,9 @@ export const Colors = Object.fromEntries(
 export interface TextStyle {
   fontFamily?: string;
   fontSize?: string;
-  fontWeight?: number;
-  lineHeight?: number;
+  /** A string is a token of a theme, as in theme.text.title. */
+  fontWeight?: number | string;
+  lineHeight?: number | string;
   letterSpacing?: string;
 }
 

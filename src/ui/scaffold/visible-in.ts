@@ -1,7 +1,8 @@
+import type { Breakpoint } from "../../style/breakpoints.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 
-/** The widths of the modifiers with the same name: 640, 768, 1024, and 1280 px. */
-export type Breakpoint = "sm" | "md" | "lg" | "xl";
+export type { Breakpoint };
+/** The widths are those of the modifiers with the same name. createApp({ breakpoints }) can change them. */
 export interface VisibleRange {
   /** Hidden on screens narrower than this. */
   from?: Breakpoint;

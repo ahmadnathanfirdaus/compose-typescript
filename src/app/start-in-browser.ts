@@ -9,16 +9,18 @@ import { matchRoute, notFoundMatch } from "../router/routes.ts";
 import { stripBase } from "../router/urls.ts";
 import { flushSync } from "../runtime/composer.ts";
 import { tell } from "../runtime/failures.ts";
-import { buildBaseCss } from "../style/base-css.ts";
-import { installBrowserStyles } from "../style/css-registry.ts";
+import { buildPageCss, installPageStyles, type PageStyle } from "../style/page-css.ts";
 import type { AppParts } from "./create-app.ts";
 import { applyHead, buildHead } from "./head.ts";
 import { preloadLazy } from "./lazy-composable.ts";
 import { createPayloadFetcher, readEmbeddedPayload } from "./payload.ts";
 import { mount } from "./render.ts";
 
+/** Every page of a finished build brings its styles along, so the code that makes them is left out of the download. */
+const pageCss: (style: PageStyle) => () => string = import.meta.env.COMPOSE_TS_PAGES_HAVE_CSS ? () => () => "" : (style) => () => buildPageCss(style);
+
 export const startInBrowser = async (container: Element, app: AppParts): Promise<void> => {
-  const { i18n, layout, error: ErrorView, theme } = app;
+  const { i18n, layout, error: ErrorView, style } = app;
   const { routes } = app.config;
   const onPageShown = (page: ActivePage) => applyHead(buildHead(page, app), page.locale);
   const config: RouterConfig = { ...app.config, fetchPayload: createPayloadFetcher(i18n), onPageShown };
@@ -56,7 +58,7 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
   payload.layout ??= embedded?.layout;
   const router = new Router(config, match, payload, failure);
 
-  installBrowserStyles(buildBaseCss(theme));
+  installPageStyles(style, pageCss(style));
   router.entries.open(isHydrating);
   router.readPosition();
   mount(container, () => RouterHost(router, layout, ErrorView));

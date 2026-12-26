@@ -3,7 +3,7 @@ import { mutableStateOf } from "../../runtime/state.ts";
 import { Icon } from "../media/media.ts";
 import { FieldIconButton } from "./field-box.ts";
 import { TextField, type TextFieldProps } from "./text-field.ts";
-import { PasswordVisualTransformation } from "./visual-transformation.ts";
+import { PasswordVisualTransformation } from "../../basic/text/visual-transformation.ts";
 
 const EYE = ["M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"];
 const CROSSED = [...EYE, "M4 4l16 16"];

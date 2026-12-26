@@ -5,13 +5,15 @@ import type { ErrorScreen, Layout } from "../router/router-host.ts";
 import { buildRoutes } from "../router/routes.ts";
 import { onErrorReport } from "../runtime/error-report.ts";
 import { setErrorLog, type ErrorHandler } from "../runtime/failures.ts";
-import type { Palette, Theme } from "../style/theme.ts";
+import { setBreakpoints, type Breakpoints } from "../style/breakpoints.ts";
+import type { PageStyle } from "../style/page-css.ts";
+import type { Palette } from "../style/theme.ts";
 import type { HeadConfig, SiteConfig } from "./head.ts";
 import { createServerApp } from "./server-app.ts";
 import { startInBrowser } from "./start-in-browser.ts";
 import type { BuiltFiles, RenderedPage } from "./template.ts";
 
-export interface AppOptions<L = undefined> {
+export interface AppOptions<L = undefined> extends PageStyle {
   /**
    * import.meta.glob("./pages/**\/*.ts") downloads the code of a page when it is opened.
    * With { eager: true } everything is in the first download.
@@ -25,7 +27,8 @@ export interface AppOptions<L = undefined> {
   loadLayout?: (context: { locale: string; signal: AbortSignal }) => Promise<L> | L;
   i18n?: I18nConfig;
   site?: SiteConfig;
-  theme?: Theme;
+  /** Widths of the screen for Modifier.sm() to xl() and everything built on them. Default: 640, 768, 1024, and 1280 */
+  breakpoints?: Breakpoints;
   /** Shown when a page or its data fails to load or the page cannot be composed, also by the server. */
   error?: ErrorScreen;
   /**
@@ -81,7 +84,7 @@ export interface AppParts extends HeadConfig {
   config: RouterConfig;
   layout: Layout<any>;
   loadLayout?: AppOptions<any>["loadLayout"];
-  theme?: Theme;
+  style: PageStyle;
   error?: ErrorScreen;
 }
 
@@ -93,9 +96,10 @@ const HAS_SERVER_CODE = import.meta.env.SSR || !import.meta.env.PROD;
 let stopListening: (() => void) | undefined;
 
 export const createApp = <L = undefined>(options: AppOptions<L>): CreatedApp => {
-  const { pages, layout = (page) => page(), loadLayout, i18n = DEFAULT_I18N, site, theme, error, onError, rendering = "pages" } = options;
+  const { pages, layout = (page) => page(), loadLayout, i18n = DEFAULT_I18N, site, theme, themes, globalStyles, breakpoints, error, onError, rendering = "pages" } = options;
   const routes = buildRoutes(pages, DEFAULT_RENDERING[rendering]);
-  const parts: AppParts = { config: { routes, i18n, hasLayoutData: Boolean(loadLayout) }, layout, loadLayout, i18n, site, theme, error };
+  const parts: AppParts = { config: { routes, i18n, hasLayoutData: Boolean(loadLayout) }, layout, loadLayout, i18n, site, error, style: { theme, themes, globalStyles } };
+  setBreakpoints(breakpoints);
 
   stopListening?.();
   stopListening = onError && onErrorReport((report) => onError(report.error, report));

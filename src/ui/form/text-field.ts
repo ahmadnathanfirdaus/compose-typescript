@@ -1,9 +1,11 @@
-import { DisposableEffect } from "../../runtime/effects.ts";
-import { rememberElementRef, rememberId } from "../../runtime/remember.ts";
+import type { Content } from "../../runtime/composer.ts";
+import { rememberId } from "../../runtime/remember.ts";
 import { Modifier } from "../../style/modifier.ts";
-import { FieldFrame, fieldAria, type FieldProps } from "./field.ts";
+import { BasicTextArea } from "../../basic/text/basic-text-area.ts";
+import { BasicTextField, type BasicTextFieldProps } from "../../basic/text/basic-text-field.ts";
+import type { TextInputBehavior } from "../../basic/text/text-input.ts";
+import { FieldFrame, type FieldProps } from "./field.ts";
 import { bareInput, FieldBox, isDecorated, type FieldDecoration } from "./field-box.ts";
-import { TextInput, type TextInputBehavior } from "./text-input.ts";
 
 interface TextProps extends FieldProps, FieldDecoration, TextInputBehavior {
   placeholder?: string;
@@ -17,7 +19,7 @@ interface TextProps extends FieldProps, FieldDecoration, TextInputBehavior {
   onBlur?: () => void;
 }
 
-/** Ids and attributes that connect the label, the field, and the message below it. */
+/** Ids that connect the label, the field, and the message below it, and what the text itself needs. */
 const rememberFieldParts = (p: TextProps) => {
   const messageId = rememberId("field");
   const inputId = rememberId("field");
@@ -30,41 +32,29 @@ const rememberFieldParts = (p: TextProps) => {
       ...(decorated && { inputId, labelId }),
       ...(p.showCounter && p.maxLength && { counter: { used: p.value.length, max: p.maxLength, counterLabel: p.counterLabel } }),
     },
-    attrs: {
-      name: p.name, placeholder: p.placeholder, required: p.required, disabled: p.enabled === false, readonly: p.readOnly, ...fieldAria(p, messageId),
-      ...(decorated && { id: inputId, "aria-labelledby": p.hideLabel ? null : labelId }),
+    text: {
+      value: p.value, onValueChange: p.onValueChange, visualTransformation: p.visualTransformation, inputTransformation: p.inputTransformation,
+      maxLength: p.maxLength, onKeyEvent: p.onKeyEvent, autofocus: p.autofocus, onFocus: p.onFocus, onBlur: p.onBlur,
+      name: p.name, placeholder: p.placeholder, required: p.required, enabled: p.enabled, readOnly: p.readOnly,
+      label: p.hideLabel ? p.label : undefined, invalid: Boolean(p.error),
+      field: { id: decorated ? inputId : null, labelId: decorated && !p.hideLabel ? labelId : null, messageId: p.error || p.supportingText ? messageId : null },
     },
   };
 };
 
-export interface TextFieldProps extends TextProps {
-  type?: "text" | "email" | "password" | "search" | "tel" | "url" | "number" | "date" | "time";
-  autocomplete?: string;
-  /** Which on-screen keyboard phones show, e.g. "numeric" for prices. */
-  inputMode?: "text" | "numeric" | "decimal" | "tel" | "search" | "email" | "url";
-  onSubmit?: () => void;
-}
-export const TextField = (p: TextFieldProps): void => {
-  const { messageId, frame, attrs } = rememberFieldParts(p);
+const Framed = (p: TextProps, { messageId, frame }: Pick<ReturnType<typeof rememberFieldParts>, "messageId" | "frame">, input: Content): void => {
   FieldFrame(p, messageId, () => {
-    FieldBox({ leadingIcon: p.leadingIcon, trailingIcon: p.trailingIcon, prefix: p.prefix, suffix: p.suffix, variant: p.variant, invalid: Boolean(p.error) }, () => {
-      TextInput({
-        tag: "input", modifier: bareInput(p),
-        value: p.value, onValueChange: p.onValueChange, visualTransformation: p.visualTransformation, inputTransformation: p.inputTransformation,
-        maxLength: p.maxLength, onKeyEvent: p.onKeyEvent, autofocus: p.autofocus,
-        attrs: { ...attrs, type: p.type ?? "text", autocomplete: p.autocomplete, inputmode: p.inputMode },
-        on: {
-          focus: () => p.onFocus?.(),
-          blur: () => p.onBlur?.(),
-          keydown: (e) => {
-            if (e.key !== "Enter" || !p.onSubmit) return;
-            e.preventDefault();
-            p.onSubmit();
-          },
-        },
-      });
-    });
+    FieldBox({ leadingIcon: p.leadingIcon, trailingIcon: p.trailingIcon, prefix: p.prefix, suffix: p.suffix, variant: p.variant, invalid: Boolean(p.error) }, input);
   }, frame);
+};
+
+export interface TextFieldProps extends TextProps, Pick<BasicTextFieldProps, "type" | "autocomplete" | "inputMode" | "onSubmit"> {}
+
+export const TextField = (p: TextFieldProps): void => {
+  const { text, ...parts } = rememberFieldParts(p);
+  Framed(p, parts, () => {
+    BasicTextField({ ...text, type: p.type, autocomplete: p.autocomplete, inputMode: p.inputMode, onSubmit: p.onSubmit, modifier: bareInput(p) });
+  });
 };
 
 export interface TextAreaProps extends TextProps {
@@ -75,28 +65,10 @@ export interface TextAreaProps extends TextProps {
   maxRows?: number;
 }
 
-const heightOf = (rows: number) => `calc(${rows} * 1lh + 20px)`;
-const growing = ({ rows = 1, maxRows }: TextAreaProps) =>
-  Modifier.css({ "field-sizing": "content", resize: "none" }).heightIn({ min: heightOf(rows), max: maxRows && heightOf(maxRows) });
-
 export const TextArea = (p: TextAreaProps): void => {
-  const { messageId, frame, attrs } = rememberFieldParts(p);
-  const ref = rememberElementRef<HTMLTextAreaElement>();
-  FieldFrame(p, messageId, () => {
-    FieldBox({ leadingIcon: p.leadingIcon, trailingIcon: p.trailingIcon, prefix: p.prefix, suffix: p.suffix, variant: p.variant, invalid: Boolean(p.error) }, () => {
-      TextInput({
-        tag: "textarea", inputRef: ref, modifier: bareInput(p).then(p.autoGrow ? growing(p) : Modifier.css({ resize: "vertical" })),
-        value: p.value, onValueChange: p.onValueChange, visualTransformation: p.visualTransformation, inputTransformation: p.inputTransformation,
-        maxLength: p.maxLength, onKeyEvent: p.onKeyEvent, autofocus: p.autofocus,
-        attrs: { ...attrs, rows: p.rows ?? (p.autoGrow ? 1 : 4) },
-        on: { focus: () => p.onFocus?.(), blur: () => p.onBlur?.() },
-      });
-    });
-  }, frame);
-  DisposableEffect(p.autoGrow, p.value, () => {
-    const el = ref.current;
-    if (!p.autoGrow || !el || globalThis.CSS?.supports?.("field-sizing", "content")) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
+  const { text, ...parts } = rememberFieldParts(p);
+  const modifier = p.autoGrow ? bareInput(p) : bareInput(p).then(Modifier.css({ resize: "vertical" }));
+  Framed(p, parts, () => {
+    BasicTextArea({ ...text, rows: p.rows, autoGrow: p.autoGrow, maxRows: p.maxRows, verticalPadding: 20, modifier });
   });
 };

@@ -1,9 +1,9 @@
+import { SheetState } from "../../basic/overlay/sheet-state.ts";
 import type { Content } from "../../runtime/composer.ts";
 import { remember, rememberElementRef } from "../../runtime/remember.ts";
 import { Modifier } from "../../style/modifier.ts";
 import { Element, type WithModifier } from "../element.ts";
 import { SheetBody, SheetHandle, sheetLook } from "./sheet-parts.ts";
-import { SheetState } from "./sheet-state.ts";
 
 export interface BottomSheetScaffoldProps extends WithModifier {
   sheetContent: Content;

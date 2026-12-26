@@ -1,10 +1,9 @@
+import { BasicTab, BasicTabList, BasicTabPanel, BasicTabs } from "../../basic/choice/tabs.ts";
 import { key } from "../../runtime/composer.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
 import { remember, rememberElementRef, rememberId } from "../../runtime/remember.ts";
 import { Modifier } from "../../style/modifier.ts";
-import { pressReset } from "../content/pressable.ts";
-import { Element, type WithModifier } from "../element.ts";
-import { Row } from "../layout/flex.ts";
+import type { WithModifier } from "../element.ts";
 import { revealTab, tabContent, tabLook, tabRowLook, type TabContent, type TabsLook } from "./tab-item.ts";
 
 export type { TabContent, TabsLook, TabsVariant } from "./tab-item.ts";
@@ -19,42 +18,27 @@ export interface TabsProps<Id extends string> extends WithModifier, TabsLook {
   selected: Id;
   onSelect: (id: Id) => void;
 }
+const ROW = Modifier.css({ display: "flex", "flex-direction": "row", "align-items": "flex-start" });
+
 /** Left/right arrows, Home, and End move between tabs, following the WAI-ARIA pattern. For tabs that are pages, use NavigationTabs. */
 export const Tabs = <Id extends string>(p: TabsProps<Id>, panel: (id: Id) => void): void => {
   const id = rememberId("tabs");
   const listRef = rememberElementRef();
   const shown = remember(() => ({ before: false }));
-  const move = (e: KeyboardEvent) => {
-    const usable = p.tabs.filter((t) => t.enabled !== false);
-    const at = usable.findIndex((t) => t.id === p.selected);
-    const last = usable.length - 1;
-    const rtl = e.key.startsWith("Arrow") && getComputedStyle(listRef.current!).direction === "rtl";
-    const [forward, back] = rtl ? ["ArrowLeft", "ArrowRight"] : ["ArrowRight", "ArrowLeft"];
-    const next = { [forward]: at === last ? 0 : at + 1, [back]: at <= 0 ? last : at - 1, Home: 0, End: last }[e.key];
-    if (next === undefined || !usable[next]) return;
-    e.preventDefault();
-    p.onSelect(usable[next].id);
-    listRef.current?.querySelectorAll<HTMLElement>("[role=tab]")[p.tabs.indexOf(usable[next])].focus();
-  };
-  Row({ modifier: tabRowLook.attr("role", "tablist").semantics(p.label).on("keydown", move).ref(listRef).then(p.modifier) }, () => {
-    for (const tab of p.tabs) {
-      const active = tab.id === p.selected;
-      const { enabled = true } = tab;
-      key(tab.id, () => Element("button", {
-        modifier: pressReset().then(tabLook(active, enabled, p))
-          .attrs({ "aria-label": tab.contentDescription ?? (p.hideLabels ? tab.label : undefined), title: p.hideLabels ? tab.label : undefined }),
-        attrs: {
-          type: "button", role: "tab", id: `${id}-tab-${tab.id}`, "aria-selected": String(active),
-          "aria-controls": `${id}-panel`, tabindex: active ? 0 : -1, disabled: !enabled,
-        },
-        on: { click: () => p.onSelect(tab.id) },
-      }, () => tabContent(tab, active, p)));
-    }
+  BasicTabs({ id, selected: p.selected, onSelect: p.onSelect }, () => {
+    BasicTabList({ label: p.label, modifier: ROW.then(tabRowLook).ref(listRef).then(p.modifier) }, () => {
+      for (const tab of p.tabs) {
+        const { enabled = true } = tab;
+        const title = p.hideLabels ? tab.label : undefined;
+        key(tab.id, () => BasicTab({
+          id: tab.id, enabled, contentDescription: tab.contentDescription ?? title,
+          modifier: tabLook(tab.id === p.selected, enabled, p).attrs({ title, "aria-controls": `${id}-panel` }),
+        }, ({ isSelected }) => tabContent(tab, isSelected, p)));
+      }
+    });
+    // One element for every panel, so its id does not change.
+    BasicTabPanel({ modifier: Modifier.fillMaxWidth().id(`${id}-panel`) }, panel);
   });
-  Element("div", {
-    modifier: Modifier.fillMaxWidth(),
-    attrs: { role: "tabpanel", id: `${id}-panel`, "aria-labelledby": `${id}-tab-${p.selected}`, tabindex: 0 },
-  }, () => key(p.selected, () => panel(p.selected)));
   DisposableEffect(p.selected, () => {
     revealTab(listRef.current, shown.before);
     shown.before = true;

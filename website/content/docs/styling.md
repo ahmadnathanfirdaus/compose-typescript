@@ -35,13 +35,22 @@ When two parts of a chain set the same property, the later one wins.
 
 ### Screen widths and states
 
-`sm`, `md`, `lg`, and `xl` apply from 640, 768, 1024, and 1280 px on. `hover`, `focus`, and `active` apply in that state. They cannot be nested.
+`sm`, `md`, `lg`, and `xl` apply from 640, 768, 1024, and 1280 px on, unless `createApp({ breakpoints })` says otherwise. `hover`, `focus`, and `active` apply in that state. They cannot be nested.
 
 ```ts
 const title = Modifier.padding(16).md((m) => m.padding(32)).hover((m) => m.color(Colors.primary));
 ```
 
 This is CSS, so exported HTML is right on every screen without a script. `visibleIn({ from: "md" })` shows something at some widths only.
+
+### More states
+`disabled`, `checked`, `indeterminate`, `selected`, `expanded`, `invalid`, `focusWithin`, and `dark` work like `hover`. When two set the same property, the later one in this list wins: widths, dark, hover, focus, active, expanded, checked, indeterminate, selected, invalid, focusWithin, disabled.
+
+### Modifiers of your own
+```ts
+export const Modifier = extendModifier({ card: (m, corner = 12) => m.padding(16).borderRadius(corner) });
+```
+Give a parameter without a default its type, and `m` too: `tinted: (m: ModifierChain, color: string) => m.background(color)`.
 
 ## How it becomes CSS
 
@@ -93,3 +102,40 @@ The page follows the device. `setColorMode("dark")` overrides that and remembers
 ### For a part of the page
 
 `MaterialTheme` takes the same options and applies them to what is inside. There is an example on the page about [providers](/components/composition).
+
+## A theme of your own
+`defineTheme` gives names to the values of your app. Each one becomes a CSS variable, so a change runs no composable.
+
+```ts
+export const { theme, ThemeScope } = defineTheme({
+  colors: {
+    paper: { light: "#fff", dark: "#111" },
+    ink: { light: "#111", dark: "#eee" },
+    soft: (t) => mix(t.colors.ink, 8, t.colors.paper),
+  },
+  fonts: { text: { family: "Inter", files: [inter], fallback: "sans-serif" } },
+  text: { title: { font: "text", size: "clamp(1.5rem, 4vw, 2.5rem)", weight: 700, line: 1.2 } },
+  space: { s: 8, m: 16 },
+  groups: { widths: { page: 960 } },
+  page: { background: "paper", color: "ink" },
+});
+createApp({ pages, theme });
+```
+
+Numbers mean px, and milliseconds in `motion`. Write a text for a number without a unit: `layers: { top: "10" }`.
+`page` says how the page looks where nothing else is said. `moreContrast` holds values for people who asked their device for more contrast.
+Two themes on one page need a different `name`.
+
+### Other values inside
+```ts
+import { ThemeScope } from "./theme.ts";
+
+ThemeScope({ mode: "dark", colors: { paper: "navy" } }, () => Hero());
+```
+Dialogs, menus, and tooltips opened inside follow it. It takes no room. Inside a paragraph or a table pass `as: "span"` or `as: "tbody"`.
+
+### Fonts
+`import inter from "./inter.woff2?font"` reads the weights and sizes of the file. Text shows at once in a font of the device that is stretched to the same width, so nothing jumps. For several subsets, give each file its `unicodeRange`: a page asks early only for those it has letters for.
+
+### Plain tags
+`globalStyles: { a: { color: theme.colors.ink }, "::selection": { background: "gold" } }`. Every Modifier wins from them.

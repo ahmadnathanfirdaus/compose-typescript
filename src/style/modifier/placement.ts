@@ -21,7 +21,7 @@ export class PlacementModifier extends AppearanceModifier {
   position(v: "relative" | "absolute" | "fixed" | "sticky", inset: Omit<Sides, "horizontal" | "vertical"> = {}) {
     return this.css({ position: v, ...Object.fromEntries(Object.entries(inset).map(([k, x]) => [k, px(x as Size)])) });
   }
-  zIndex(v: number) { return this.css({ "z-index": String(v) }); }
+  zIndex(v: number | string) { return this.css({ "z-index": String(v) }); }
   /** Number of columns to span inside a Grid. */
   gridSpan(columns: number) { return this.css({ "grid-column": `span ${columns}` }); }
 }

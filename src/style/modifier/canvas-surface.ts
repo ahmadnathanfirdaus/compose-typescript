@@ -1,3 +1,4 @@
+import { MODE_ATTRIBUTE } from "../theme/modes.ts";
 import type { LayoutSize } from "./bounds.ts";
 import { runLive } from "./live.ts";
 import type { PointerOffset } from "./pointer-input.ts";
@@ -76,6 +77,12 @@ export const paintCanvas = (canvas: HTMLCanvasElement, draw: DrawBlock): (() => 
   resize.observe(canvas);
   const theme = new MutationObserver(live.refresh);
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  // A part of the page can have its own colors. Behind the content, the canvas is in a shadow root.
+  const root = canvas.getRootNode();
+  let scope = (root instanceof ShadowRoot ? root.host : canvas).closest("[data-k-through]");
+  for (; scope; scope = scope.parentElement?.closest("[data-k-through]") ?? null) {
+    theme.observe(scope, { attributes: true, attributeFilter: ["style", "class", MODE_ATTRIBUTE] });
+  }
   const controller = new AbortController();
   const { signal } = controller;
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", live.refresh, { signal });

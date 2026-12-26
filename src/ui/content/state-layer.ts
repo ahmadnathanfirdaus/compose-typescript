@@ -1,5 +1,6 @@
-import { widgetCss } from "../../style/css-registry.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
+
+export { touchTarget } from "../../basic/choice/touch-target.ts";
 
 const tint = (percent: number) => `inset 0 0 0 999px color-mix(in srgb, currentColor ${percent}%, transparent)`;
 
@@ -15,14 +16,4 @@ export const stateLayer = (enabled = true, shadow?: string): ModifierChain => {
   const layer = (percent: number) => (shadow ? `${shadow}, ${tint(percent)}` : tint(percent));
   return Modifier.css({ cursor: "pointer" }).transition(`box-shadow 120ms ease, background-color 120ms ease, color 120ms ease`)
     .hover((m) => m.shadow(layer(8))).focus((m) => m.shadow(layer(10))).active((m) => m.shadow(layer(14)));
-};
-
-const useTouchCss = widgetCss("touch-target", [
-  "[data-k-touch]{position:relative}",
-  `[data-k-touch]::after{content:"";position:absolute;inset:min(0px,calc(50% - 22px))}`,
-]);
-/** Lets small controls look small while the area that reacts to a finger is still 44px. Call it while composing. */
-export const touchTarget = (): ModifierChain => {
-  useTouchCss();
-  return Modifier.attr("data-k-touch", "");
 };

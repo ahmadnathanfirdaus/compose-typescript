@@ -57,10 +57,30 @@ export class ModifierCore {
     return block(this.copy({ condition })).copy({ condition: "base" });
   }
 
+  /** While the pointer is over it. Not for something switched off that also has a disabled() look. */
   hover(b: (m: this) => this) { return this.when("hover", b); }
+  /** While it has the focus and should show it, which is mostly for people who use the keyboard. */
   focus(b: (m: this) => this) { return this.when("focus", b); }
+  /** While it is pressed. Not for something switched off that also has a disabled() look. */
   active(b: (m: this) => this) { return this.when("active", b); }
-  /** Screens >= 640px */
+  /** While it is open, or has opened something: aria-expanded, or the open attribute of <details> and <dialog>. */
+  expanded(b: (m: this) => this) { return this.when("expanded", b); }
+  /** While it is checked or pressed in: a checkbox, a radio button, aria-checked, or aria-pressed. */
+  checked(b: (m: this) => this) { return this.when("checked", b); }
+  /** While a checkbox is neither on nor off. */
+  indeterminate(b: (m: this) => this) { return this.when("indeterminate", b); }
+  /** While it is the chosen one: aria-selected, or aria-current. */
+  selected(b: (m: this) => this) { return this.when("selected", b); }
+  /** While what it holds is wrong: aria-invalid. */
+  invalid(b: (m: this) => this) { return this.when("invalid", b); }
+  /** While something inside has the focus and should show it. */
+  focusWithin(b: (m: this) => this) { return this.when("focusWithin", b); }
+  /** While it is switched off. Beats every other state. */
+  disabled(b: (m: this) => this) { return this.when("disabled", b); }
+  /** In dark mode: that of the device, the one chosen with setColorMode(), or the one of the ThemeScope around it. */
+  dark(b: (m: this) => this) { return this.when("dark", b); }
+
+  /** Screens >= 640px, or what createApp({ breakpoints }) says */
   sm(b: (m: this) => this) { return this.when("sm", b); }
   /** Screens >= 768px */
   md(b: (m: this) => this) { return this.when("md", b); }
@@ -144,9 +164,11 @@ export class ModifierCore {
     const registry = currentRegistry();
     const { decls, inline, live, attributes, events, attachments, ref } = this.data;
     const classes: string[] = [];
+    let hasDisabledLook = false;
+    for (const k of decls.keys()) hasDisabledLook ||= k.startsWith("disabled|");
     for (const [k, value] of decls) {
       const i = k.indexOf("|");
-      classes.push(registry.classFor(k.slice(0, i) as Condition, k.slice(i + 1), value));
+      classes.push(registry.classFor(k.slice(0, i) as Condition, k.slice(i + 1), value, hasDisabledLook));
     }
     return {
       classes,

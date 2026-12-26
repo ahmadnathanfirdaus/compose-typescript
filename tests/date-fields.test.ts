@@ -185,7 +185,7 @@ describe("DatePickerField", () => {
   });
 
   it("comes from the bottom of a phone", () => {
-    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width"), addEventListener: () => {}, removeEventListener: () => {} }));
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.startsWith("not all and (min-width:40rem)"), addEventListener: () => {}, removeEventListener: () => {} }));
     field();
     click(named("Open calendar"));
     expect($<HTMLDialogElement>("dialog").open).toBe(true);

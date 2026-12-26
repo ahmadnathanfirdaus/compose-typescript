@@ -1,13 +1,17 @@
-import { defaultDark, defaultLight, defaultMotion, defaultShapes, DERIVED, kebab, type Palette, type Theme } from "./theme.ts";
+import { mix } from "./theme/color-mix.ts";
+import { MODE_CSS } from "./theme/modes.ts";
+import { tokenRules, tokenValue, type TokenValue } from "./theme/token-value.ts";
+import { defaultDark, defaultLight, defaultMotion, defaultShapes, DERIVED, kebab, type ColorRole, type Palette, type Theme } from "./theme.ts";
 
-const declare = (prefix: string, values: Record<string, string>) =>
-  Object.entries(values).map(([name, v]) => `--k-${prefix}${kebab(name)}:${v}`).join(";");
-const variables = (palette: Palette, scheme: "light" | "dark") =>
-  `${declare("", palette)};color-scheme:${scheme}`;
+const tokens = (prefix: string, values: Record<string, string>): [string, TokenValue][] =>
+  Object.entries(values).map(([name, v]) => [`--k-${prefix}${kebab(name)}`, tokenValue(v)]);
 
-/** Only what differs. */
-const changes = (palette: Palette, from: Palette) =>
-  declare("", Object.fromEntries(Object.entries(palette).filter(([role, v]) => from[role as keyof Palette] !== v)));
+/** A color that only one mode has is mixed from the others in the other mode. */
+const colors = (light: Partial<Palette>, dark: Partial<Palette>): [string, TokenValue][] =>
+  ([...new Set([...Object.keys(light), ...Object.keys(dark)])] as ColorRole[]).map((role) => {
+    const mixed = DERIVED[role as keyof typeof DERIVED];
+    return [`--k-${kebab(role)}`, tokenValue(light[role] ?? mixed, dark[role] ?? mixed)];
+  });
 
 const RESET =
   `*,*::before,*::after{box-sizing:border-box}` +
@@ -29,8 +33,7 @@ const HELPERS =
   `dialog::backdrop{background:rgb(0 0 0/.5)}html:has(dialog[open]){overflow:hidden}`;
 
 /** For people who asked their device for more contrast: quiet text gets closer to normal text, and every line can be seen. */
-const strong = (palette: Palette): Palette =>
-  ({ ...palette, muted: `color-mix(in oklab, ${palette.muted} 35%, ${palette.onSurface})`, outline: palette.muted, outlineVariant: palette.muted });
+const strong = ({ muted, onSurface }: Palette): Partial<Palette> => ({ muted: mix(muted, 35, onSurface), outline: muted, outlineVariant: muted });
 
 // Animations only run when the user has not asked for reduced motion.
 const MOTION =
@@ -47,16 +50,13 @@ const MOTION =
 export const buildBaseCss = (theme: Theme = {}): string => {
   const light = { ...defaultLight, ...theme.light };
   const dark = { ...defaultDark, ...theme.dark };
-  const forModes = (l: string, d: string) =>
-    `:root{${l}}@media (prefers-color-scheme:dark){:root{${d}}}:root[data-theme=light]{${l}}:root[data-theme=dark]{${d}}`;
-  const shared = [
-    declare("", DERIVED), declare("shape-", { ...defaultShapes, ...theme.shapes }), declare("motion-", { ...defaultMotion, ...theme.motion }),
-  ].join(";");
   const body = theme.fontFamily ?? "system-ui,sans-serif";
-  return `@layer k.reset{${RESET}` +
-    `:root{--k-font-body:${body};--k-font-heading:${theme.headingFontFamily ?? body};${shared}}` +
-    forModes(variables(light, "light"), variables(dark, "dark")) +
-    `@media (prefers-contrast:more){${forModes(changes(strong(light), light), changes(strong(dark), dark))}}` +
+  const values = new Map([
+    ...tokens("font-", { body, heading: theme.headingFontFamily ?? body }), ...tokens("", DERIVED), ...colors(light, dark),
+    ...tokens("shape-", { ...defaultShapes, ...theme.shapes }), ...tokens("motion-", { ...defaultMotion, ...theme.motion }),
+  ]);
+  return `@layer k.reset{${RESET}${MODE_CSS}${tokenRules(values)}` +
+    `@media (prefers-contrast:more){${tokenRules(new Map(colors(strong(light), strong(dark))))}}` +
     `body{background:var(--k-background);color:var(--k-on-surface);font-family:var(--k-font-body);line-height:1.5}` +
     `${HELPERS}${MOTION}}`;
 };

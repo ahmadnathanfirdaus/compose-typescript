@@ -31,6 +31,10 @@ export const SECTIONS: NavigationSection[] = [
     }),
   },
   {
+    title: "Basic components",
+    pages: pages("components", { "basic-text": "Text and fields", "basic-choices": "Buttons and choices", "basic-overlays": "Overlays and tables" }),
+  },
+  {
     title: "Components",
     pages: [
       { path: "/components", label: "All components" },

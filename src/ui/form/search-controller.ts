@@ -1,13 +1,13 @@
 import type { ElementRef } from "../../host/types.ts";
 import { flushSync } from "../../runtime/composer.ts";
 import type { State } from "../../runtime/state.ts";
-import { addBackEntry } from "../overlay/back-entry.ts";
-import { isTopLayer, pushLayer } from "../overlay/layers.ts";
-import { lockPageScroll } from "../overlay/page-scroll.ts";
+import { screenFrom } from "../../style/breakpoints.ts";
+import { addBackEntry } from "../../basic/overlay/back-entry.ts";
+import { isTopLayer, pushLayer } from "../../basic/overlay/layers.ts";
+import { lockPageScroll } from "../../basic/overlay/page-scroll.ts";
 
 /** Screens from this width on, named like the methods of Modifier. */
 export type SearchWidth = "sm" | "md" | "lg";
-const WIDTH = { sm: "40rem", md: "48rem", lg: "64rem" };
 
 interface Latest {
   expanded: boolean;
@@ -23,7 +23,7 @@ export class SearchController {
   constructor(private readonly latest: State<Latest>) {}
 
   private get isCovering(): boolean {
-    return !matchMedia(`(min-width:${WIDTH[this.latest.value.inlineFrom ?? "sm"]})`).matches;
+    return !matchMedia(screenFrom(this.latest.value.inlineFrom ?? "sm")).matches;
   }
 
   /** Phones only show the keyboard when the focus moves within the tap itself. */

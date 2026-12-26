@@ -1,3 +1,7 @@
+import { BasicCheckbox } from "../../basic/choice/checkbox.ts";
+import { BasicRadio, BasicRadioGroup } from "../../basic/choice/radio.ts";
+import { BasicSelect } from "../../basic/choice/select.ts";
+import { BasicSlider } from "../../basic/choice/slider.ts";
 import { forcedShape } from "../../style/forced-colors.ts";
 import { key } from "../../runtime/composer.ts";
 import { rememberId } from "../../runtime/remember.ts";
@@ -32,14 +36,12 @@ export const Select = (p: SelectProps): void => {
 };
 
 const SelectControl = (p: SelectProps, messageId: string): void => {
-  Element("select", {
-    modifier: fieldLook(Boolean(p.error)).padding({ right: 40 }).css({ appearance: "none", cursor: "pointer" }),
-    value: p.value,
-    attrs: { name: p.name, required: p.required, disabled: p.enabled === false, ...fieldAria(p, messageId) },
-    on: { change: (e) => p.onValueChange(e.currentTarget.value) },
-  }, () => {
-    if (p.placeholder) Element("option", { attrs: { value: "" }, text: p.placeholder });
-    for (const o of p.options) key(o.value, () => Element("option", { attrs: { value: o.value }, text: o.label }));
+  const aria = fieldAria(p, messageId);
+  BasicSelect({
+    value: p.value, onValueChange: p.onValueChange, options: p.options, placeholder: p.placeholder,
+    name: p.name, required: p.required, enabled: p.enabled, contentDescription: aria["aria-label"] ?? undefined,
+    modifier: fieldLook(Boolean(p.error)).padding({ right: 40 }).css({ appearance: "none", cursor: "pointer" })
+      .attrs({ "aria-invalid": aria["aria-invalid"] ?? undefined, "aria-describedby": aria["aria-describedby"] ?? undefined }),
   });
   Icon("M6 9l6 6 6-6", { size: 18, modifier: Modifier.margin({ right: 12 }).css({ "pointer-events": "none" }) });
 };
@@ -60,11 +62,9 @@ export interface CheckboxProps extends WithModifier {
 export const Checkbox = (p: CheckboxProps): void => {
   useTouchCss();
   Element("label", { modifier: choiceRow.then(p.modifier) }, () => {
-    Element("input", {
-      modifier: choiceInput,
-      checked: p.checked,
-      attrs: { type: "checkbox", name: p.name, disabled: p.enabled === false, "aria-label": p.hideLabel ? p.label : null },
-      on: { change: (e) => p.onCheckedChange(e.currentTarget.checked) },
+    BasicCheckbox({
+      checked: p.checked, onCheckedChange: p.onCheckedChange, name: p.name, enabled: p.enabled,
+      contentDescription: p.hideLabel ? p.label : undefined, modifier: choiceInput,
     });
     if (!p.hideLabel) Text(p.label);
   });
@@ -79,18 +79,12 @@ export interface RadioGroupProps extends WithModifier {
 }
 export const RadioGroup = (p: RadioGroupProps): void => {
   useTouchCss();
-  const name = rememberId("radio");
-  Element("fieldset", { modifier: p.modifier, attrs: { disabled: p.enabled === false } }, () => {
+  BasicRadioGroup({ value: p.value, onValueChange: p.onValueChange, enabled: p.enabled, modifier: p.modifier }, () => {
     Text(p.label, { as: "legend", style: Typography.label, modifier: Modifier.padding({ bottom: 6 }) });
     Row({ wrap: true, horizontalArrangement: Arrangement.spacedBy(16) }, () => {
       for (const o of p.options) {
         key(o.value, () => Element("label", { modifier: choiceRow }, () => {
-          Element("input", {
-            modifier: choiceInput,
-            checked: o.value === p.value,
-            attrs: { type: "radio", name, value: o.value },
-            on: { change: () => p.onValueChange(o.value) },
-          });
+          BasicRadio({ value: o.value, modifier: choiceInput });
           Text(o.label);
         }));
       }
@@ -151,14 +145,10 @@ export const Slider = (p: SliderProps): void => {
       Text(p.label, { style: Typography.label });
       Text(valueText, { style: Typography.label, modifier: Modifier.css({ "font-variant-numeric": "tabular-nums" }) });
     });
-    Element("input", {
+    BasicSlider({
+      value: p.value, onValueChange: p.onValueChange, min: p.min, max: p.max, step: p.step, enabled: p.enabled,
+      contentDescription: p.label, valueText: () => valueText,
       modifier: Modifier.fillMaxWidth().height(28).css({ "accent-color": Colors.primary, margin: "0", cursor: "pointer" }),
-      attrs: {
-        type: "range", min: p.min ?? 0, max: p.max ?? 100, step: p.step ?? 1, disabled: p.enabled === false,
-        "aria-label": p.label, "aria-valuetext": valueText,
-      },
-      value: String(p.value),
-      on: { input: (e) => p.onValueChange(Number(e.currentTarget.value)) },
     });
   });
 };

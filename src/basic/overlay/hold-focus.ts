@@ -1,0 +1,22 @@
+const CONTROLS = "a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex='0']";
+
+/** Moves the focus into a popup, and back to where it was. */
+export const holdFocus = (popup: HTMLElement, before: Element | null): (() => void) => {
+  const focused = before as HTMLElement | null;
+  const parent = popup.parentElement;
+  // Safari does not focus a button on click, so look for the button that opened this.
+  const opener = parent?.contains(focused) ? focused : parent?.querySelector<HTMLElement>(":scope > [aria-haspopup=dialog]") ?? focused;
+  const first = popup.querySelector<HTMLElement>("[autofocus]") ?? popup.querySelector<HTMLElement>(CONTROLS) ?? popup;
+  first.focus({ preventScroll: true });
+  return () => {
+    if (popup.contains(document.activeElement)) opener?.focus({ preventScroll: true });
+  };
+};
+
+/** For a popup that holds the focus: Tab past the last control goes on with the page, so the popup is no longer needed. */
+export const closeWhenLeft = (expanded: boolean, onDismiss: () => void) => ({
+  focusout: (e: FocusEvent) => {
+    const to = e.relatedTarget as Node | null;
+    if (expanded && to && !(e.currentTarget as HTMLElement).contains(to)) onDismiss();
+  },
+});

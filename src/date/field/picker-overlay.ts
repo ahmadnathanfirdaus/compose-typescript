@@ -2,13 +2,14 @@ import type { ElementRef } from "../../host/types.ts";
 import type { Content } from "../../runtime/composer.ts";
 import { mutableStateOf } from "../../runtime/state.ts";
 import { Alignment } from "../../style/arrangement.ts";
+import { screenFrom } from "../../style/breakpoints.ts";
 import { Modifier } from "../../style/modifier.ts";
 import { Column } from "../../ui/layout/flex.ts";
 import { ModalBottomSheet } from "../../ui/overlay/modal-bottom-sheet.ts";
 import { Popup } from "../../ui/overlay/popup.ts";
 
 /** Phones, also when they are held sideways. */
-const SMALL_SCREEN = "(max-width:39.99rem),(max-height:31rem)";
+const smallScreen = () => `not all and ${screenFrom("sm")},(max-height:31rem)`;
 
 /** Opens a picker next to its field, or from the bottom of a small screen. */
 export class PickerOverlayState {
@@ -22,7 +23,7 @@ export class PickerOverlayState {
   })();
 
   readonly open = (): void => {
-    this.kind.value = globalThis.matchMedia?.(SMALL_SCREEN).matches ? "sheet" : "popup";
+    this.kind.value = globalThis.matchMedia?.(smallScreen()).matches ? "sheet" : "popup";
     this.isOpen.value = true;
   };
   readonly close = (): void => { this.isOpen.value = false; };

@@ -9,7 +9,7 @@ import { IconButton } from "../button/button.ts";
 import { Element, type WithModifier } from "../element.ts";
 import { Icon } from "../media/media.ts";
 import { useTouchCss } from "../overlay/touch-size.ts";
-import { ComboboxState, LocalCombobox } from "./combobox-state.ts";
+import { ComboboxState, LocalCombobox } from "../../basic/overlay/combobox-state.ts";
 import { FieldIconButton, useFieldCss } from "./field-box.ts";
 import { OptionRow } from "./option-row.ts";
 import { SearchController, type SearchWidth } from "./search-controller.ts";

@@ -67,3 +67,24 @@ declare const Entry: (line: string) => void;
 declare const cart: object;
 declare const item: object;
 declare const error: unknown;
+/** The pages about Basic components and themes. */
+declare module "*/theme.ts" {
+  export const ThemeScope: (changes: { mode?: "light" | "dark"; colors?: Record<string, string> }, content: () => void) => void;
+}
+declare const inter: import("compose-typescript").FontFile;
+declare const Hero: () => void;
+declare const checked: boolean;
+declare const onCheckedChange: (checked: boolean) => void;
+declare const value: string;
+declare const onValueChange: (value: string) => void;
+declare const options: { value: string; label: string }[];
+declare const CHECKED: string;
+declare const EMPTY: string;
+declare const ARROW: string;
+declare const isOpen: import("compose-typescript").MutableState<boolean>;
+declare const onDismissRequest: () => void;
+declare const people: { id: number; name: string; age: string }[];
+declare const average: string;
+declare const sort: import("compose-typescript").MutableState<import("compose-typescript").TableSort | null>;
+declare const emailError: string | undefined;
+declare const city: import("compose-typescript").MutableState<string>;

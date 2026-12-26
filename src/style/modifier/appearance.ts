@@ -10,7 +10,7 @@ export class AppearanceModifier extends SizeModifier {
   border(width: Size, color: string, style = "solid") { return this.css({ border: `${px(width)} ${style} ${color}` }); }
   borderRadius(v: Size) { return this.css({ "border-radius": px(v) }); }
   shadow(v: string) { return this.css({ "box-shadow": v }); }
-  alpha(v: number) { return this.css({ opacity: String(v) }); }
+  alpha(v: number | string) { return this.css({ opacity: String(v) }); }
   /** Cuts off what sticks out. The shape is a corner size (Shapes.medium, "50%") or a CSS path: { path: "polygon(...)" }. */
   clip(shape?: Size | { path: string }) {
     if (typeof shape === "object") return this.css({ "clip-path": shape.path });

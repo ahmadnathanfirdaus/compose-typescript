@@ -1,3 +1,4 @@
+import { BasicDisclosure } from "../../basic/choice/disclosure.ts";
 import type { Content } from "../../runtime/composer.ts";
 import { Modifier } from "../../style/modifier.ts";
 import { Colors, Typography, type TextStyle } from "../../style/theme.ts";
@@ -14,17 +15,14 @@ export interface AccordionProps extends WithModifier {
 }
 /** Uses <details>, so it opens without JavaScript. */
 export const Accordion = (p: AccordionProps, content: Content): void => {
-  Element("details", {
+  BasicDisclosure({
+    group: p.group, initiallyExpanded: p.initiallyOpen,
     modifier: Modifier.fillMaxWidth().css({ "border-bottom": `1px solid ${Colors.outline}` }).then(p.modifier),
-    attrs: { name: p.group, open: p.initiallyOpen },
-  }, () => {
-    Element("summary", {
-      modifier: Modifier.css({ display: "flex", "justify-content": "space-between", "align-items": "center", gap: "16px" })
-        .padding({ vertical: 18 }).hover((m) => m.color(Colors.primary)),
-    }, () => {
+    headerModifier: Modifier.css({ display: "flex", "justify-content": "space-between", "align-items": "center", gap: "16px" })
+      .padding({ vertical: 18 }).hover((m) => m.color(Colors.primary)),
+    header: () => {
       Text(p.title, { style: p.titleStyle ?? Typography.title });
       Icon("M6 9l6 6 6-6", { modifier: Modifier.attr("data-k-chevron", "") });
-    });
-    Element("div", { modifier: Modifier.padding({ bottom: 20 }) }, content);
-  });
+    },
+  }, () => Element("div", { modifier: Modifier.padding({ bottom: 20 }) }, content));
 };

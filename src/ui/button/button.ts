@@ -1,9 +1,9 @@
+import { emitButton, emitLoadingLabel, type PressProps } from "../../basic/choice/button.ts";
 import { emit, type Content } from "../../runtime/composer.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import { Colors } from "../../style/theme.ts";
 import { stateLayer, touchTarget } from "../content/state-layer.ts";
 import { shadowOf } from "../content/elevation.ts";
-import type { WithModifier } from "../element.ts";
 
 export type ButtonVariant = "filled" | "tonal" | "elevated" | "outlined" | "text";
 export type ButtonSize = "small" | "medium" | "large";
@@ -53,19 +53,7 @@ export const ButtonDefaults = {
   },
 };
 
-/** What Button and IconButton share. */
-interface PressProps extends WithModifier {
-  onClick?: () => void;
-  enabled?: boolean;
-  type?: "button" | "submit";
-  /**
-   * Shows a spinner in place of the content, without changing the size, and ignores presses. The button keeps the
-   * focus, and it does not submit its form. Pass false before and after, rather than leaving it out.
-   */
-  loading?: boolean;
-  /** Announced when loading starts, e.g. "Saving". */
-  loadingLabel?: string;
-}
+/** While `loading`, a spinner takes the place of the content, without changing the size. */
 export interface ButtonProps extends PressProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -73,9 +61,9 @@ export interface ButtonProps extends PressProps {
   trailingIcon?: Content;
 }
 
-const HIDDEN = Modifier.position("absolute").size(1).css({ overflow: "hidden", "clip-path": "inset(50%)", "white-space": "nowrap" });
-
-const busyContent = (loading: boolean, label: string | undefined, content: Content): void => {
+/** The content, with a spinner in its place while loading. */
+const withSpinner = (p: PressProps, content: Content): Content => () => {
+  const { loading } = p;
   // Still there but not seen, so the button keeps its width and its name.
   emit("span", Modifier.css({ display: "inline-flex", "align-items": "center", "justify-content": "center", gap: "inherit" }).alpha(loading ? 0 : 1).toProps(), content);
   if (loading) {
@@ -85,23 +73,14 @@ const busyContent = (loading: boolean, label: string | undefined, content: Conte
         .attrs({ "aria-hidden": "true", "data-k-motion": "spin" }).toProps(),
     });
   }
-  // Screen readers only announce changes inside an element that was already there.
-  if (label) emit("span", { ...HIDDEN.attr("role", "status").toProps(), text: loading ? label : "" });
+  emitLoadingLabel(p);
 };
 
 /** Not a composable, so an ordinary button does not cost an extra scope. */
-const emitButton = (p: PressProps, look: ModifierChain, content: Content): void => {
-  const { onClick, enabled = true, type = "button", loading } = p;
-  let modifier = look;
-  if (loading !== undefined) modifier = modifier.position("relative");
-  if (loading) modifier = modifier.css({ cursor: "progress" }).attrs({ "aria-disabled": "true", "aria-busy": "true" });
-  const m = modifier.then(p.modifier).toProps();
-  const click = loading ? (e: Event) => e.preventDefault() : onClick && (() => onClick());
-  emit("button", {
-    ...m,
-    attrs: { type, disabled: !enabled, ...m.attrs },
-    on: { ...m.on, ...(click && { click }) },
-  }, loading === undefined ? content : () => busyContent(loading, p.loadingLabel, content));
+const pressable = (p: PressProps, look: ModifierChain, content: Content): void => {
+  if (p.loading === undefined) return emitButton(p, look.then(p.modifier), content);
+  const placed = look.position("relative");
+  emitButton(p, (p.loading ? placed.css({ cursor: "progress" }) : placed).then(p.modifier), withSpinner(p, content));
 };
 
 /** The content with an icon before or after it. */
@@ -117,7 +96,7 @@ export const withIcons = (p: Pick<ButtonProps, "leadingIcon" | "trailingIcon">, 
 
 /** For a button that goes to another page, use LinkButton. */
 export const Button = (props: ButtonProps, content: Content): void =>
-  emitButton(props, ButtonDefaults.modifier(props.variant, props.enabled, props.size), withIcons(props, content));
+  pressable(props, ButtonDefaults.modifier(props.variant, props.enabled, props.size), withIcons(props, content));
 
 export type IconButtonVariant = "standard" | "filled" | "tonal" | "outlined";
 export interface IconButtonProps extends PressProps {
@@ -137,5 +116,5 @@ export const IconButton = (props: IconButtonProps, content: Content): void => {
   if (standard || variant === "outlined") look = look.color("inherit");
   if (side !== 44) look = look.heightIn({ min: side }).css({ "flex-shrink": "0" });
   if (side < 44) look = look.then(touchTarget());
-  emitButton(props, look.semantics(props.contentDescription), content);
+  pressable(props, look.semantics(props.contentDescription), content);
 };

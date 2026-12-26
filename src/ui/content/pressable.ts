@@ -1,8 +1,8 @@
-import { useForcedColors } from "../../style/forced-colors.ts";
+import { emitButton } from "../../basic/choice/button.ts";
+import { pressReset } from "../../basic/choice/press-reset.ts";
 import type { Content } from "../../runtime/composer.ts";
 import { Link } from "../../router/link.ts";
-import { widgetCss } from "../../style/css-registry.ts";
-import { Modifier, type ModifierChain } from "../../style/modifier.ts";
+import { Modifier } from "../../style/modifier.ts";
 import { Element, type WithModifier } from "../element.ts";
 
 /** Shared by everything that is either a button or a link. */
@@ -16,24 +16,12 @@ export interface PressableProps extends WithModifier {
   contentDescription?: string;
 }
 
-// In the lowest layer: as an atomic class, "padding" could win from the "padding-left" of the look on top of it.
-const usePressableCss = widgetCss("pressable", [
-  "[data-k-press]{padding:0;border:0;background:none;text-align:start;text-decoration:none}",
-]);
-/** Takes away what browsers give a button or link. Call it while composing. */
-export const pressReset = (): ModifierChain => {
-  usePressableCss();
-  useForcedColors();
-  return Modifier.attr("data-k-press", "");
-};
-
 /** Internal: a <button> or <a> without any look of its own. */
 export const Pressable = (p: PressableProps, content: Content): void => {
   const { href, newTab, onClick, enabled = true, contentDescription } = p;
   const modifier = pressReset().color("inherit").then(p.modifier);
   if (href === undefined) {
-    const named = Modifier.attrs({ "aria-label": contentDescription }).then(modifier);
-    Element("button", { modifier: named, attrs: { type: "button", disabled: !enabled }, on: { click: () => onClick?.() } }, content);
+    emitButton({ onClick, enabled }, Modifier.attrs({ "aria-label": contentDescription }).then(modifier), content);
   } else if (enabled) {
     Link({ href, newTab, onClick, contentDescription, modifier }, content);
   } else {

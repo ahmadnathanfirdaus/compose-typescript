@@ -38,6 +38,14 @@ export const preloadTags = (files: string[], template = ""): string =>
       : `<link rel="modulepreload" crossorigin href="${escapeHtml(file)}">`,
   ).join("");
 
+const FONT_TYPES: Record<string, string> = { woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", otf: "font/otf" };
+/** Otherwise a browser only finds out about a font when it has the styles and the text. Fonts always come without cookies. */
+export const preloadFonts = (files: string[]): string =>
+  files.map((file) => {
+    const type = FONT_TYPES[/\.(\w+)(?:[?#]|$)/.exec(file)?.[1] ?? ""];
+    return `<link rel="preload" as="font"${type ? ` type="${type}"` : ""} crossorigin href="${escapeHtml(file)}">`;
+  }).join("");
+
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** As a regular expression, also used by the service worker. */

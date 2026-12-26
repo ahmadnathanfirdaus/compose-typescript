@@ -7,17 +7,18 @@ import { RouterHost } from "../router/router-host.ts";
 import { Router } from "../router/router.ts";
 import { fillPattern, isDynamic, matchRoute, renderingOf, type RouteMatch } from "../router/routes.ts";
 import { withBase } from "../router/urls.ts";
-import { buildBaseCss } from "../style/base-css.ts";
 import { COLOR_MODE_SCRIPT } from "../style/color-mode.ts";
 import { LAYER_ORDER, STYLE_ID } from "../style/css-registry.ts";
-import { defaultDark, defaultLight } from "../style/theme.ts";
+import { buildPageCss } from "../style/page-css.ts";
+import { defaultDark, defaultLight, type Theme } from "../style/theme.ts";
+import { themeDataOf } from "../style/theme/theme-data.ts";
 import type { AppParts, ComposeApp } from "./create-app.ts";
 import { buildHead, metaOf, renderHead } from "./head.ts";
 import { embedPayload } from "./payload.ts";
 import { renderWhenReady } from "./render.ts";
 import { createRequestHandler } from "./request-handler.ts";
 import { renderRobots, renderSitemap, type SitemapEntry } from "./sitemap.ts";
-import { fillTemplate, patternSource, preloadScript, preloadTags, type BuiltFiles, type RenderedPage } from "./template.ts";
+import { fillTemplate, patternSource, preloadFonts, preloadScript, preloadTags, type BuiltFiles, type RenderedPage } from "./template.ts";
 
 const LOAD_TIMEOUT_MS = 30_000;
 
@@ -44,11 +45,17 @@ const styleTag = (css: string) => `<style id="${STYLE_ID}">${css}</style>`;
 
 /** The part of an app that runs in the build, the dev server, and the request handler. Not in the browser bundle. */
 export const createServerApp = (app: AppParts): ComposeApp => {
-  const { config, i18n, layout, loadLayout, site, theme, error: ErrorView } = app;
+  const { config, i18n, layout, loadLayout, site, style, error: ErrorView } = app;
   const { routes } = config;
   const resolve = (url: string) => matchRoute(routes, url, i18n);
   const downloadAll = () => Promise.all(routes.map(downloadPage));
   const localized = (path: string) => i18n.locales.map((locale) => ({ locale, url: joinLocale(path, locale, i18n) }));
+
+  /** The same for every page, so it is made once. */
+  let made: string | undefined;
+  const pageCss = () => (made ??= LAYER_ORDER + buildPageCss(style));
+  const { theme } = style;
+  const colors = theme && !themeDataOf(theme) ? (theme as Theme) : undefined;
 
   const parts: ServerParts = {
     resolve,
@@ -81,14 +88,14 @@ export const createServerApp = (app: AppParts): ComposeApp => {
       const hasData = Boolean(loadLayout || page.route?.module?.load);
 
       const isInBrowser = page.route !== null && !page.error && renderingOf(page.route) === "browser";
-      const { html, css, lazy } = isInBrowser
-        ? { html: "", css: LAYER_ORDER + buildBaseCss(theme), lazy: [] }
-        : await renderWhenReady(() => RouterHost(router, layout, ErrorView), theme);
+      const { html, css, lazy, fonts } = isInBrowser
+        ? { html: "", css: pageCss(), lazy: [], fonts: [] }
+        : await renderWhenReady(() => RouterHost(router, layout, ErrorView), style, pageCss());
 
       const needed = [...((page.route && files?.pages[page.route.pattern]) ?? []), ...lazy.flatMap((id) => files?.lazy[id] ?? [])];
       const data = embedPayload({ url, ...payload, ...(lazy.length && { lazy }) });
       const tags = state.isWaiting ? shellHead(page) : renderHead(buildHead(page, app));
-      const head = tags + START_SCRIPT + preloadTags(needed, files?.template) + styleTag(css) + (state.isWaiting ? "" : data);
+      const head = tags + START_SCRIPT + preloadFonts(fonts) + preloadTags(needed, files?.template) + styleTag(css) + (state.isWaiting ? "" : data);
       return { html, css, data, hasData, head, lang: page.locale };
     },
   };
@@ -102,7 +109,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     typeof page.route?.module?.meta === "object" ? renderHead(buildHead(page, app)) : `<title>${escapeHtml(site?.name ?? "")}</title>`;
 
   return {
-    colors: { light: { ...defaultLight, ...theme?.light }, dark: { ...defaultDark, ...theme?.dark } },
+    colors: { light: { ...defaultLight, ...colors?.light }, dark: { ...defaultDark, ...colors?.dark } },
     locales: i18n.locales,
 
     async listRoutes() {
@@ -115,7 +122,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     renderShell(files) {
       if (routes.every((route) => renderingOf(route) !== "browser")) return null;
       const head = `<title>${escapeHtml(site?.name ?? "")}</title>${START_SCRIPT}${files ? preloadScript(routes, i18n, files) : ""}` +
-        styleTag(LAYER_ORDER + buildBaseCss(theme));
+        styleTag(pageCss());
       return { html: "", head, lang: i18n.locales[0] };
     },
 
