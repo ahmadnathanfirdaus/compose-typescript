@@ -1,4 +1,5 @@
 import type { Content, ModifierChain, SortOrder, LazyItemKey, Size, WithModifier } from "../../framework.ts";
+import type { Animated } from "../overlay/theme-speed.ts";
 import type { Look } from "../look/customize.ts";
 import type { TableColors, TableParts } from "../table/table.ts";
 import type { PaginationLabels, PaginationProps } from "../paging/pagination.ts";
@@ -111,7 +112,8 @@ export interface ServerPaging extends Omit<PaginationProps, "modifier"> {
   onSortChange?: (sort: SortOrder | null) => void;
 }
 
-export interface DataTableProps<T> extends WithModifier, DataTableLook {
+/** `animationSpec` is for what opens and closes: groups, details of a row, the filters, and the bar for selected rows. */
+export interface DataTableProps<T> extends WithModifier, DataTableLook, Animated {
   /** Name of the table. */
   caption: string;
   hideCaption?: boolean;

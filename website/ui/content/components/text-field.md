@@ -20,6 +20,8 @@ You keep the text. `onValueChange` gets every change, and the field shows what y
 
 While `error` is set, the line and the message have the color for errors, and the field counts as wrong for screen readers. That wins over a border color of your own.
 
+The message grows into its place, and so it does below every other field and choice. `animationSpec: null` makes it appear at once.
+
 ## Formats
 
 - A `visualTransformation` only changes the look. The price below is stored as `1500000`.

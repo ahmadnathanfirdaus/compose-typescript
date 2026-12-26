@@ -65,11 +65,9 @@ export const CircularProgressIndicator = (props: CircularProgressIndicatorProps)
   const percent = percentOf(progress);
   const ring = { cx: size / 2, cy: size / 2, r: (size - strokeWidth) / 2, fill: "none", "stroke-width": strokeWidth };
   Element("svg", {
-    modifier: Modifier.size(size).rotate(-90).css({ "flex-shrink": "0" }).overrideWith(p.modifier),
-    attrs: {
-      viewBox: `0 0 ${size} ${size}`, role: "progressbar", "aria-label": p.label, "aria-valuenow": percent, "aria-valuemin": 0,
-      "aria-valuemax": 100, "aria-valuetext": p.valueText, "data-k-progress": "",
-    },
+    modifier: Modifier.size(size).rotate(-90).css({ "flex-shrink": "0" })
+      .semantics({ label: p.label, stateDescription: p.valueText, progress: { value: percent, max: 100 } }).overrideWith(p.modifier),
+    attrs: { viewBox: `0 0 ${size} ${size}`, "data-k-progress": "" },
   }, () => {
     Element("circle", { modifier: Modifier.css({ stroke: track }), attrs: ring });
     // With a path length of 100, the dash is simply the percentage.

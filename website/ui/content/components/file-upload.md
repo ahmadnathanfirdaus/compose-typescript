@@ -20,6 +20,8 @@ For a button of your own, `rememberFilePicker()` has an `open()` function. `onPa
 
 An `UploadItem` has no background of its own. Put the list on a [Card](/components/card), or give it `colors.container` and `contentPadding`.
 
+New uploads grow into the list, and removed ones shrink out of it. `animationSpec: null` on the list switches that off.
+
 ## Keyboard
 
 | Key | What it does |

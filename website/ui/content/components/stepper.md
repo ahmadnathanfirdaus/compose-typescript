@@ -13,7 +13,7 @@ For things that already happened, use a [timeline](/components/timeline).
 - `navigation` says which steps can be pressed: `"back"` for the ones before, `"free"` for all, or `"none"`. Without `onStepClick` nothing can be pressed.
 - `status: "error"` marks a step that needs correcting.
 - `optional: true` says so below the name.
-- `orientation: "vertical"` draws the content below the open step.
+- `orientation: "vertical"` draws the content below the open step. It slides open while the one before closes, unless `animationSpec` is `null`.
 - Where the names have no room, only the marks and "Step 2 of 4" are left.
 
 `current` is the place of the open step, from 0. The number of steps means that everything is done.

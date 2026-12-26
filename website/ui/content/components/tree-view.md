@@ -17,6 +17,7 @@ A node is `{ id, label, children?, isBranch?, enabled?, data? }`.
 - `checked` gives every node a checkbox. `checkedLeaves()` turns that list into the single files.
 - `onRename` and `onMove` let people change names and places. Your app changes `nodes` itself in both.
 - `rememberTreeState()` is for opening branches from code: `expand(id)`, `expandAll()`, `collapseAll()`, and `reveal(id)`, which opens the way to a node. What is open comes back after a reload.
+- Branches slide open, and only the rows on the screen move, so thousands of them take no longer. `animationSpec: null` switches that off.
 - `scroll: "self"` makes it a box of its own, which needs a height.
 
 ## Keyboard

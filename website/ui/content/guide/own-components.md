@@ -40,6 +40,6 @@ const Note = (text: string) => {
 
 ## Another design system
 
-If the look should be another one altogether, leave Compose UI out. The [Basic components](framework:/components/basic-text) of the framework bring the keyboard and what screen readers need, and `defineTheme` makes [a theme of your own](framework:/docs/themes). An app that uses only those downloads nothing of Compose UI. The template `plain` of `npm create compose-typescript` starts that way.
+If the look should be another one altogether, leave Compose UI out. The [Basic components](framework:/components/basic-text) of the framework bring the keyboard and what screen readers need, and `defineTheme` makes [a theme of your own](framework:/docs/themes). `defineLooks` gives your components the same `colors`, `parts`, and `components` as here: see [building blocks](framework:/docs/building-blocks). An app that uses only those downloads nothing of Compose UI. The template `plain` of `npm create compose-typescript` starts that way.
 
 To give your components to others, see [Write a component package](framework:/docs/component-packages).

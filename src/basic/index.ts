@@ -8,3 +8,7 @@ export * from "./breadcrumbs/index.ts";
 export * from "./steps/index.ts";
 export * from "./otp/index.ts";
 export * from "./tree/index.ts";
+export * from "./badge/index.ts";
+export * from "./feedback/index.ts";
+export * from "./navigation/index.ts";
+export * from "./transfer/index.ts";

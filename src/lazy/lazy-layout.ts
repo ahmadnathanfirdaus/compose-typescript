@@ -5,7 +5,7 @@ import { prefersReducedMotion } from "../animation/reduced-motion.ts";
 import { flushSync } from "../runtime/composer.ts";
 import { mutableStateOf } from "../runtime/state.ts";
 import { isBusy, isFocused } from "./busy-items.ts";
-import type { ItemAnimator } from "./item-animator.ts";
+import type { ListAnimator } from "./list-animator.ts";
 import type { LazyItems } from "./lazy-items.ts";
 import { LinesModel, type LanesOptions, type LazyModel } from "./lazy-model.ts";
 import type { LazyPlacer } from "./lazy-placer.ts";
@@ -32,7 +32,7 @@ export interface LazyConfig {
   keepAll: boolean;
   /** Leaves short lists completely to the browser. */
   isQuietWhenShort?: boolean;
-  animator?: ItemAnimator;
+  animator?: ListAnimator;
 }
 
 /** What a list needs to come back where it was. */
@@ -283,6 +283,7 @@ export class LazyLayout {
   /** Called when the composed items are on the page. */
   committed(): void {
     if (!this.list) return;
+    this.config!.animator?.hold?.(this.list);
     this.update();
     if (!this.isStale) this.config!.animator?.play(this.slots.shown, this.config!.items, this.list);
     // Not right away: an observer that gets new targets from its own callback makes browsers report an error.

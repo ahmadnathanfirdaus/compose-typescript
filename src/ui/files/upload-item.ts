@@ -1,7 +1,8 @@
-import { rememberLocale, remember, Alignment, Arrangement, Modifier, Column, Row, Announcement, Icon, type ModifierChain, type WithModifier } from "../../framework.ts";
+import { rememberLocale, remember, Alignment, Arrangement, Modifier, Column, Row, Announcement, ExpandableContent, Icon, type ModifierChain, type WithModifier } from "../../framework.ts";
 import { formatBytes, rememberTransferRate, secondsLeft, type UploadHandle } from "../../files/index.ts";
 import { fittingColors } from "../table/fitting-colors.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
+import { motionOf, type Animated } from "../overlay/theme-speed.ts";
 import { Colors, Typography } from "../theme/theme.ts";
 import { IconButton } from "../button/button.ts";
 import { LinearProgressIndicator } from "../feedback/progress.ts";
@@ -17,7 +18,8 @@ declare module "../look/customize.ts" {
   interface ComponentLooks { uploadItem: UploadItemLook }
 }
 
-export interface UploadItemProps<R = unknown> extends WithModifier, UploadItemLook {
+/** `animationSpec` is for what comes and goes: the progress, and the whole item in an UploadList. */
+export interface UploadItemProps<R = unknown> extends WithModifier, UploadItemLook, Animated {
   upload: UploadHandle<R>;
   labels: UploadLabels;
   /** Takes the upload out of the list, with a button once it is finished or failed. */
@@ -74,7 +76,7 @@ export const UploadItem = <R>(props: UploadItemProps<R>): void => {
         modifier: Modifier.css({ "font-variant-numeric": "tabular-nums" }).overrideWith(parts.text),
       });
       // Everything is sent, and now the server is busy with it for an unknown time.
-      if (isOpen) LinearProgressIndicator({ label: file.name, colors: { track: colors.track, indicator: colors.indicator }, modifier: parts.progress, progress: status === "uploading" && upload.progress >= 1 ? undefined : upload.progress });
+      ExpandableContent(isOpen, () => LinearProgressIndicator({ label: file.name, colors: { track: colors.track, indicator: colors.indicator }, modifier: parts.progress, progress: status === "uploading" && upload.progress >= 1 ? undefined : upload.progress }), { animationSpec: motionOf(p, "fast") });
     });
     // One button that changes, so it keeps the focus when pause turns into resume.
     if (main) ActionButton(main, parts.button);

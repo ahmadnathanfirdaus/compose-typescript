@@ -11,6 +11,7 @@ The framework and its components with a look are two things now. **`npx compose-
 - Everything with a look is in Compose UI: `compose-typescript/ui`, and `/ui/date`, `/ui/files`, `/ui/image`, `/ui/video`, `/ui/audio`. The old imports are gone.
 - Compose UI has a look of its own, called Relief. `composeUiTheme(classicLook)` brings back most of the old one.
 - `createApp({ theme })` takes a theme made with `composeUiTheme()` or `defineTheme()`, and no longer an object with `light` and `dark`. `MaterialTheme` is now `ComposeUiTheme`.
+- What closes stays on the page until its animation is over. Tests that look right after closing have to [wait, or ask for less motion](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/testing#things-that-leave).
 - `Switch` is a native checkbox. Tests that read `aria-checked` have to read `checked`.
 - `modifier` of `ModalBottomSheet` is for the whole sheet; `contentPadding` is the room around its content.
 
@@ -18,7 +19,11 @@ The framework and its components with a look are two things now. **`npx compose-
 
 - **Themes:** `defineTheme`, `ThemeScope`, `copyTheme`, fonts with their files, `globalStyles`, and `extendModifier` for modifiers of your own.
 - **Every component of Compose UI can be changed:** in the theme, with `components`, `colors`, and `parts`, or with a `modifier`, which always wins.
-- **Basic components:** fields, choices, dialogs, menus, and tables that behave and have no look.
+- **Basic components:** fields, choices, dialogs, menus, and tables that behave and have no look. Also `BasicMenubar`, `BasicSpeedDial`, `BasicTransferList`, `BasicSnackbarHost`, `BasicModalNavigationDrawer`, `BasicDismissibleNavigationDrawer`, `BasicPagination`, `BasicRating`, `BasicToggleButtonGroup`, `BasicAvatarGroup`, and `BasicBadgedBox`. Compose UI is built on them.
+- **Tools for design systems:** `defineLooks` in `compose-typescript/building-blocks` gives the components of any design system `colors`, `parts`, and `components` in its theme, and a `modifier` that always wins. Several of them on one page do not mix. `tweenFromTheme` reads the speed of animations from a theme.
+- `StaggeredGrid`, for cards of different heights that are right in the exported HTML, and `floatingLabel()`, for a label that moves out of the way of the text. `pageSlots` can show more pages at both ends.
+- `SnackbarHostState` is in `compose-typescript`, so a ViewModel needs no design system for it.
+- **Opening and closing:** `Accordion`, `TreeView`, and vertical `Stepper` slide open and closed, and so do messages under fields, items of an `UploadList`, chips of a `MultiSelect`, and the filters, details, and selection bar of a `DataTable`. Its groups fade. The speed comes from `motion` in the theme, `animationSpec: null` switches it off for one component, and nothing moves for people who asked for less motion. For your own: `ExpandableContent`, `AnimatedItems`, `rememberExpansion`, and `animationSpec` of `BasicDisclosure` and `BasicTreeView`.
 - **Forms:** `rememberFormState` with rules, lists, several steps, checks on a server, any Standard Schema library, and a question before unsaved changes are lost.
 - **Components:** `SearchableSelect`, `MultiSelect`, `ContextMenuArea`, `Avatar`, `Breadcrumbs`, `Stepper`, `NumberStepper`, `OtpField`, `TreeView`, `EmptyState`, `Rating`, `Timeline`, `Kbd`, `CodeBlock`.
 - **Tables:** `Table` sorts. `DataTable` has columns that can be moved, pinned, and grouped, and views that can be saved.
@@ -33,6 +38,7 @@ The framework and its components with a look are two things now. **`npx compose-
 
 ### Repaired
 
+- `AnimatedVisibility` with `expandVertically()` jumped by its border, its margins, and the gap of the `Column` around it.
 - The state of components from npm packages could end up in another component, without an error. Linked packages work too.
 - One component with an error emptied the whole page in the dev server.
 - A modifier inside `hover`, `focus`, `active`, or a screen size applied all the time when it came through `then()`.

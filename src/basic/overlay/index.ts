@@ -11,6 +11,12 @@ export {
   type BasicMenuCheckboxItemProps, type BasicMenuGroupProps, type BasicMenuItemProps, type BasicMenuProps, type BasicMenuRadioItemProps,
   type BasicSubMenuProps, type MenuItemState,
 } from "./basic-menu.ts";
+export {
+  BasicMenubar, BasicMenubarItem, BasicMenubarMenu, type BasicMenubarItemProps, type BasicMenubarMenuProps, type BasicMenubarProps,
+} from "./basic-menubar.ts";
+export {
+  BasicSpeedDial, BasicSpeedDialAction, type BasicSpeedDialActionProps, type BasicSpeedDialProps, type SpeedDialDirection, type SpeedDialState,
+} from "./basic-speed-dial.ts";
 export { BasicTooltip, type BasicTooltipProps } from "./basic-tooltip.ts";
 export { BasicCombobox, type BasicComboboxProps, type ComboboxFieldState } from "./basic-combobox.ts";
 export type { OptionState } from "./combobox-list.ts";

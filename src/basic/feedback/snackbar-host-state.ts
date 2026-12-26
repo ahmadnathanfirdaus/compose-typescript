@@ -1,4 +1,4 @@
-import { mutableStateOf, type State } from "../../framework.ts";
+import { mutableStateOf, type State } from "../../runtime/state.ts";
 
 export interface SnackbarMessage {
   text: string;
@@ -9,7 +9,7 @@ export interface SnackbarMessage {
 
 const SHORT = 5000;
 
-/** Keep it in a ViewModel or remember, then show it with SnackbarHost(state). */
+/** Keep it in a ViewModel or remember, then show it with the SnackbarHost of a design system, or with BasicSnackbarHost(state). */
 export class SnackbarHostState {
   private readonly message = mutableStateOf<SnackbarMessage | null>(null);
   private readonly shown = mutableStateOf(false);

@@ -10,12 +10,17 @@ const placeholder = () => Skeleton({ height: 120 });
  */
 export const examples: Record<string, () => void> = {
   "animation/content": lazyComposable(() => import("./animation/content.ts"), { placeholder }),
+  "animation/expandable": lazyComposable(() => import("./animation/expandable.ts"), { placeholder }),
   "animation/shared": lazyComposable(() => import("./animation/shared.ts"), { placeholder }),
   "animation/spring": lazyComposable(() => import("./animation/spring.ts"), { placeholder }),
   "animation/visibility": lazyComposable(() => import("./animation/visibility.ts"), { placeholder }),
   "basic-choices/drawn": lazyComposable(() => import("./basic-choices/drawn.ts"), { placeholder }),
   "basic-choices/tabs": lazyComposable(() => import("./basic-choices/tabs.ts"), { placeholder }),
+  "basic-choices/transfer": lazyComposable(() => import("./basic-choices/transfer.ts"), { placeholder }),
+  "basic-navigation/menubar": lazyComposable(() => import("./basic-navigation/menubar.ts"), { placeholder }),
+  "basic-navigation/pages": lazyComposable(() => import("./basic-navigation/pages.ts"), { placeholder }),
   "basic-overlays/menu": lazyComposable(() => import("./basic-overlays/menu.ts"), { placeholder }),
+  "basic-overlays/speed-dial": lazyComposable(() => import("./basic-overlays/speed-dial.ts"), { placeholder }),
   "basic-overlays/table": lazyComposable(() => import("./basic-overlays/table.ts"), { placeholder }),
   "basic-selects/city": lazyComposable(() => import("./basic-selects/city.ts"), { placeholder }),
   "basic-selects/code": lazyComposable(() => import("./basic-selects/code.ts"), { placeholder }),

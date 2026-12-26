@@ -36,7 +36,7 @@ export const useTableCss = widgetCss("data-table", [
     `${OWN_CELL}[data-k-pin=end]:where(:not([data-k-pin=end]+*)){border-inline-start:1px solid ${LINE}}`,
   // On the line of the text they would make the row a little higher, and by parts of a pixel.
   `${OWN_CELL}[data-k-tool]{padding:0;text-align:center}${OWN_CELL}[data-k-tool]>*{vertical-align:top}`,
-  `${OWN_ROW}[data-k-spacer]>td{padding:0;border:0}${OWN_ROW}[data-k-details]>td{border:0;white-space:normal}`,
+  `${OWN_ROW}[data-k-spacer]>td{padding:0;border:0}${OWN_ROW}[data-k-details]>td{border:0;padding:0;white-space:normal}${OWN_ROW}[data-k-details]>td>div{padding:var(--k-table-y) 12px}`,
   `${OWN_ROW}[data-k-group]{background:${mix(tableColor("content"), 5, tableColor("container"))};font-weight:600}${OWN_ROW}[data-k-group]>td{vertical-align:middle;font-weight:inherit}${OWN_ROW}[data-k-group]>:first-child{padding:0}` +
     // It stays in view while the columns scroll sideways.
     `[data-k-group-button]{position:sticky;inset-inline-start:0;display:flex;align-items:center;gap:8px;min-height:${Sizes.control};max-width:100%;padding:4px 12px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}` +
@@ -82,7 +82,7 @@ const cardRules = (width: number): string => {
     // The name of the row is the title of the card, next to the checkbox and the button for details.
     `${cell}[scope=row]{display:block;flex:1 1 0;min-width:0;font-weight:600}${cell}[scope=row]::before{content:none}`,
     `${cell}[data-k-tool]{display:block;flex:0 0 ${Sizes.control};padding:0}${cell}[data-k-tool]+[scope=row]{padding-inline-start:4px}`,
-    `${cell}[colspan]{display:block}${table}>tbody>tr[data-k-spacer]{padding:0;border:0}${table}>tbody>tr[data-k-details]{border:0;padding-top:0}`,
+    `${cell}[colspan]{display:block}${table}>tbody>tr[data-k-spacer]{padding:0;border:0}${table}>tbody>tr[data-k-details]{border:0;padding:0}${table}>tbody>tr[data-k-details]>td{padding:0}${table}>tbody>tr[data-k-details]>td>div{padding:4px 16px 12px}`,
     `${table}>tfoot>tr>:is(:empty,[data-k-tool]),${table}>tbody>tr[data-k-group]>:empty{display:none}`,
     // The name of the row is the title wherever its column is.
     `${table}>tbody>tr>[data-k-tool]{order:-2}${table}>tbody>tr>[scope=row]{order:-1}`,

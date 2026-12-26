@@ -24,13 +24,14 @@ Use bun, not npm. Before calling a change done: `bun run typecheck && bun run te
 - Widgets use semantic HTML and work from the keyboard.
 - Page data comes from `load()`. The result has to survive JSON, so do not return a `Date` or a class instance.
 - Hot reload code must not end up in builds; `tests/build.test.ts` checks that.
-- The framework and Compose UI (`src/ui/`) are two things. The framework has no look and never imports from `src/ui/`. Compose UI imports only `src/framework.ts`, `src/building-blocks/index.ts`, and the `index.ts` of other public entries. What it needs beyond that becomes public there, with a comment. `tests/border.test.ts` checks both directions.
-- Whatever draws a color, border, corner, shadow, icon, spacing, or a text for people belongs to Compose UI.
+- The framework and its two design systems, Compose UI (`src/ui/`) and Compose Material (`src/material/`), are three things. The framework has no look and never imports from either. The design systems do not know each other. They import only `src/framework.ts`, `src/building-blocks/index.ts`, and the `index.ts` of other public entries. What they need beyond that becomes public there, with a comment. `tests/border.test.ts` checks every direction.
+- Whatever draws a color, border, corner, shadow, icon, spacing, or a text for people belongs to a design system.
 - Each folder decides what is public in its own `index.ts`. `src/framework.ts`, which is `compose-typescript`, only forwards.
 - Before 1.0 nothing is marked as deprecated: a name that changes is gone in the next `0.x`. It goes into the list of changes, and into `cli/` when a computer can change it.
 - `Modifier` methods live in `src/style/modifier/`, one file per topic. Modifiers from other folders are functions that return a chain: `Modifier.padding(8).then(animateContentSize())`.
 - Modifiers that need the real element (size observers, gestures, focus) use `Modifier.attach()`, not the caller's `ref`.
 - CSS that cannot be an atomic class (`@keyframes`, `::before`) is registered with `widgetCss()` and called while composing. Do not add to `base-css.ts`.
+- Compose Material has the names, variants, and default values of Material UI, and no code of it. `MUI` and `Material UI` are marks of others: pages and texts say "like Material UI" at most, and that we do not belong to MUI or Google.
 - In Compose UI, colors, corners, durations, distances, and shadows come from `Colors`, `Shapes`, `Motion`, `Spacing`, and `Elevation`, which `src/ui/theme/theme.ts` makes with `defineTheme`. A page adds that theme by itself when it uses one of its variables. A component that uses none calls `useUiTheme()`.
 - The framework has three colors that a theme may set: `--k-ring`, `--k-placeholder`, and `--k-link`, from `page` in `defineTheme`. Without a theme they are colors of the system.
 - Check for browser features that may be missing, and have a fallback.

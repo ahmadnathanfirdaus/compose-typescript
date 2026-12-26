@@ -22,6 +22,7 @@ afterEach(() => {
   app?.dispose();
   app = undefined;
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 const show = (content: Content) => (app = renderComposable(box, content));
@@ -254,6 +255,8 @@ describe("uploads", () => {
   });
 
   it("shows progress and offers what is possible at every moment", async () => {
+    // Nothing shrinks first, so what is gone is gone.
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced-motion: reduce"), addEventListener() {}, removeEventListener() {} }));
     const { calls, manager } = setup();
     manager.add(fileOf(2048, "a.bin"));
     await settle();

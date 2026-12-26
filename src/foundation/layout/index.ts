@@ -6,3 +6,4 @@ export * from "./box-with-constraints.ts";
 export * from "./custom-layout.ts";
 export * from "./canvas.ts";
 export * from "./selection-container.ts";
+export * from "./staggered-grid.ts";

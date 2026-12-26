@@ -1,4 +1,4 @@
-import { Modifier, Element, type Content, type WithModifier } from "../../framework.ts";
+import { BasicBadgedBox, Modifier, Element, type Content, type WithModifier } from "../../framework.ts";
 import { forcedShape, textCss } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Colors, Shapes, Typography } from "../theme/theme.ts";
@@ -43,13 +43,4 @@ export interface BadgedBoxProps extends WithModifier {
   badge: Content;
 }
 /** Puts a badge on the top corner of an icon, on the side where a line of text ends. */
-export const BadgedBox = (p: BadgedBoxProps, content: Content): void => {
-  Element("span", { modifier: Modifier.position("relative").css({ display: "inline-grid", "flex-shrink": "0" }).then(p.modifier) }, () => {
-    content();
-    // Anchored at the inner corner, so a longer number grows away from the icon.
-    Element("span", {
-      modifier: Modifier.position("absolute")
-        .css({ display: "flex", "inset-block-end": "calc(100% - 10px)", "inset-inline-start": "calc(100% - 10px)", "pointer-events": "none" }),
-    }, p.badge);
-  });
-};
+export const BadgedBox = (p: BadgedBoxProps, content: Content): void => BasicBadgedBox({ badge: p.badge, overlap: 10, modifier: p.modifier }, content);

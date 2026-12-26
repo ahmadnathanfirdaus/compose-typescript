@@ -1,5 +1,5 @@
 import { copyTheme, offerThemeChoice, type Content } from "../../framework.ts";
-import { provideLooks, rememberLooks, type ComponentLooks } from "../look/customize.ts";
+import { keepLooks, provideLooks, type ComponentLooks } from "../look/customize.ts";
 import { forOldBrowsers, type Accent } from "./old-browsers.ts";
 import { UiThemeScope, uiTheme } from "./theme.ts";
 
@@ -34,7 +34,7 @@ export interface ComposeUiThemeProps extends ScopeChanges, Extras {}
  */
 export const ComposeUiTheme = ({ components, density, ...given }: ComposeUiThemeProps, content: Content): void => {
   const changes = withDensity(density, given);
-  const inside = components ? () => provideLooks(components, content) : content;
+  const inside = () => provideLooks(components, content);
   if (Object.keys(changes).length) UiThemeScope(changes, inside);
   else inside();
 };
@@ -58,7 +58,5 @@ const accentOf = (colors: AppChanges["colors"] = {}): Accent => {
  */
 export const composeUiTheme = ({ components, density, ...given }: ComposeUiChanges = {}): typeof uiTheme => {
   const css = given.colors?.primary === undefined ? [] : forOldBrowsers(accentOf(given.colors));
-  const theme = copyTheme(uiTheme, { ...withDensity(density, given), css } as AppChanges);
-  if (components) rememberLooks(theme, components);
-  return theme;
+  return keepLooks(copyTheme(uiTheme, { ...withDensity(density, given), css } as AppChanges), components);
 };

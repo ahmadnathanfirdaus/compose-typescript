@@ -4,6 +4,7 @@ export { BasicTextArea, type BasicTextAreaProps } from "./basic-text-area.ts";
 export { BasicSecureTextField, type BasicSecureTextFieldProps, type SecureTextFieldState } from "./basic-secure-text-field.ts";
 export type { DecorationBox, TextFieldState } from "./decoration.ts";
 export { BasicFieldLabel, BasicFieldMessage, rememberField, type Field, type FieldIds, type FieldOptions } from "./field-parts.ts";
+export { floatingLabel } from "./floating-label.ts";
 export { BasicTextCounter, type BasicTextCounterProps } from "./basic-text-counter.ts";
 export type { TextInputBehavior } from "./text-input.ts";
 export {

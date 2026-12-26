@@ -1,12 +1,14 @@
 import {
-  remember, Modifier, Element, Announcement, rememberDelayedVisible, type Content, type UiState, type WithModifier,
+  remember, Modifier, Element, Announcement, ExpandableContent, rememberDelayedVisible, type Content, type UiState, type WithModifier,
   type DelayedVisibleOptions,
 } from "../../framework.ts";
+import { motionOf, type Animated } from "../overlay/theme-speed.ts";
 import { rememberLabels, type LoadingLabels } from "./loading-labels.ts";
 import { EmptyNotice, FailedNotice, LoadingNotice } from "./notices.ts";
 import { RefreshLine } from "./refresh-line.ts";
 
-export interface UiStateContentProps<T> extends WithModifier, DelayedVisibleOptions {
+/** `animationSpec` is for the notice above old data. */
+export interface UiStateContentProps<T> extends WithModifier, DelayedVisibleOptions, Animated {
   state: UiState<T>;
   /** Usually skeletons in the shape of the content. A spinner by default. */
   loading?: Content;
@@ -55,10 +57,10 @@ export const UiStateContent = <T>(p: UiStateContentProps<T>, content: (data: T) 
       return;
     }
     RefreshLine(Boolean(shown.isRefreshing), labels.loading);
-    if (shown.refreshError !== undefined) {
+    ExpandableContent(shown.refreshError !== undefined, () => {
       if (p.failed) p.failed(shown.refreshError, p.onRetry, true);
       else FailedNotice({ text: labels.failed, retryLabel: labels.retry, onRetry: p.onRetry, compact: true });
-    }
+    }, { animationSpec: motionOf(p, "fast") });
     if (!isEmpty) content(shown.data);
     else if (p.empty) p.empty();
     else if (labels.empty) EmptyNotice(labels.empty);

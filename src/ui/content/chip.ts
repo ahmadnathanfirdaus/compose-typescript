@@ -106,7 +106,7 @@ export interface InputChipProps extends Omit<ChipProps, "href" | "newTab" | "tra
 /** A tint of the text, because the chip can have any color. */
 const REMOVE_HOVER = "color-mix(in srgb, currentColor 14%, transparent)";
 const removeButtons = (chip: Element) =>
-  [...(chip.closest("[data-k-chips]") ?? chip.parentElement!).querySelectorAll<HTMLElement>("[data-k-chip-remove]")];
+  [...(chip.closest("[data-k-chips]") ?? chip.parentElement!).querySelectorAll<HTMLElement>("[data-k-chip-remove]")].filter((x) => !x.closest("[inert]"));
 
 /** Something the user entered: a recipient, a tag. */
 export const InputChip = (props: InputChipProps): void => {
@@ -122,7 +122,7 @@ export const InputChip = (props: InputChipProps): void => {
     onRemove!();
     flushSync();
     // Without this, the keyboard would start again at the top of the page.
-    if (hadFocus && !chip.isConnected) (before[at + 1] ?? before[at - 1] ?? field)?.focus();
+    if (hadFocus && (!chip.isConnected || chip.closest("[inert]"))) (before[at + 1] ?? before[at - 1] ?? field)?.focus();
   };
   const content = () => {
     leadingIcon?.();

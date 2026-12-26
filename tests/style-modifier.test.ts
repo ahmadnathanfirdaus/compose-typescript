@@ -13,7 +13,7 @@ describe("conditions", () => {
     ["checked", Modifier.checked(red), "checked{.x:is(:checked,[aria-checked=true],[aria-pressed=true]){color:red}}"],
     ["indeterminate", Modifier.indeterminate(red), "indeterminate{.x:is(:indeterminate:not([type=radio]),[aria-checked=mixed]){color:red}}"],
     ["selected", Modifier.selected(red), 'selected{.x:is([aria-selected=true],[aria-current]:not([aria-current=false],[aria-current=""])){color:red}}'],
-    ["expanded", Modifier.expanded(red), "expanded{.x:is([aria-expanded=true],[open]){color:red}}"],
+    ["expanded", Modifier.expanded(red), "expanded{.x:is([aria-expanded=true],[open]:not([data-k-closing])){color:red}}"],
     ["invalid", Modifier.invalid(red), "invalid{.x[aria-invalid=true]{color:red}}"],
     ["focusWithin", Modifier.focusWithin(red), "focusWithin{.x:has(:focus-visible){color:red}@supports not selector(:has(a)){.x:focus-within{color:red}}}"],
     ["hover", Modifier.hover(red), "hover{@media (hover:hover){.x:hover{color:red}}}"],

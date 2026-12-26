@@ -10,6 +10,8 @@ A title that folds open what is below it. It is the `<details>` element of the b
 
 Put accordions into a `BasicAccordion` when one should close the others. It comes from `compose-typescript`, and adds the arrow keys. With the same `group` they close each other without it.
 
+It slides open with the `medium` speed of the [theme](/guide/changing). `animationSpec: null` switches that off for one accordion.
+
 For things inside of things, use a [tree](/components/tree-view).
 
 ## Keyboard

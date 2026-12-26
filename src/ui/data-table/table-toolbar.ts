@@ -1,4 +1,4 @@
-import { key, remember, rememberId, mutableStateOf, Alignment, Arrangement, Modifier, Element, Column, Row, Box, Icon } from "../../framework.ts";
+import { key, remember, rememberId, mutableStateOf, Alignment, Arrangement, Modifier, Element, ExpandableContent, Column, Row, Box, Icon } from "../../framework.ts";
 import { saveBlob } from "../../network/index.ts";
 import { plate, PRESSED } from "../look/relief.ts";
 import { Sizes, Typography } from "../theme/theme.ts";
@@ -6,6 +6,7 @@ import { Button } from "../button/button.ts";
 import { SegmentedButton, SingleChoiceSegmentedButtonRow } from "../button/segmented-button.ts";
 import { Checkbox, Select } from "../form/choice.ts";
 import { TextField } from "../form/text-field.ts";
+import { motionOf } from "../overlay/theme-speed.ts";
 import { Popup } from "../overlay/popup.ts";
 import { Text } from "../text/text.ts";
 import { ColumnFilterField } from "./column-filter-field.ts";
@@ -57,7 +58,7 @@ export const TableToolbar = <T>(c: TableContext<T>): void => {
       }
     });
   }
-  if (isOpen.value) {
+  ExpandableContent(isOpen.value, () => {
     Column({
       modifier: plate().id(panelId).fillMaxWidth().padding(16).semantics({ role: "group", label: labels.filters }).overrideWith(p.parts?.filters),
       verticalArrangement: Arrangement.spacedBy(16),
@@ -72,7 +73,7 @@ export const TableToolbar = <T>(c: TableContext<T>): void => {
       // Always there, so it does not take the focus with it once nothing is filtered.
       Button({ variant: "text", onClick: () => state.clearFilters(), modifier: Modifier.css({ "margin-inline-start": "-16px" }) }, () => Text(labels.clearFilters));
     });
-  }
+  }, { animationSpec: motionOf(p, "medium") });
   if (p.cardsBelow !== false && (p.selectable || p.columns.some(canSort))) {
     Element("div", { attrs: { "data-k-dt-card-only": "" } }, () => CardControls(c));
   }

@@ -26,6 +26,12 @@ const REDUCED_FADE_MS = 150;
 /** Browsers pause animations in hidden tabs, so leaving content does not wait for them longer than this. */
 const GRACE_MS = 100;
 
+/** Half a pixel less than it needs is enough to wrap a text. The other one is for elements that are scaled. */
+const widthOf = (element: HTMLElement): number => {
+  const [{ width }, whole] = [element.getBoundingClientRect(), element.offsetWidth];
+  return Math.abs(width - whole) < 1 ? width : whole;
+};
+
 const shifted = (rest: string, x: number, y: number): string => {
   if (!rest || rest === "none") return `${x}px ${y}px`;
   // Modifier.offset() uses the same property.
@@ -58,6 +64,12 @@ export class PresenceAnimator {
     clearTimeout(timer);
   }
 
+  /** Drops everything that moves or was left in its last position, for an element that is hidden in another way. */
+  stop(): void {
+    for (const { animations } of this.running.values()) for (const a of animations) a.cancel();
+    this.running.clear();
+  }
+
   private play(element: HTMLElement, effects: Effects, fallback: AnimationSpec, entering: boolean): Track[] {
     if (this.element !== element) this.running.clear();
     this.element = element;
@@ -67,8 +79,7 @@ export class PresenceAnimator {
     const interrupted = this.running.size > 0;
     const valuesOf = ({ rest }: Track): Styles => Object.fromEntries(Object.keys(rest).map((name) => [name, computed[name]]));
     const current = new Map([...this.running].map(([kind, { track }]) => [kind, { track, from: valuesOf(track) }] as const));
-    for (const { animations } of this.running.values()) for (const a of animations) a.cancel();
-    this.running.clear();
+    this.stop();
 
     const reduced = prefersReducedMotion();
     const tracks = tracksOf(element, computed, reduced ? { fade: effects.fade } : effects, fallback);
@@ -110,7 +121,7 @@ export class PresenceAnimator {
       };
       for (const child of element.children) {
         // Measured before the container moves. Without a fixed width, text would wrap again on every frame.
-        const fixed: Styles = anchor.axis === "x" ? { minWidth: `${(child as HTMLElement).offsetWidth}px` } : {};
+        const fixed: Styles = anchor.axis === "x" ? { minWidth: `${widthOf(child as HTMLElement)}px` } : {};
         contents.push([child, [{ ...shift(from), ...fixed }, { ...shift(to), ...fixed }]]);
       }
     }
@@ -130,6 +141,37 @@ export class PresenceAnimator {
     }
   }
 }
+
+/** Safari knows "clip" from version 16. */
+const cutOff = (): string => (globalThis.CSS?.supports?.("overflow", "clip") === false ? "hidden" : "clip");
+
+const isInFlow = (element: Element): boolean => element.getClientRects().length > 0 && !/absolute|fixed/.test(getComputedStyle(element).position);
+/** Whether something else takes room on this side of the element, in the same parent. */
+const hasNeighbor = (element: Element, side: "previousElementSibling" | "nextElementSibling"): boolean => {
+  for (let at = element[side]; at; at = at[side]) if (isInFlow(at)) return true;
+  return false;
+};
+/**
+ * What is gone along with the element besides its size and padding: borders, margins, and the gap of a Row or Column around it. Only
+ * what is there, as pairs of the value at rest and the value of nothing.
+ */
+const surroundings = (element: HTMLElement, computed: Styles, vertical: boolean): [name: string, rest: string, away: string][] => {
+  const [start, end] = vertical ? ["Top", "Bottom"] : ["Left", "Right"];
+  const parent = (element.parentElement ? getComputedStyle(element.parentElement) : {}) as Styles;
+  const isAlong = parent.display?.endsWith("flex") && (parent.flexDirection ?? "row").startsWith("column") === vertical;
+  const gap = isAlong ? parseFloat(vertical ? parent.rowGap : parent.columnGap) || 0 : 0;
+  const before = gap > 0 && hasNeighbor(element, "previousElementSibling");
+  const after = gap > 0 && !before && hasNeighbor(element, "nextElementSibling");
+  const isMirrored = !vertical && parent.direction === "rtl";
+  const sides: [string, boolean][] = [[start, isMirrored ? after : before], [end, isMirrored ? before : after]];
+  return sides.flatMap(([side, hasGap]) => {
+    const [border, margin] = [`border${side}Width`, `margin${side}`];
+    const found: [string, string, string][] = [];
+    if (parseFloat(computed[border])) found.push([border, computed[border], "0px"]);
+    if (hasGap || parseFloat(computed[margin])) found.push([margin, computed[margin] || "0px", `${hasGap ? -gap : 0}px`]);
+    return found;
+  });
+};
 
 const tracksOf = (element: HTMLElement, computed: Styles, effects: Effects, fallback: AnimationSpec): Track[] => {
   const tracks: Track[] = [];
@@ -160,10 +202,13 @@ const tracksOf = (element: HTMLElement, computed: Styles, effects: Effects, fall
     const size = Math.max(0, effect.away(parseFloat(computed[property]) || 0));
     // Padding is part of the size, so it has to go too for the content to disappear completely.
     const away: Styles = { ...rest, [property]: `${size}px` };
-    if (size === 0) for (const side of padding) away[side] = "0px";
+    if (size === 0) {
+      for (const side of padding) away[side] = "0px";
+      for (const [name, atRest, gone] of surroundings(element, computed, vertical)) [rest[name], away[name]] = [atRest, gone];
+    }
     tracks.push({
       kind: property, rest, away, timing: timingOf(effect),
-      constant: { [vertical ? "minHeight" : "minWidth"]: "0px", ...(effect.clip && { overflow: "clip" }) },
+      constant: { [vertical ? "minHeight" : "minWidth"]: "0px", ...(effect.clip && { overflow: cutOff() }) },
       ...((effect.anchor > 0 || !vertical) && { anchor: { axis: vertical ? "y" : "x", property, amount: effect.anchor } }),
     });
   }

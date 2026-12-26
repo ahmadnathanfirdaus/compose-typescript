@@ -1,3 +1,4 @@
+import type { ElementAnimationSpec } from "../../animation/element-spec.ts";
 import type { Attachment } from "../../host/types.ts";
 import { flushSync, type Content } from "../../runtime/composer.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
@@ -6,6 +7,7 @@ import { rememberSaveableStateHolder } from "../../saveable/state-holder.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import type { ToggleableState } from "../../style/modifier/selection.ts";
 import { Element, type WithModifier } from "../../foundation/element.ts";
+import { BranchAnimator } from "../../lazy/branch-animator.ts";
 import { collectItems } from "../../lazy/lazy-items.ts";
 import type { LazyConfig } from "../../lazy/lazy-layout.ts";
 import { lazyAttachment } from "../../lazy/lazy-list.ts";
@@ -73,6 +75,8 @@ export interface TreeBehavior<T> {
   scroll?: "page" | "self";
   /** Up to this many rows, all of them stay on the page, and exported HTML holds that many. 100 by default. */
   lazyFrom?: number;
+  /** How branches open and close, tween(200) by default. null switches the animation off. */
+  animationSpec?: ElementAnimationSpec | null;
 }
 
 export interface BasicTreeViewProps<T> extends TreeBehavior<T>, WithModifier {
@@ -92,7 +96,7 @@ export const treeCheck = Modifier.attrs({ "data-k-tree-check": "", "aria-hidden"
 
 const CONTROLS = "a[href],button,input,select,textarea,summary,[contenteditable]";
 const ROW = "[role=treeitem]";
-const LIST = Modifier.css({ display: "flex", "flex-direction": "column", margin: "0", padding: "0", "list-style": "none", outline: "none", "min-width": "0" });
+const LIST = Modifier.css({ display: "flex", "flex-direction": "column", margin: "0", padding: "0", "list-style": "none", outline: "none", "min-width": "0", position: "relative" });
 const NO_ROLE = Modifier.attr("role", "none");
 const DEFAULT_LAZY_FROM = 100;
 
@@ -100,6 +104,8 @@ const DEFAULT_LAZY_FROM = 100;
 class TreeController<T> {
   readonly typeAhead = new TypeAhead();
   readonly moves: TreeMoves<T>;
+  /** Branches slide open, and closed again. */
+  readonly motion = new BranchAnimator(() => this.read().p.animationSpec);
   list: HTMLElement | null = null;
   /** The last row that had the focus. */
   private focused: string | null = null;
@@ -130,11 +136,14 @@ class TreeController<T> {
     if (at < 0) return;
     const { list } = this;
     this.focused = id;
+    // Whoever goes somewhere needs everything in its place.
+    this.motion.finish();
     if (!list) return this.read().state.listState.scrollToItem(at);
     if (hasFocus) this.focus(at);
     else this.rowElement(at)?.scrollIntoView?.({ block: "nearest" });
   };
   focus(index: number): void {
+    this.motion.finish();
     const row = this.rowElement(index);
     if (!row) return;
     row.focus({ preventScroll: true });
@@ -301,7 +310,7 @@ export const BasicTreeView = <T>(p: BasicTreeViewProps<T>, content: (node: TreeN
   const holder = rememberSaveableStateHolder();
   const { layout } = state.listState;
   const items = remember(rows, () => collectItems((list) => list.items(rows, { key: ({ node }) => node.id }, (row) => TreeRowItem(row, tree, latest))));
-  const config: LazyConfig = { items, placer: flowPlacer, axis: "vertical", isBoxed: scroll === "self", initialCount: lazyFrom, minimum: lazyFrom, keepAll: false, isQuietWhenShort: true };
+  const config: LazyConfig = { items, placer: flowPlacer, axis: "vertical", isBoxed: scroll === "self", initialCount: lazyFrom, minimum: lazyFrom, keepAll: false, isQuietWhenShort: true, animator: tree.motion };
   const list = LIST.attrs({ role: "tree", "aria-label": p.label, "aria-multiselectable": p.selected && p.selectionMode === "multiple" ? "true" : undefined, tabindex: 0, "data-k-tree-target": p.onMove && tree.moves.isOver(null) ? "" : undefined })
     .css(rows.length > lazyFrom ? { "overflow-anchor": "none" } : {}).attach(lazyAttachment(layout)).attach(tree.attachment).then(p.onMove && tree.moves.top());
   const draw = () => LazyRows({ layout, config, holder, itemModifier: NO_ROLE, setSize: null });

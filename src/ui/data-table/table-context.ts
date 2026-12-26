@@ -2,6 +2,7 @@ import type { LazyItemKey, ModifierChain, SortOrder } from "../../framework.ts";
 import type { LazyLayout } from "../../building-blocks/index.ts";
 import type { DataTableLabels } from "./data-table-labels.ts";
 import type { DataTableState } from "./data-table-state.ts";
+import type { FadingGroups } from "./fading-groups.ts";
 import type { TableEntry } from "./row-groups.ts";
 import type { DataColumn, DataTableProps, DataTableQuery, DataTableSelection } from "./types.ts";
 
@@ -16,6 +17,7 @@ export interface TableContext<T> {
   labels: DataTableLabels;
   locale: string;
   layout: LazyLayout;
+  fading: FadingGroups;
   /** Everything that matches, on all pages. Only this page when a server does the paging. */
   matching: readonly T[];
   /** This page. */

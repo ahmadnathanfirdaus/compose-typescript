@@ -1,9 +1,11 @@
-import { rememberCoroutineScope, remember, mutableStateOf, Alignment, Arrangement, Modifier, Row, Announcement } from "../../framework.ts";
+import { rememberCoroutineScope, remember, mutableStateOf, Alignment, Arrangement, Modifier, Row, Announcement, ExpandableContent } from "../../framework.ts";
 import { copyText } from "../../device/index.ts";
 import { Colors, Shapes, Sizes, Typography } from "../theme/theme.ts";
+import { motionOf } from "../overlay/theme-speed.ts";
 import { Button } from "../button/button.ts";
 import { Text } from "../text/text.ts";
 import { toClipboardText } from "./csv.ts";
+import type { DataTableSelection } from "./types.ts";
 import { selectionOf, visibleColumns, type TableContext } from "./table-context.ts";
 
 /** The color of the rows it is about. */
@@ -11,16 +13,20 @@ const bar = Modifier.fillMaxWidth().color(Colors.onSurface).borderRadius(Shapes.
 
 /** What can be done with the selected rows. */
 export const SelectionBar = <T>(c: TableContext<T>): void => {
-  const { state, labels, matching, p } = c;
+  const { state, labels, p } = c;
   const { selection, hasSelection } = state;
-  const scope = rememberCoroutineScope();
   const copied = remember(() => mutableStateOf(0));
   const count = selection.isAll ? c.totalItems : selection.keys.size;
 
   Announcement(hasSelection ? labels.selected(count) : "");
   Announcement(copied.value ? labels.copied : "", copied.value);
-  if (!hasSelection) return;
-  const all = selectionOf(c);
+  const chosen = selectionOf(c);
+  ExpandableContent(hasSelection, () => Tools(c, count, chosen, () => copied.value++), { animationSpec: motionOf(p, "fast") });
+};
+
+const Tools = <T>(c: TableContext<T>, count: number, all: DataTableSelection<T>, onCopied: () => void): void => {
+  const { state, labels, matching, p } = c;
+  const scope = rememberCoroutineScope();
   Row({
     modifier: bar.background(p.colors?.selected ?? Colors.selected).overrideWith(p.parts?.selectionBar),
     wrap: true, verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(8, Arrangement.End),
@@ -38,7 +44,7 @@ export const SelectionBar = <T>(c: TableContext<T>): void => {
         variant: "text", size: "small",
         onClick: () => scope.launch(async () => {
           await copyText(toClipboardText(all.rows, visibleColumns(c), c.locale));
-          copied.value++;
+          onCopied();
         }),
       }, () => Text(labels.copy));
     }

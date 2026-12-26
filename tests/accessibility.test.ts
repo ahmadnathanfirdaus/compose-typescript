@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Box, Element, Form, Modifier, PageTitle, flushSync, keepFocusInside, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content,
+  SnackbarHostState, Box, Element, Form, Modifier, PageTitle, flushSync, keepFocusInside, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content,
 } from "../src/framework.ts";
 import {
-  Badge, Dialog, DropdownMenu, DropdownMenuItem, InputChip, LinearProgressIndicator, SnackbarHost, SnackbarHostState, Switch, Text, TextField,
+  Badge, Dialog, DropdownMenu, DropdownMenuItem, InputChip, LinearProgressIndicator, SnackbarHost, Switch, Text, TextField,
 } from "../src/ui/index.ts";
 import { applyHead } from "../src/app/head.ts";
 import { scrollStop } from "../src/basic/overlay/scroll-stop.ts";

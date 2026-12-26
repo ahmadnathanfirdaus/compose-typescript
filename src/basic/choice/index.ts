@@ -1,5 +1,6 @@
 export { BasicButton, type BasicButtonProps, type ButtonState } from "./button.ts";
 export { BasicToggleButton, type BasicToggleButtonProps, type ToggleButtonState } from "./toggle-button.ts";
+export { BasicToggleButtonGroup, type BasicToggleButtonGroupProps } from "./toggle-button-group.ts";
 export type { ChoiceProps } from "./choice-input.ts";
 export {
   BasicCheckbox, BasicTriStateCheckbox, toggleableStateOf,
@@ -7,6 +8,7 @@ export {
 } from "./checkbox.ts";
 export { BasicSwitch, type BasicSwitchProps } from "./switch.ts";
 export { BasicRadio, BasicRadioGroup, type BasicRadioGroupProps, type BasicRadioProps, type RadioState } from "./radio.ts";
+export { BasicRating, ratingFill, type BasicRatingProps, type RatingMark } from "./rating.ts";
 export { BasicSelect, type BasicSelectProps, type SelectOption, type SelectOptionGroup, type SelectState } from "./select.ts";
 export { BasicSlider, type BasicSliderProps } from "./slider.ts";
 export { BasicRangeSlider, type BasicRangeSliderProps, type RangeThumb, type SliderEnd } from "./range-slider.ts";

@@ -254,14 +254,16 @@ describe("a saved view", () => {
 describe("rows in groups", () => {
   const group = () => [...box.querySelectorAll("tr[data-k-group]")].map((tr) => [...tr.children].map((x) => x.textContent));
 
-  it("have a head with their number and sums, and can be folded away", () => {
+  it("have a head with their number and sums, and can be folded away", async () => {
     const state = new DataTableState();
     show({ state, selectable: true });
     choose("Status", "Group");
     expect([group(), names()]).toEqual([[["Open(2)", "6"], ["Sent(2)", "9"]], ["Ada", "Cleo", "Ben", "Dan"]]);
     expect([...box.querySelector("tr[data-k-group]")!.children].map((x) => (x as HTMLTableCellElement).colSpan)).toEqual([3, 1]);
     click(named("Open(2)"));
-    expect([named("Open(2)").getAttribute("aria-expanded"), names(), group().length]).toEqual(["false", ["Ben", "Dan"], 2]);
+    expect([named("Open(2)").getAttribute("aria-expanded"), group().length]).toEqual(["false", 2]);
+    // They fade out first.
+    await vi.waitFor(() => { flushSync(); expect(names()).toEqual(["Ben", "Dan"]); });
     // Folded away, but still on this page.
     click(named("Select page"));
     expect(state.selection.keys.size).toBe(4);

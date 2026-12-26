@@ -1,4 +1,4 @@
-import { BasicButton, Element, key, Modifier, visuallyHidden, type WithModifier } from "../../framework.ts";
+import { BasicAvatarGroup, BasicButton, Element, Modifier, visuallyHidden, type WithModifier } from "../../framework.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { raised } from "../look/relief.ts";
 import { Colors, Sizes } from "../theme/theme.ts";
@@ -32,17 +32,14 @@ const OVERLAP = 0.18;
 /** People that belong together, one over the other. The names behind the "+3" are read by screen readers too. */
 export const AvatarGroup = (props: AvatarGroupProps): void => {
   const p = { ...props, ...lookFor("avatarGroup", props) };
-  const { avatars, max = 4, colors = {}, parts = {}, onMoreClick } = p;
+  const { avatars, colors = {}, parts = {}, onMoreClick } = p;
   const size = pixelsOf(p.size);
-  const total = Math.max(p.total ?? 0, avatars.length);
-  const shown = total <= max + 1 && avatars.length === total ? total : Math.min(max, avatars.length);
-  const rest = total - shown;
   const border = colors.border ?? Colors.surface;
   const covered = rem(size * OVERLAP);
   // The first one lies on top, so nobody covers a mark, which is on the side of the next one.
-  const place = (i: number) => Modifier.css({ position: "relative", display: "inline-grid", "list-style": "none", "z-index": String(shown - i), "margin-inline-start": rem(-size * OVERLAP) });
+  const place = (i: number, shown: number) => Modifier.css({ position: "relative", display: "inline-grid", "list-style": "none", "z-index": String(shown - i), "margin-inline-start": rem(-size * OVERLAP) });
 
-  const More = () => {
+  const More = (rest: number, shown: number) => {
     const words = avatarLabels(p.labels).more(rest, avatars.slice(shown).map(({ name }) => name));
     const text = () => Element("span", { attrs: { "aria-hidden": "true" }, text: `+${rest}` });
     // More than two digits need more room than a circle has.
@@ -63,14 +60,11 @@ export const AvatarGroup = (props: AvatarGroupProps): void => {
     }, text);
   };
 
-  Element("ul", {
-    modifier: Modifier.css({ display: "flex", "flex-wrap": "wrap", "row-gap": "4px", "align-items": "center", isolation: "isolate", margin: "0", padding: "0", "padding-inline-start": covered }).attrs({ role: "list", "aria-label": p.label }).overrideWith(p.modifier),
-  }, () => {
-    avatars.slice(0, shown).forEach((avatar, i) => {
-      key(`${i} ${avatar.name}`, () => Element("li", { modifier: place(i) }, () => {
-        Avatar({ ...avatar, size, shape: avatar.shape ?? p.shape, colors: { border, ...avatar.colors }, modifier: Modifier.css({ "font-size": `max(0.8125rem, ${rem(size * 0.36)})` }).overrideWith(parts.avatar).overrideWith(avatar.modifier) });
-      }));
-    });
-    if (rest > 0) Element("li", { modifier: place(shown) }, More);
+  BasicAvatarGroup({
+    label: p.label, count: avatars.length, total: p.total, max: p.max, itemKey: (i) => `${i} ${avatars[i].name}`, itemModifier: place, more: More,
+    modifier: Modifier.css({ "flex-wrap": "wrap", "row-gap": "4px", "align-items": "center", isolation: "isolate", margin: "0", padding: "0", "padding-inline-start": covered }).overrideWith(p.modifier),
+  }, (i) => {
+    const avatar = avatars[i];
+    Avatar({ ...avatar, size, shape: avatar.shape ?? p.shape, colors: { border, ...avatar.colors }, modifier: Modifier.css({ "font-size": `max(0.8125rem, ${rem(size * 0.36)})` }).overrideWith(parts.avatar).overrideWith(avatar.modifier) });
   });
 };

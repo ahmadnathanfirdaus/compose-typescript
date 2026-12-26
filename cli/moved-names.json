@@ -28,7 +28,7 @@
       "SearchSuggestionList", "SearchSuggestionProps", "SecureTextField", "SecureTextFieldProps", "SegmentedButton", "SegmentedButtonProps",
       "SegmentedButtonRowProps", "Select", "SelectProps", "ServerPaging", "Shapes", "SingleChoiceSegmentedButtonRow", "Skeleton",
       "SkeletonAvatar", "SkeletonCard", "SkeletonCardProps", "SkeletonListItem", "SkeletonListItemProps", "SkeletonTable", "SkeletonTableProps",
-      "SkeletonText", "SkeletonTextProps", "Slider", "SliderProps", "SnackbarHost", "SnackbarHostState", "SnackbarMessage", "SplitButton",
+      "SkeletonText", "SkeletonTextProps", "Slider", "SliderProps", "SnackbarHost", "SplitButton",
       "SplitButtonProps", "SuggestionChip", "Surface", "SurfaceProps", "SwipeAction", "SwipeDirection", "SwipeToDismissBox",
       "SwipeToDismissBoxProps", "SwipeToDismissState", "Switch", "SwitchProps", "TabContent", "TabItem", "Table", "TableColumn", "TableDensity",
       "TableProps", "Tabs", "TabsLook", "TabsProps", "TabsVariant", "Text", "TextArea", "TextAreaProps", "TextField", "TextFieldProps",

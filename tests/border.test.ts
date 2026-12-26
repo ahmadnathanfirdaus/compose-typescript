@@ -9,17 +9,21 @@ import { readNewPlaces } from "../cli/new-places.js";
 import { buildFixture, fixture, type BuiltSite } from "./build-support.ts";
 
 /**
- * The framework does not know Compose UI, and Compose UI only knows what everybody can import. See src/framework.ts.
+ * The framework does not know the design systems, each of them only knows what everybody can import, and they do not know each other.
+ * See src/framework.ts. A design system that has no files yet passes, so its folder can be named here before it is made.
  */
+const DESIGN_SYSTEMS = ["ui", "material"];
 const SRC = join(import.meta.dirname, "../src");
 const files = readdirSync(SRC, { recursive: true }).map(String).filter((file) => file.endsWith(".ts")).map((file) => file.replaceAll("\\", "/"));
 const read = (file: string) => readFileSync(join(SRC, file), "utf8");
-const isUi = (file: string) => file.startsWith("ui/");
+/** Undefined for the framework itself. */
+const systemOf = (file: string) => DESIGN_SYSTEMS.find((name) => file.startsWith(`${name}/`));
 
 const withoutComments = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
-/** Files that a file imports or forwards, also from inside a function. */
-const importsOf = (file: string): string[] =>
-  [...withoutComments(read(file)).matchAll(/(?:\bfrom|\bimport|\bimport\(|\bURL\()\s*"(\.[^"]+)"/g)].map(([, path]) => {
+/** Files that a file imports or forwards, also from inside a function. The public names of the package stay as they are. */
+const importsOf = (file: string, code: string): string[] =>
+  [...withoutComments(code).matchAll(/(?:\bfrom|\bimport|\bimport\(|\bURL\()\s*"(\.[^"]+|compose-typescript[^"]*)"/g)].map(([, path]) => {
+    if (!path.startsWith(".")) return path;
     const found = normalize(join(dirname(file), path)).replaceAll("\\", "/");
     return found.endsWith(".ts") ? found : `${found}.ts`;
   });
@@ -27,26 +31,48 @@ const importsOf = (file: string): string[] =>
 const { exports } = JSON.parse(readFileSync(join(SRC, "../package.json"), "utf8")) as { exports: Record<string, { default: string }> };
 /** The files behind the public entries, such as "date/index.ts". */
 const entries = Object.values(exports).map((entry) => entry.default).filter((file) => file.startsWith("./src/")).map((file) => file.slice("./src/".length));
+const open = ["framework.ts", ...entries.filter((file) => !systemOf(file) && file.endsWith("/index.ts"))];
 
-describe("the border between the framework and Compose UI", () => {
-  it("is not crossed by the framework", () => {
-    const crossing = files.filter((file) => !isUi(file)).flatMap((file) => importsOf(file).filter(isUi).map((to) => `${file} -> ${to}`));
-    expect(crossing).toEqual([]);
+/** Why a file may not import another one, or undefined when it may. */
+const wrongAbout = (from: string, to: string): string | undefined => {
+  const [own, other] = [systemOf(from), systemOf(to)];
+  if (to.startsWith("compose-typescript")) return "imports the package by its name";
+  if (!own) return other && "the framework knows a design system";
+  if (other) return own === other ? undefined : "a design system knows another one";
+  return open.includes(to) ? undefined : "a design system uses something that is not public";
+};
+const crossings = (sources: Iterable<readonly [file: string, code: string]>): string[] =>
+  [...sources].flatMap(([file, code]) => importsOf(file, code).flatMap((to) => { const wrong = wrongAbout(file, to); return wrong ? [`${file} -> ${to}: ${wrong}`] : []; }));
+
+describe("the border between the framework and the design systems", () => {
+  it("is not crossed", () => {
+    expect(crossings(files.map((file) => [file, read(file)]))).toEqual([]);
+    expect(files.filter((file) => systemOf(file) === "ui").length).toBeGreaterThan(100);
   });
 
-  it("is only crossed by Compose UI through public names", () => {
-    const open = ["framework.ts", ...entries.filter((file) => !isUi(file) && file.endsWith("/index.ts"))];
-    const crossing = files.filter(isUi).flatMap((file) => importsOf(file).filter((to) => !isUi(to) && !open.includes(to)).map((to) => `${file} -> ${to}`));
-    expect(crossing).toEqual([]);
+  it("would be noticed in every direction, also in a design system that has no files yet", () => {
+    const wrong: [string, string][] = [
+      ["basic/index.ts", "../ui/index.ts"], ["basic/index.ts", "../material/index.ts"], ["material/button/button.ts", "../../ui/look/customize.ts"], ["ui/button/button.ts", "../../material/index.ts"],
+      ["material/button/button.ts", "../../basic/choice/button.ts"], ["material/index.ts", "compose-typescript/ui"],
+    ];
+    for (const [file, path] of wrong) expect(crossings([[file, `import { x } from "${path}";`]]), `${file} -> ${path}`).toHaveLength(1);
+    const right = ["../../framework.ts", "../../building-blocks/index.ts", "../../date/index.ts", "../theme/theme.ts"];
+    for (const path of right) expect(crossings([["material/button/button.ts", `import { x } from "${path}";`]]), path).toEqual([]);
   });
 
-  it("the framework has no color, corner, or name of Compose UI in its styles", () => {
-    const names = files.filter((file) => !isUi(file)).filter((file) => /--ui-|Compose UI's/.test(withoutComments(read(file))));
+  it("the framework has no color, corner, or name of a design system in its styles", () => {
+    const names = files.filter((file) => !systemOf(file)).filter((file) => /--(ui|material)-|Compose (UI|Material)'s/.test(withoutComments(read(file))));
     expect(names).toEqual([]);
   });
 });
 
 describe("the public entries", () => {
+  it("give every name in one place only", async () => {
+    const load = async (file: string) => Object.keys(await import(/* @vite-ignore */ `../src/${file}`));
+    const [framework, ui] = [new Set(await load("framework.ts")), await load("ui/index.ts")];
+    expect(ui.filter((name) => framework.has(name))).toEqual([]);
+  }, 120_000);
+
   it("have nothing that is on its way out", () => {
     expect(files.filter((file) => read(file).includes("@deprecated"))).toEqual([]);
   });
@@ -84,9 +110,9 @@ describe("a page made with the framework only", () => {
   }, 30_000);
   afterAll(() => site.dispose());
 
-  it("downloads no code of Compose UI", () => {
+  it("downloads no code of a design system", () => {
     expect(modules.some((id) => id.includes("/src/basic/"))).toBe(true);
-    expect(modules.filter((id) => id.includes("/src/ui/"))).toEqual([]);
+    expect(modules.filter((id) => DESIGN_SYSTEMS.some((name) => id.includes(`/src/${name}/`)))).toEqual([]);
   });
 
   it("has no variable, rule, or value of Compose UI in its HTML, CSS, and JS", async () => {

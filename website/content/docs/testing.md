@@ -123,4 +123,21 @@ A test cannot press "Allow". The fakes replace the functions of the browser unde
 
 Call `restoreBrowser()` after each test.
 
+## Things that leave
+
+What closes stays on the page until its animation is over, in happy-dom too: a message, a dialog, an item of a list. Wait for it with `vi.waitFor`, or ask for less motion in all tests, and it is gone at once:
+
+```ts vitest.config.ts
+import composeTs from "compose-typescript/vite";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [composeTs({ prerender: false })],
+  test: {
+    environment: "happy-dom",
+    environmentOptions: { happyDOM: { settings: { device: { prefersReducedMotion: "reduce" } } } },
+  },
+});
+```
+
 For animations, `setFrameClock(createManualFrameClock())` gives you a clock that only moves when you tell it to.

@@ -1,7 +1,7 @@
 ---
 title: Basic overlays and tables
 description: Dialogs, popups, menus, tooltips, comboboxes, and tables without a look.
-components: BasicDialog, BasicPopup, BasicMenu, BasicMenuItem, BasicMenuCheckboxItem, BasicMenuRadioItem, BasicMenuGroup, BasicSubMenu, BasicTooltip, BasicCombobox, BasicContextMenu, BasicTable
+components: BasicDialog, BasicPopup, BasicMenu, BasicMenuItem, BasicMenuCheckboxItem, BasicMenuRadioItem, BasicMenuGroup, BasicSubMenu, BasicTooltip, BasicCombobox, BasicContextMenu, BasicSpeedDial, BasicSpeedDialAction, BasicSnackbarHost, BasicTable
 ---
 These components bring the keyboard, the focus, and what screen readers need. They have no colors, borders, or spacing.
 
@@ -38,6 +38,28 @@ Give the button `aria-haspopup="menu"`. Arrow keys, Home, End, and first letters
 
 ## BasicContextMenu
 A menu for the right mouse button, a long press, and the menu key. One area serves a whole list: mark the rows with `contextMenuItem(row)`, and `menu` gets the one that was pressed. Nobody sees that it is there, so offer the same actions in another place too.
+
+## BasicSpeedDial
+
+::example basic-overlays/speed-dial
+The mouse, a press, Enter, and the arrow key that points to the actions open it. After a press it stays until something is chosen, or until a press outside or Escape. `direction` is `"up"`, `"down"`, `"start"`, or `"end"`.
+
+The actions are on the page all the time, invisible while it is closed. So they can move with a CSS transition. Give `listModifier` one for `visibility` too, and they stay until it is over.
+
+## BasicSnackbarHost
+Messages at the bottom of the screen. Keep a `SnackbarHostState` in a ViewModel, call `show()`, and put the host into the layout once:
+
+```ts
+const snackbar = remember(() => new SnackbarHostState());
+BasicSnackbarHost(snackbar, { modifier: Modifier.css({ bottom: "16px" }) }, (message, { act, dismiss }) => {
+  Row({ modifier: Modifier.background("#222").color("white").padding(12).css({ "pointer-events": "auto" }) }, () => {
+    BasicText(message.text);
+    if (message.action) BasicButton({ onClick: act }, () => BasicText(message.action!.label));
+    if (message.dismissLabel) BasicButton({ onClick: dismiss }, () => BasicText(message.dismissLabel!));
+  });
+});
+```
+It announces the message, also while a dialog is open, waits while somebody is reading or using it, and gives the focus back. The layer lets presses through to the page, so what you draw needs `pointer-events: auto`. The [snackbar](ui:/components/snackbar) of Compose UI takes the same state.
 
 ## BasicTooltip
 `BasicTooltip({ text: "Saves a copy", modifier: look }, () => Button(...))`. `tooltip` draws the inside. With buttons inside, give it a `label`.

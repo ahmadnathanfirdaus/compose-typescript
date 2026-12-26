@@ -34,7 +34,7 @@ export const SECTIONS: NavigationSection[] = [
     title: "Basic components",
     pages: pages("components", {
       "basic-text": "Text and fields", "basic-choices": "Buttons and choices", "basic-selects": "Selects and codes", "basic-overlays": "Overlays and tables",
-      "basic-structure": "Steps, trees, people",
+      "basic-navigation": "Menubars, drawers, pages", "basic-structure": "Steps, trees, people",
     }),
   },
   {

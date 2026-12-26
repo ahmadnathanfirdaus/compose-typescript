@@ -1,6 +1,6 @@
 import { key, DisposableEffect, remember, rememberElementRef, rememberIsCurrentPath, Row, type WithModifier } from "../../framework.ts";
 import { Pressable } from "../content/pressable.ts";
-import { lookFor } from "../look/customize.ts";
+import { lookFor, type Look } from "../look/customize.ts";
 import { revealTab, tabContent, tabLook, trayLook, type TabContent, type TabsColors, type TabsLook } from "./tab-item.ts";
 
 declare module "../look/customize.ts" {

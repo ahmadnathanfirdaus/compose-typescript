@@ -5,6 +5,7 @@ import type { AnimationSpec } from "../animation/types.ts";
 import { Modifier, type ModifierChain } from "../style/modifier.ts";
 import type { LazyItems } from "./lazy-items.ts";
 import type { LazySlot } from "./lazy-slots.ts";
+import type { ListAnimator } from "./list-animator.ts";
 import type { LazyItemKey } from "./types.ts";
 
 export interface AnimateItemOptions {
@@ -53,7 +54,7 @@ const run = (el: HTMLElement, frames: Keyframe[], spec: AnimationSpec): Animatio
 };
 
 /** Compares the rows before and after the list changed, and lets the browser animate the difference. */
-export class ItemAnimator {
+export class ItemAnimator implements ListAnimator {
   private before: Map<LazyItemKey, Before> | null = null;
   private known: LazyItems | null = null;
   private readonly moves = new WeakMap<HTMLElement, Animation>();

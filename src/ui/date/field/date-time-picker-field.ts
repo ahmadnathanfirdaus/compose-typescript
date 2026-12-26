@@ -4,6 +4,7 @@ import {
   type DateProblem, type DateFormat, type LocalDate, type LocalDateTime, type LocalTime,
 } from "../../../date/index.ts";
 import { Colors, Typography } from "../../theme/theme.ts";
+import { Message } from "../../form/control-message.ts";
 import type { FieldProps } from "../../form/field.ts";
 import type { FieldLook } from "../../form/field-look.ts";
 import { lookFor } from "../../look/customize.ts";
@@ -113,6 +114,6 @@ export const DateTimePickerField = (props: DateTimePickerFieldProps): void => {
       // A space without a width keeps the line until the time zone is known.
       Text(at && zone ? timeZoneLabel(zone, locale, at) : "\u200b", { style: Typography.bodySmall, color: colors.message ?? Colors.muted, modifier: Modifier.id(zoneId).overrideWith(parts.message) });
     }
-    if (message) Text(message, { style: Typography.bodySmall, color: error ? colors.error ?? Colors.error : colors.message ?? Colors.muted, modifier: Modifier.id(messageId).overrideWith(parts.message) });
+    Message(p, message, { color: error ? colors.error ?? Colors.error : colors.message ?? Colors.muted, modifier: Modifier.id(messageId).overrideWith(parts.message) });
   });
 };

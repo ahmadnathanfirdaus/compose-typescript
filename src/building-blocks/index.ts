@@ -15,6 +15,11 @@ export { VelocityTracker } from "../style/modifier/velocity-tracker.ts";
 /** For contrast themes, where browsers take away every background. */
 export { forcedShape, useForcedColors } from "../style/forced-colors.ts";
 
+/** For a design system of one's own: `colors`, `parts`, and `components` in its theme, and a `modifier` that always wins. */
+export { defineLooks, lookModifier, type Look, type Looks } from "../basic/look/define-looks.ts";
+/** The durations of its theme for the animations of overlays, which need numbers. */
+export { tweenFromTheme } from "../basic/look/tween-from-theme.ts";
+
 /** Buttons and choices. */
 export { emitButton, emitLoadingLabel, type PressProps } from "../basic/choice/button.ts";
 export { pressReset } from "../basic/choice/press-reset.ts";
@@ -50,6 +55,8 @@ export { LazyRows } from "../lazy/lazy-rows.ts";
 
 /** Something that comes and goes, for elements that are not made by AnimatedVisibility. */
 export { PresenceAnimator } from "../animation/presence-animator.ts";
+/** What an `animationSpec` says for one element, and whether anything may move at all: not when it is null, or for people who asked for less motion. */
+export { canMove, specFor } from "../animation/element-spec.ts";
 
 /** false in exported HTML and in the first composition, which have to be the same. */
 export { rememberMounted } from "../foundation/mounted.ts";

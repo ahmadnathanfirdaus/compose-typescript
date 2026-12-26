@@ -1,6 +1,6 @@
-import { mutableStateOf, remember } from "compose-typescript";
+import { mutableStateOf, remember, SnackbarHostState } from "compose-typescript";
 import {
-  Button, SnackbarHost, SnackbarHostState, Text,
+  Button, SnackbarHost, Text,
 } from "compose-typescript/ui";
 
 const Archive = () => {

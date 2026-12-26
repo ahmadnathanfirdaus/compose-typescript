@@ -1,7 +1,7 @@
 ---
 title: Basic steps, trees, and people
 description: Where people are in a site or an order, things inside of things, and pictures of people, all without a look.
-components: BasicBreadcrumbs, BasicStepper, BasicTreeView, BasicAvatar
+components: BasicBreadcrumbs, BasicStepper, BasicTreeView, BasicAvatar, BasicAvatarGroup, BasicBadgedBox
 ---
 For the ready ones, see [Breadcrumbs](ui:/components/breadcrumbs), [Stepper](ui:/components/stepper), [TreeView](ui:/components/tree-view), and [Avatar](ui:/components/avatar) of Compose UI.
 
@@ -32,6 +32,10 @@ BasicAvatar({ src: "/ana.jpg", contentDescription: "Ana Putri" }, ({ hasPicture 
   if (!hasPicture) BasicText(initialsOf("Ana Putri"));
 });
 ```
+
+`BasicAvatarGroup({ label: "Members", count: 12, max: 4, more: (rest) => ... }, (index) => ...)` is a list of people that says how many more there are.
+
+`BasicBadgedBox` puts something small on a corner, such as a number on a picture. `overlap` says how far it lies over it, and `grows: "center"` keeps its middle in place, whatever the number is.
 
 ## Options
 

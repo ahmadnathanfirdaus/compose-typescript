@@ -21,7 +21,7 @@ const LAYERS = {
   hover: (s, p, v) => `@media (hover:hover){${s}:hover{${p}:${v}}}`,
   focus: when(":focus-visible"),
   active: when(":active"),
-  expanded: when(":is([aria-expanded=true],[open])"),
+  expanded: when(":is([aria-expanded=true],[open]:not([data-k-closing]))"),
   checked: when(":is(:checked,[aria-checked=true],[aria-pressed=true])"),
   // Browsers also call every radio button of a group that, while none is chosen.
   indeterminate: when(":is(:indeterminate:not([type=radio]),[aria-checked=mixed])"),

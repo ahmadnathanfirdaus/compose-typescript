@@ -1,11 +1,13 @@
 import { Arrangement, Modifier, Column, Row, type Content, type WithModifier } from "../../framework.ts";
 import { Colors, Typography } from "../theme/theme.ts";
+import type { Animated } from "../overlay/theme-speed.ts";
 import { Text } from "../text/text.ts";
 import { Counter, type CounterProps } from "./counter.ts";
+import { Message } from "./control-message.ts";
 import type { FieldLook } from "./field-look.ts";
 
-/** Properties shared by every field. */
-export interface FieldProps extends WithModifier {
+/** Properties shared by every field. `animationSpec` is for the message below it, which grows into its place. */
+export interface FieldProps extends WithModifier, Animated {
   /** Required, so screen readers can name the field. */
   label: string;
   /** Hide the label visually. */
@@ -47,13 +49,11 @@ export const FieldFrame = (p: FieldProps & FieldLook, messageId: string, input: 
       input();
     });
     const message = p.error || p.supportingText;
-    const Message = () => {
-      const color = p.error ? colors.error ?? Colors.error : colors.message ?? Colors.muted;
-      if (message) Text(message, { style: Typography.bodySmall, color, modifier: Modifier.id(messageId).overrideWith(parts.message) });
-    };
-    if (!counter) return Message();
+    const color = p.error ? colors.error ?? Colors.error : colors.message ?? Colors.muted;
+    const below = () => Message(p, message, { color, modifier: Modifier.id(messageId).overrideWith(parts.message) });
+    if (!counter) return below();
     Row({ modifier: Modifier.fillMaxWidth(), horizontalArrangement: Arrangement.spacedBy(12) }, () => {
-      Message();
+      below();
       Counter({ ...counter, colors, modifier: parts.counter });
     });
   });

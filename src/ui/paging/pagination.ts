@@ -1,6 +1,6 @@
 import {
-  touchTarget, key, rememberId, LocalRouter, Alignment, Arrangement, widgetCss, Modifier, Element, Row, Icon, pageCountOf, pageSlots, type Content,
-  type ModifierChain, type WithModifier,
+  BasicPage, BasicPagination, touchTarget, key, rememberId, Alignment, Arrangement, widgetCss, Modifier, Element, Row, Icon, pageCountOf, pageSlots, type ModifierChain,
+  type PageStep, type WithModifier,
 } from "../../framework.ts";
 import { edgeOf, readableOn } from "../theme/color-from-accent.ts";
 import { Colors, Sizes, Typography } from "../theme/theme.ts";
@@ -73,29 +73,28 @@ export const Pagination = (props: PaginationProps): void => {
         style: Typography.bodySmall, color: colors.label ?? Colors.muted, modifier: Modifier.css({ "font-variant-numeric": "tabular-nums" }).overrideWith(parts.range),
       });
     }
-    Element("nav", { attrs: { "aria-label": labels.navigation }, modifier: Modifier.css({ "margin-inline-start": "auto", "max-width": "100%" }) }, () => {
-      Row({ as: "ul", modifier: tray(colors.container).attr("role", "list").overrideWith(lookModifier({ shape: p.shape, contentPadding: p.contentPadding })).overrideWith(parts.tray), verticalAlignment: Alignment.CenterVertically }, () => {
-        const step = (name: keyof typeof ICONS, to: number) => key(name, () => {
-          const enabled = to >= 1 && to <= pageCount && to !== page;
-          PageItem(p, { to: enabled ? to : null, label: labels[name], look: parts.arrow }, () => Icon(ICONS[name], { modifier: ARROW }));
-        });
-        step("first", 1);
-        step("previous", page - 1);
-        Element("li", { modifier: Modifier.padding({ horizontal: 8 }).sm((m) => m.css({ display: "none" })) }, () => {
-          Text(labels.position(page, pageCount), { style: Typography.label, color: colors.content, modifier: Modifier.css({ "font-variant-numeric": "tabular-nums", "white-space": "nowrap" }) });
-        });
-        pageSlots(page, pageCount, p.siblings).forEach((slot, i) => {
-          if (slot === "gap") {
-            key(`gap-${i}`, () => Element("li", {
-              modifier: NUMBERS.widthIn({ min: 28 }).css({ "justify-content": "center" }).color(colors.content ?? Colors.muted), attrs: { "aria-hidden": "true" }, text: "…",
-            }));
-          } else {
-            key(slot, () => PageItem(p, { to: slot, label: labels.page(slot), isCurrent: slot === page, modifier: NUMBERS }, () => Text(slot)));
-          }
-        });
-        step("next", page + 1);
-        step("last", pageCount);
+    BasicPagination({
+      label: labels.navigation, page, pageCount, hrefFor: p.hrefFor, onPageChange: p.onPageChange, modifier: Modifier.css({ "margin-inline-start": "auto", "max-width": "100%" }),
+      listModifier: tray(colors.container).overrideWith(lookModifier({ shape: p.shape, contentPadding: p.contentPadding })).overrideWith(parts.tray),
+    }, () => {
+      const step = (to: PageStep) => key(to, () =>
+        BasicPage({ to, label: labels[to], modifier: itemLook(p, false).overrideWith(parts.arrow) }, () => Icon(ICONS[to], { modifier: ARROW })));
+      step("first");
+      step("previous");
+      Element("li", { modifier: Modifier.padding({ horizontal: 8 }).sm((m) => m.css({ display: "none" })) }, () => {
+        Text(labels.position(page, pageCount), { style: Typography.label, color: colors.content, modifier: Modifier.css({ "font-variant-numeric": "tabular-nums", "white-space": "nowrap" }) });
       });
+      pageSlots(page, pageCount, p.siblings).forEach((slot, i) => {
+        if (slot === "gap") {
+          key(`gap-${i}`, () => Element("li", {
+            modifier: NUMBERS.widthIn({ min: 28 }).css({ "justify-content": "center" }).color(colors.content ?? Colors.muted), attrs: { "aria-hidden": "true" }, text: "…",
+          }));
+        } else {
+          key(slot, () => BasicPage({ to: slot, label: labels.page(slot), modifier: itemLook(p, slot === page), itemModifier: NUMBERS }, () => Text(slot)));
+        }
+      });
+      step("next");
+      step("last");
     });
   });
 };
@@ -105,57 +104,19 @@ const useArrowCss = widgetCss("pagination", ["[data-k-arrow]:dir(rtl){scale:-1 1
 const ARROW = Modifier.attr("data-k-arrow", "");
 const NUMBERS = Modifier.css({ display: "none" }).sm((m) => m.css({ display: "flex" }));
 
-interface PageItemProps {
-  /** null when there is nothing to go to. */
-  to: number | null;
-  label: string;
-  isCurrent?: boolean;
-  modifier?: ModifierChain;
-  /** For the button or link itself. */
-  look?: ModifierChain;
-}
 /** The tray around it is as high as every other control. */
 const HEIGHT = `calc(${Sizes.control} - 6px)`;
 const ITEM = Modifier.css({
   display: "inline-flex", "align-items": "center", "justify-content": "center", "text-decoration": "none", "font-variant-numeric": "tabular-nums", "font-weight": "600", "font-size": "0.9375rem",
 }).heightIn({ min: HEIGHT }).widthIn({ min: HEIGHT }).padding({ horizontal: 8, vertical: 0 });
 
-const PageItem = (p: PaginationProps, item: PageItemProps, content: Content): void => {
-  const { to, isCurrent = false } = item;
-  const { colors = {}, textStyle, parts } = p;
+const itemLook = ({ colors = {}, textStyle, parts }: PaginationProps, isCurrent: boolean): ModifierChain => {
   const { selected } = colors;
   let look = ITEM.then(trayKey({
     selected: isCurrent, color: selected, contentColor: colors.selectedContent ?? (selected && readableOn(selected)), edge: colors.edge ?? (selected && edgeOf(selected)),
   })).then(touchTarget());
   if (colors.content && !isCurrent) look = look.color(colors.content).hover((m) => m.color(colors.content!));
-  look = look.overrideWith(lookModifier({ textStyle })).overrideWith(parts?.item).overrideWith(item.look);
-  const attrs = { "aria-label": item.label, "aria-current": isCurrent ? "page" : null, "aria-disabled": to === null ? "true" : null } as const;
-  const { hrefFor, onPageChange } = p;
-
-  Element("li", { modifier: item.modifier }, () => {
-    if (hrefFor) return PageLink(to === null ? null : hrefFor(to), look, attrs, content);
-    // Not `disabled`: the button for the next page would lose the focus on the last one.
-    Element("button", {
-      modifier: look, attrs: { type: "button", ...attrs },
-      on: { click: () => { if (to !== null && !isCurrent) onPageChange?.(to); } },
-    }, content);
-  });
-};
-
-const PageLink = (path: string | null, look: ModifierChain, attrs: Record<`aria-${string}`, string | null>, content: Content): void => {
-  const router = LocalRouter.current;
-  Element("a", {
-    modifier: look,
-    // Without an address it is no longer a stop for Tab, but it can keep the focus it had.
-    attrs: { href: path === null ? null : router.href(path), role: path === null ? "link" : null, tabindex: path === null ? -1 : null, ...attrs },
-    on: {
-      click: (e) => {
-        if (path === null || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        e.preventDefault();
-        router.navigate(e.currentTarget.href);
-      },
-    },
-  }, content);
+  return look.overrideWith(lookModifier({ textStyle })).overrideWith(parts?.item);
 };
 
 const PageSizeChoice = (p: PaginationProps, sizes: readonly number[], onChange: (pageSize: number) => void): void => {

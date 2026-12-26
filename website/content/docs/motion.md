@@ -23,7 +23,7 @@ The important part is where the value is read. Inside `graphicsLayer(() => ...)`
 
 ## Come, go, and change
 
-`AnimatedVisibility`, `AnimatedContent`, and `Crossfade` animate whole parts of the page. They have a [page with examples](/components/animation). `animateContentSize()` is a modifier that eases to a new size.
+`ExpandableContent`, `AnimatedVisibility`, `AnimatedContent`, and `Crossfade` animate whole parts of the page. They have a [page with examples](/components/animation). `animateContentSize()` is a modifier that eases to a new size.
 
 ## Between pages
 

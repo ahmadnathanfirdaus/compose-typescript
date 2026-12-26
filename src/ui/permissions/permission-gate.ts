@@ -1,9 +1,10 @@
-import { mutableStateOf, remember, Alignment, Arrangement, Modifier, Column, Element, type Content, type WithModifier } from "../../framework.ts";
+import { mutableStateOf, remember, Alignment, Arrangement, Modifier, Column, Element, ExpandableContent, type Content, type WithModifier } from "../../framework.ts";
 import type { DeviceError } from "../../device/index.ts";
 import type { PermissionState } from "../../permissions/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { fittingColors } from "../table/fitting-colors.ts";
 import { plate } from "../look/relief.ts";
+import { motionOf, type Animated } from "../overlay/theme-speed.ts";
 import { Colors, Spacing, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
 import { Text } from "../text/text.ts";
@@ -15,7 +16,8 @@ declare module "../look/customize.ts" {
   interface ComponentLooks { permissionGate: PermissionGateLook }
 }
 
-export interface PermissionGateProps extends WithModifier, PermissionGateLook {
+/** `animationSpec` is for the message when asking failed. */
+export interface PermissionGateProps extends WithModifier, PermissionGateLook, Animated {
   /** From rememberPermissionState(). */
   state: PermissionState;
   icon?: Content;
@@ -47,6 +49,7 @@ export const PermissionGate = (props: PermissionGateProps, content: Content): vo
   const { parts = {}, icon } = p;
   const colors = fittingColors(p.colors);
   const { state } = p;
+  const { error } = state;
   const isAsking = remember(() => mutableStateOf(false));
   if (state.isGranted) return content();
   // The status is not known yet. Asking something the person already answered would be wrong.
@@ -70,7 +73,7 @@ export const PermissionGate = (props: PermissionGateProps, content: Content): vo
     Text(canAsk ? p.reason : state.status === "denied" ? p.deniedText : p.unsupportedText, {
       color: colors.label ?? Colors.muted, modifier: Modifier.widthIn({ max: 420 }).attrs({ role: "status" }).overrideWith(parts.text),
     });
-    if (state.error) Text(p.failedText?.(state.error) ?? state.error.message, { color: colors.error ?? Colors.error, modifier: Modifier.widthIn({ max: 420 }).attrs({ role: "alert" }).overrideWith(parts.error) });
+    ExpandableContent(error !== null, () => Text(p.failedText?.(error!) ?? error!.message, { color: colors.error ?? Colors.error, modifier: Modifier.widthIn({ max: 420 }).attrs({ role: "alert" }).overrideWith(parts.error) }), { animationSpec: motionOf(p, "fast") });
     if (canAsk) Button({ onClick: () => void ask(), loading: isAsking.value, modifier: parts.button }, () => Text(p.askLabel));
     p.alternative?.();
   });

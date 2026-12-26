@@ -53,6 +53,22 @@ BasicTextField({
 - The second argument tells whether the field has the focus, is enabled, and is invalid.
 - The focus ring is drawn around the box. Change it with `Modifier.focusWithin((m) => ...)`.
 
+## A label inside the field
+
+`floatingLabel()` is a modifier for the box around a label and its field. The CSS variable `--k-float` inside is 1 while the label has to be up, because there is text or the focus, and 0 otherwise:
+
+```ts
+const field = rememberField({ label: "Email" });
+Element("div", { modifier: floatingLabel().css({ position: "relative" }) }, () => {
+  BasicFieldLabel(field, {
+    modifier: Modifier.css({ position: "absolute", translate: "0 calc(var(--k-float) * -20px)" }).transition("translate 200ms"),
+  });
+  BasicTextField({ field, value, onValueChange, placeholder: " " });
+});
+```
+
+It is CSS alone, so it is right before the script is there, also when the browser fills in the field. The field needs a placeholder, at least a space. For a select, say it yourself: `floatingLabel(value !== "")`.
+
 ## Longer texts and passwords
 
 `BasicTextArea({ autoGrow: true, rows: 2, maxRows: 8 })` grows with the text. If a modifier adds padding or a border, pass both sides together as `verticalPadding`, so the rows are counted right.

@@ -12,6 +12,7 @@ It stays a real table for screen readers, also with thousands of rows. For rows 
 - When the table gets narrower than `cardsBelow`, 600 px by default, every row becomes a card.
 - Shift with a click on a head sorts by several columns. Shift with a checkbox selects a range.
 - From 100 rows on, only those near the screen are on the page.
+- Groups fade, and the details of a row, the filters, and the bar for selected rows slide. `animationSpec: null` switches all of that off.
 - Keep `columns` in `remember`. New objects on every run would make every row run again.
 
 ## Rows from a server

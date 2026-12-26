@@ -1,5 +1,5 @@
 import {
-  Element, Icon, key, Modifier, rememberId, slideInVertically, slideOutVertically, widgetCss, type BasicPickerProps, type Content, type ModifierChain, type OptionId,
+  AnimatedItems, Element, Icon, Modifier, rememberId, slideInVertically, slideOutVertically, widgetCss, type BasicPickerProps, type Content, type ModifierChain, type OptionId,
   type OptionReaders, type OptionState, type PickerFieldBox, type PickerPanelState, type PickerStatus,
 } from "../../framework.ts";
 import { useForcedColors } from "../../building-blocks/index.ts";
@@ -9,6 +9,7 @@ import { CircularProgressIndicator } from "../feedback/progress.ts";
 import { lookFor, type ComponentLooks, type Look } from "../look/customize.ts";
 import { floating } from "../look/relief.ts";
 import { floatingMotion } from "../overlay/popup-surface.ts";
+import { motionOf } from "../overlay/theme-speed.ts";
 import { shaded } from "../overlay/scrim.ts";
 import { topCorners } from "../overlay/sheet-parts.ts";
 import { Text } from "../text/text.ts";
@@ -138,15 +139,16 @@ export interface SeveralLook extends ChoiceSummary {
   showChooseAll?: boolean;
 }
 
+const chipPlace = Modifier.css({ display: "flex", "min-width": "0", "max-width": "100%" });
 const fieldBox = <T, Id extends OptionId>(p: PickerProps<T, Id>, ids: { messageId: string; inputId: string; labelId: string }, several?: SeveralLook): PickerFieldBox<T, Id> => (trigger, state) => {
   const { parts = {} } = p;
   const { chosen, labels, isExpanded, isEmpty, isEnabled } = state;
   const canChange = isEnabled && !p.readOnly;
   const { summary = "chips", maxChips = 12 } = several ?? {};
   const chips = several && summary === "chips" && !isEmpty ? () => {
-    for (const { id, label, remove } of chosen.slice(0, maxChips)) {
-      key(`${typeof id} ${id}`, () => InputChip({ label, enabled: isEnabled, ...(canChange && { onRemove: remove, removeLabel: labels.remove(label) }) }));
-    }
+    AnimatedItems(chosen.slice(0, maxChips), { key: ({ id }) => `${typeof id} ${id}`, axis: "horizontal", animationSpec: motionOf(p, "fast"), modifier: chipPlace }, ({ label, remove }) => {
+      InputChip({ label, enabled: isEnabled, ...(canChange && { onRemove: remove, removeLabel: labels.remove(label) }) });
+    });
     if (chosen.length > maxChips) Text(`+${chosen.length - maxChips}`, { style: Typography.label, modifier: Modifier.attr("aria-hidden", "true").padding({ horizontal: 4 }) });
   } : undefined;
   const only = several ? undefined : chosen[0]?.option;

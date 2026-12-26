@@ -1,15 +1,12 @@
 import { EnterTransition, type ExitTransition } from "../../animation/enter-exit.ts";
 import { PresenceAnimator } from "../../animation/presence-animator.ts";
-import { tween } from "../../animation/specs.ts";
-import type { AnimationSpec } from "../../animation/types.ts";
+import { specFor, type ElementAnimationSpec } from "../../animation/element-spec.ts";
 import type { ElementRef } from "../../host/types.ts";
 import { remember } from "../../runtime/remember.ts";
 import { mutableStateOf } from "../../runtime/state.ts";
 
-/** How transitions move that do not say so themselves. A function gets the element, e.g. to read the CSS variables of a theme. */
-export type OverlaySpec = AnimationSpec | ((element: HTMLElement) => AnimationSpec);
-const DEFAULT = tween(200);
-const specFor = (element: HTMLElement, spec: OverlaySpec = DEFAULT): AnimationSpec => (typeof spec === "function" ? spec(element) : spec);
+/** How transitions move that do not say so themselves. */
+export type OverlaySpec = ElementAnimationSpec;
 
 /** One moving part of an overlay, such as the panel or the shade behind it. */
 export class AnimatedPart {

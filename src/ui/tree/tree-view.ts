@@ -7,6 +7,7 @@ import { boxLook, useMarkCss } from "../form/choice-look.ts";
 import { stillWell } from "../form/field-look.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { floating, quiet } from "../look/relief.ts";
+import { motionOf } from "../overlay/theme-speed.ts";
 import { useMotionCss } from "../theme/motion-css.ts";
 import { selectedContentOf } from "../theme/color-from-accent.ts";
 import { Colors, Motion, Shapes, Sizes, Typography } from "../theme/theme.ts";
@@ -90,7 +91,7 @@ export const TreeView = <T = unknown>(props: TreeViewProps<T>): void => {
   };
 
   BasicTreeView<T>({
-    ...behavior, labels: words, modifier: Modifier.css({ "min-width": "0" }).then(colors.container ? Modifier.background(colors.container) : undefined).overrideWith(modifier),
+    ...behavior, animationSpec: motionOf(p, "medium"), labels: words, modifier: Modifier.css({ "min-width": "0" }).then(colors.container ? Modifier.background(colors.container) : undefined).overrideWith(modifier),
     rowModifier: row,
     dragPreview: ([first, ...others]) => {
       Element("div", { modifier: floating(undefined, Shapes.small).css(textCss({ style: Typography.label })).css({ display: "flex", gap: "8px" }).padding({ horizontal: 10, vertical: 6 }) }, () => {

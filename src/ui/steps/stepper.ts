@@ -1,10 +1,11 @@
 import {
-  BasicStepper, compositionLocalOf, Element, Icon, Modifier, px, touchTarget, widgetCss,
+  BasicStepper, compositionLocalOf, Element, ExpandableContent, Icon, Modifier, px, touchTarget, widgetCss,
   type Content, type ModifierChain, type Step, type StepLabels, type StepNavigation, type StepState, type StepStatus, type WithModifier,
 } from "../../framework.ts";
 import { textCss } from "../../building-blocks/index.ts";
 import { movesThumb, thumbLook } from "../form/thumb.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
+import { motionOf, type Animated } from "../overlay/theme-speed.ts";
 import { edgeOf, readableOn } from "../theme/color-from-accent.ts";
 import { Colors, Shapes, Sizes, Typography } from "../theme/theme.ts";
 
@@ -36,7 +37,8 @@ export interface StepItem extends Step {
   /** Instead of the number. */
   icon?: Content;
 }
-export interface StepperProps extends WithModifier, StepperLook {
+/** `animationSpec` is for the content below a vertical step. */
+export interface StepperProps extends WithModifier, StepperLook, Animated {
   steps: readonly StepItem[];
   /** Place of the open step, from 0. The number of steps means that everything is done. */
   current: number;
@@ -156,14 +158,18 @@ export const Stepper = (props: StepperProps, content?: (index: number) => void):
       steps, current: p.current, label: p.label, onStepClick: p.onStepClick, navigation: p.navigation, labels,
       listModifier: Modifier.css({ display: "flex", "flex-direction": isVertical ? "column" : "row", margin: "0", padding: "0", "list-style": "none", gap: isVertical ? "4px" : GAP }).attr("data-k-step-list", ""),
       stepModifier: (_, { index }) => (isVertical
-        ? Modifier.css({ display: "grid", "grid-template-columns": `${MARK} minmax(0, 1fr)`, "column-gap": "12px", "row-gap": "4px" })
+        ? Modifier.css({ display: "grid", "grid-template-columns": `${MARK} minmax(0, 1fr)`, "column-gap": "12px", "row-gap": index < count - 1 ? "4px" : "0" })
         : Modifier.css({ display: "flex", "align-items": "center", gap: GAP, "min-width": "0", flex: index < count - 1 ? "1 1 auto" : "0 1 auto" })),
       headerModifier: (step, state) => (isVertical ? header(step, state).css({ "grid-column": "1 / -1", "justify-self": "start" }) : header(step, state)),
       after: (_, state) => {
         const isLast = state.index === count - 1;
-        const hasContent = isVertical && state.isCurrent && content;
         if (!isLast) Element("span", { modifier: line(state), attrs: { "aria-hidden": "true" } });
-        if (hasContent) Element("div", { modifier: Modifier.css({ "grid-column": "2", "min-width": "0" }).padding({ top: 4, bottom: isLast ? 0 : 16 }) }, () => content(state.index));
+        // The last step has no line, so there is no row, and no gap before it, without its content.
+        if (isVertical && content) {
+          ExpandableContent(state.isCurrent, () => content(state.index), {
+            modifier: Modifier.css({ "grid-column": "2", "min-width": "0" }).padding({ top: isLast ? 8 : 4, bottom: isLast ? 0 : 16 }), animationSpec: motionOf(p, "medium"),
+          });
+        }
       },
     }, (step, state) => {
       Mark(step, state, p);

@@ -2,6 +2,7 @@ import { BasicDisclosure, widgetCss, Modifier, Element, Icon, type Content, type
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { quiet } from "../look/relief.ts";
 import { contentOn } from "../overlay/content-on.ts";
+import { motionOf, type Animated } from "../overlay/theme-speed.ts";
 import { Text } from "../text/text.ts";
 import { Colors, Shapes, Sizes, Spacing, Typography } from "../theme/theme.ts";
 import { OVER } from "./chosen-key.ts";
@@ -12,7 +13,7 @@ declare module "../look/customize.ts" {
   interface ComponentLooks { accordion: AccordionLook }
 }
 
-export interface AccordionProps extends WithModifier, AccordionLook {
+export interface AccordionProps extends WithModifier, AccordionLook, Animated {
   title: string;
   /** The same as `textStyle`. */
   titleStyle?: TextStyle;
@@ -21,7 +22,7 @@ export interface AccordionProps extends WithModifier, AccordionLook {
   initiallyOpen?: boolean;
 }
 const useChevronCss = widgetCss("chevron", [
-  "details[open]>summary>[data-k-chevron]{rotate:180deg}",
+  "details[open]:not([data-k-closing])>summary>[data-k-chevron]{rotate:180deg}",
   "@media (prefers-reduced-motion:no-preference){[data-k-chevron]{transition:rotate var(--ui-motion-medium) var(--ui-motion-standard)}}",
 ]);
 
@@ -35,7 +36,7 @@ export const Accordion = (props: AccordionProps, content: Content): void => {
   if (container) look = look.background(container);
   if (color) look = look.color(color);
   BasicDisclosure({
-    group: p.group, initiallyExpanded: p.initiallyOpen, modifier: look.overrideWith(lookModifier({ shape: p.shape })).overrideWith(p.modifier),
+    animationSpec: motionOf(p, "medium"), group: p.group, initiallyExpanded: p.initiallyOpen, modifier: look.overrideWith(lookModifier({ shape: p.shape })).overrideWith(p.modifier),
     headerModifier: Modifier.css({ display: "flex", "justify-content": "space-between", "align-items": "center", gap: "16px" })
       .heightIn({ min: Sizes.row }).padding(contentPadding ?? Spacing.medium).margin({ vertical: 4 }).borderRadius(Shapes.small)
       .then(quiet(OVER)).focus((m) => m.css({ "outline-offset": "0px" })).overrideWith(parts.header),

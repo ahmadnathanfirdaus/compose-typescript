@@ -14,6 +14,7 @@ import { layOutColumns } from "./column-layout.ts";
 import { arrangeColumns } from "./column-order.ts";
 import { rememberTableLabels, type DataTableLabels } from "./data-table-labels.ts";
 import { rememberDataTableState, type DataTableState } from "./data-table-state.ts";
+import { FadingGroups } from "./fading-groups.ts";
 import { gridKeys } from "./grid-keys.ts";
 import { entriesOf, groupsOf } from "./row-groups.ts";
 import { TableBody } from "./table-body.ts";
@@ -81,12 +82,14 @@ const rememberContext = <T>(given: DataTableProps<T>, state: DataTableState): Ta
   const shown = remember(matching, isCut, page, pageSize, () => (isCut ? matching.slice((page - 1) * pageSize, page * pageSize) : matching));
   const keys = remember(shown, rowKey, () => shown.map(rowKey));
   const groups = remember(matching, grouped, () => grouped && groupsOf(matching, grouped));
-  const entries = remember(shown, keys, groups, state.closedGroups, () => (groups ? entriesOf(shown, keys, grouped!, groups, state.closedGroups) : null));
+  const fading = remember(state, () => new FadingGroups());
+  const closed = fading.hidden(state.closedGroups, p);
+  const entries = remember(shown, keys, groups, [...closed].join("\n"), () => (groups ? entriesOf(shown, keys, grouped!, groups, closed) : null));
 
   const title = given.columns.find((c) => !isHidden(state, c)) ?? given.columns[0];
   const tools = [...(p.selectable ? [SELECT] : []), ...(p.rowDetails ? [DETAILS] : [])];
   return {
-    p, state, labels, locale, layout, matching, rows: shown, keys, entries, sort, tools,
+    p, state, labels, locale, layout, fading, matching, rows: shown, keys, entries, sort, tools,
     titleId: layOutColumns(given.columns, { hidden: (column) => isHidden(state, column), widths: {}, tools: [] }).columns[0]?.id,
     before: server ? (server.page - 1) * server.pageSize : isCut ? (page - 1) * pageSize : 0,
     totalItems: server ? server.totalItems : matching.length, isServer: server !== null,

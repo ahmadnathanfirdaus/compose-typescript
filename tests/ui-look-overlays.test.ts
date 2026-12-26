@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  CompositionLocalProvider, LocalRouter, Modifier, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content, type ModifierChain,
+  SnackbarHostState, CompositionLocalProvider, LocalRouter, Modifier, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content, type ModifierChain,
 } from "../src/framework.ts";
 import {
   Accordion, AlertDialog, Badge, BottomAppBar, BottomSheetScaffold, Button, CircularProgressIndicator, ComposeUiTheme, Dialog, DismissibleNavigationDrawer, Drawer, DropdownMenu,
   DropdownMenuCheckboxItem, DropdownMenuGroup, DropdownMenuItem, DropdownMenuRadioItem, DropdownSubMenu, FullScreenDialog, LinearProgressIndicator, LoadingOverlay, ModalBottomSheet,
   ModalNavigationDrawer, NavigationBar, NavigationBarItem, NavigationDrawerItem, NavigationProgress, NavigationRail, NavigationRailItem, NavigationTabs, PermanentNavigationDrawer,
-  Popup, PullToRefreshBox, RichTooltip, Scaffold, Skeleton, SkeletonCard, SnackbarHost, SnackbarHostState, SwipeToDismissBox, Tabs, Text, Tooltip, TopAppBar, type ComponentName,
+  Popup, PullToRefreshBox, RichTooltip, Scaffold, Skeleton, SkeletonCard, SnackbarHost, SwipeToDismissBox, Tabs, Text, Tooltip, TopAppBar, type ComponentName,
 } from "../src/ui/index.ts";
 import { Router } from "../src/router/router.ts";
 import { matchRoute } from "../src/router/routes.ts";

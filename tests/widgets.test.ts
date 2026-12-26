@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  AnimatedVisibility, Element, Form, Grid, Image, Modifier, flushSync, mutableStateOf, rememberElementRef, renderComposable,
+  SnackbarHostState, AnimatedVisibility, Element, Form, Grid, Image, Modifier, flushSync, mutableStateOf, rememberElementRef, renderComposable,
   renderToString, type Composition, type Content,
 } from "../src/framework.ts";
 import {
-  Accordion, Button, Dialog, DropdownMenu, DropdownMenuItem, RadioGroup, RichText, Select, SnackbarHost, SnackbarHostState,
+  Accordion, Button, Dialog, DropdownMenu, DropdownMenuItem, RadioGroup, RichText, Select, SnackbarHost,
   Switch, Table, Tabs, Text, TextArea, TextField,
 } from "../src/ui/index.ts";
 

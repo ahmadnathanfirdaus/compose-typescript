@@ -5,6 +5,7 @@ import {
 import { ComboboxState, LocalCombobox, TextInput } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { floating } from "../look/relief.ts";
+import { useMotionCss } from "../theme/motion-css.ts";
 import { Colors } from "../theme/theme.ts";
 import { IconButton } from "../button/button.ts";
 import { FieldIconButton } from "./field-box.ts";
@@ -86,6 +87,7 @@ export const SearchBar = (props: SearchBarProps, content: Content): void => {
   const { colors = {}, parts = {} } = p;
   useFieldCss();
   usePanelCss();
+  useMotionCss();
   const { value, expanded, inlineFrom = "sm", collapsedToIcon, variant = "filled" } = p;
   const listId = rememberId("search");
   const combobox = remember(() => new ComboboxState(listId));
@@ -174,7 +176,7 @@ export const SearchBar = (props: SearchBarProps, content: Content): void => {
     if (!expanded) return;
     Element("div", {
       modifier: panel[inlineFrom]((m) => m.then(floatingPanel).css(p.panelWidth === undefined ? {} : { right: "auto", width: px(p.panelWidth) })).overrideWith(parts.panel),
-      attrs: { "data-k-search-panel": "" },
+      attrs: { "data-k-search-panel": "", "data-k-motion": "enter" },
       // Pressing the mouse here must not take the focus away from the text.
       on: { mousedown: (e) => { if (!(e.target as HTMLElement).closest("input,textarea,select")) e.preventDefault(); } },
     }, () => CompositionLocalProvider([LocalCombobox.provides(combobox)], content));

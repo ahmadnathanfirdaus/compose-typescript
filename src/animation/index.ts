@@ -21,6 +21,9 @@ export {
 } from "./enter-exit.ts";
 export { animateContentSize, type AnimateContentSizeOptions } from "./content-size.ts";
 export { AnimatedVisibility, type AnimatedVisibilityProps } from "./animated-visibility.ts";
+export { ExpandableContent, rememberExpansion, type ExpandableContentProps, type Expansion, type ExpansionOptions } from "./expandable-content.ts";
+export { AnimatedItems, type AnimatedItemsProps } from "./animated-items.ts";
+export type { ElementAnimationSpec } from "./element-spec.ts";
 export { prefersReducedMotion } from "./reduced-motion.ts";
 export { AnimatedContent, Crossfade, type AnimatedContentProps, type CrossfadeProps } from "./animated-content.ts";
 export * from "./shared/index.ts";
