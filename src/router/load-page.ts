@@ -1,5 +1,6 @@
 import type { I18nConfig } from "../i18n/locale.ts";
-import { downloadPage, hasLoad } from "./page-code.ts";
+import { hasTranslations, loadTranslations } from "../i18n/translations.ts";
+import { downloadPage, DownloadError, hasLoad } from "./page-code.ts";
 import type { PagePayload } from "./page.ts";
 import { notFoundMatch, type Route, type RouteMatch } from "./routes.ts";
 
@@ -38,7 +39,14 @@ export const needsPayload = (config: RouterConfig, match: RouteMatch, currentLoc
   return (Boolean(config.hasLayoutData) && match.locale !== currentLocale) || hasLoad(match.route);
 };
 
-const isDownloaded = ({ route }: RouteMatch) => !route || route.module !== null;
+const isDownloaded = ({ route, locale }: RouteMatch) => (!route || route.module !== null) && hasTranslations(locale);
+/** The code of a page, and the texts it brings in this language. */
+export const downloadPageAndTexts = async (route: Route | null, locale: string): Promise<void> => {
+  // Those of the layout are known already.
+  loadTranslations(locale).catch(() => {});
+  if (route) await downloadPage(route);
+  await loadTranslations(locale).catch((cause) => { throw new DownloadError("the texts of this page", cause); });
+};
 
 /** The page, when nothing has to be fetched for it. */
 export const readyPage = (config: RouterConfig, match: RouteMatch, payload: PagePayload): ActivePage | null => {
@@ -54,9 +62,9 @@ export interface LoadedPage {
 export const loadPage = async (
   config: RouterConfig, match: RouteMatch, needsData: boolean | undefined, fetchData: () => Promise<PagePayload>,
 ): Promise<LoadedPage> => {
-  const code = match.route && downloadPage(match.route);
+  const code = downloadPageAndTexts(match.route, match.locale);
   // Both may fail; the first one is reported below and the other must not surface as unhandled.
-  code?.catch(() => {});
+  code.catch(() => {});
   if (needsData === undefined) {
     await code;
     needsData = needsPayload(config, match, match.locale);
@@ -64,6 +72,6 @@ export const loadPage = async (
   const payload = needsData ? await Promise.all([fetchData(), code]).then(([data]) => data) : { status: match.status };
   const page = activePage(config.routes, match, payload);
   // The 404 page is only fetched when it is needed.
-  if (page.route && !payload.redirect && !page.error) await downloadPage(page.route);
+  if (page.route && !payload.redirect && !page.error) await downloadPageAndTexts(page.route, page.locale);
   return { payload, page };
 };

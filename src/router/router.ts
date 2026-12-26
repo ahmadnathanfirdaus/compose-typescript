@@ -4,7 +4,7 @@ import { compositionLocalOf } from "../runtime/composition-local.ts";
 import { flushSync } from "../runtime/composer.ts";
 import { derivedStateOf, mutableStateOf, type MutableState, type State } from "../runtime/state.ts";
 import { HistoryEntries } from "../saveable/history-entries.ts";
-import { activePage, loadPage, needsPayload, readyPage, type ActivePage, type RouterConfig } from "./load-page.ts";
+import { activePage, downloadPageAndTexts, loadPage, needsPayload, readyPage, type ActivePage, type RouterConfig } from "./load-page.ts";
 import { DownloadError, downloadPage, loadsPerRequest, reloadForNewCode } from "./page-code.ts";
 import type { PagePayload } from "./page.ts";
 import { matchRoute, type RouteMatch } from "./routes.ts";
@@ -108,7 +108,8 @@ export class Router {
   }
 
   navigate(url: string, options: { replace?: boolean } = {}): void {
-    const target = new URL(url, location.href);
+    // "/projects" means a page of this app, also when the app is in a folder.
+    const target = new URL(/^\/(?!\/)/.test(url) ? withBase(stripBase(url)) : url, location.href);
     if (target.origin !== location.origin) {
       if (isScriptAddress(target.href)) throw new Error("navigate() does not accept a javascript: address");
       location.assign(target);
@@ -189,8 +190,10 @@ export class Router {
   prefetch(url: string, { codeOnly = false }: { codeOnly?: boolean } = {}): void {
     const { pathname, search } = new URL(url, location.href);
     const match = this.resolve(pathname);
-    const code = match.route && downloadPage(match.route);
-    code?.catch(() => {}); // reported when the person really goes there
+    // Every page may have links to all of its languages. Their texts wait until somebody is about to follow one.
+    const isOtherLanguage = codeOnly && match.locale !== this.match.locale;
+    const code = isOtherLanguage ? Promise.resolve(match.route && downloadPage(match.route)) : downloadPageAndTexts(match.route, match.locale);
+    code.catch(() => {}); // reported when the person really goes there
     if (codeOnly) return;
     const fetchData = () => {
       const key = this.cacheKey(match, search);
@@ -204,7 +207,7 @@ export class Router {
     };
     const needsData = this.needsPayload(match);
     if (needsData) fetchData();
-    else if (needsData === undefined) code?.then(() => { if (this.needsPayload(match)) fetchData(); }, () => {});
+    else if (needsData === undefined) code.then(() => { if (this.needsPayload(match)) fetchData(); }, () => {});
   }
 
   retry(): void {

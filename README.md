@@ -19,7 +19,7 @@ const HomePage = () => {
 export default HomePage;
 ```
 
-**[Documentation](https://ahmadnathanfirdaus.github.io/compose-typescript/)**, with live examples of every component
+**[Documentation](https://ahmadnathanfirdaus.github.io/compose-typescript/)** of the framework, and of **[Compose UI](https://ahmadnathanfirdaus.github.io/compose-typescript/ui/)**, its design system, with live examples of every component
 
 ## Start a project
 
@@ -39,6 +39,8 @@ npm create compose-typescript@latest my-app -- --template app
 |---|---|
 | `site` | pages that are exported to HTML, with a layout and data that is loaded while building |
 | `app` | an app that runs in the browser, with a ViewModel, the layers domain, data, and presentation, and tests |
+| `plain` | only the framework, with a theme of its own to begin a design |
+| `library` | a package of components for others, with tests and a page to try it |
 
 ## Add it to a project
 
@@ -76,16 +78,13 @@ To try changes in an app right away, run `bun link` here once, and use `"compose
 
 `npm pack` and `npm publish` add declaration files in `types/` and remove them afterwards. Apps that link the folder read the types from `src/`, so they never see old ones.
 
-`create/` is the package behind `npm create compose-typescript`. It has the same version as the framework, and its templates ask for that version. `tests/create.test.ts` checks both, and builds every template. To release, publish the framework first:
-
-```bash
-npm publish
-cd create && npm publish
-```
+`create/` is the package behind `npm create compose-typescript`. It has the same version as the framework, and its templates ask for that version. `tests/create.test.ts` checks both, and builds every template. How to release both is in [docs/releasing.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/releasing.md), and what changed in [CHANGELOG.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md).
 
 ```text
 create/                npm create compose-typescript, and its templates
 cli/                   npx compose-typescript migrate
+vscode/                the extension for VS Code
+website/               the documentation of the framework and of Compose UI
 plugin/                Vite plugin: call-site keys, lambda memoization, HTML export, server output, hot reload, PWA
 src/runtime/           state, composer, remember, effects
 src/saveable/          rememberSaveable, retain

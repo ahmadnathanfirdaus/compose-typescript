@@ -1,0 +1,47 @@
+# Changes
+
+What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). Every change that needs your hand is in [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
+
+## 0.2.0
+
+The framework and its components with a look are two things now. **`npx compose-typescript migrate` changes the imports of an app.**
+
+### Changed
+
+- Everything with a look is in Compose UI: `compose-typescript/ui`, and `/ui/date`, `/ui/files`, `/ui/image`, `/ui/video`, `/ui/audio`. The old imports still work, are struck through in editors, and go away in 0.3.
+- Compose UI has a look of its own, called Relief. `composeUiTheme(classicLook)` brings back most of the old one.
+- `createApp({ theme })` takes a theme made with `composeUiTheme()` or `defineTheme()`.
+- `Switch` is a native checkbox. Tests that read `aria-checked` have to read `checked`.
+- `modifier` of `ModalBottomSheet` is for the whole sheet; `contentPadding` is the room around its content.
+
+### Added
+
+- **Themes:** `defineTheme`, `ThemeScope`, `copyTheme`, fonts with their files, `globalStyles`, and `extendModifier` for modifiers of your own.
+- **Every component of Compose UI can be changed:** in the theme, with `components`, `colors`, and `parts`, or with a `modifier`, which always wins.
+- **Basic components:** fields, choices, dialogs, menus, and tables that behave and have no look.
+- **Forms:** `rememberFormState` with rules, lists, checks on a server, any Standard Schema library, and a question before unsaved changes are lost.
+- **Components:** `SearchableSelect`, `MultiSelect`, `ContextMenuArea`, `Avatar`, `Breadcrumbs`, `Stepper`, `NumberStepper`, `OtpField`, `TreeView`, `EmptyState`, `Rating`, `Timeline`, `Kbd`, `CodeBlock`.
+- **Tables:** `Table` sorts. `DataTable` has columns that can be moved, pinned, and grouped, and views that can be saved.
+- **QR codes:** `rememberQrScanner`, `QrScanner`, and `QrCode`, in `compose-typescript/qr`.
+- **Errors:** `ErrorBoundary`, `onError`, errors in the dev server with the line in your source, and hints about mistakes with composables, also for ESLint and oxlint.
+- **`Log`** with levels and tags, and an option that takes it out of builds.
+- **Tools:** a developer panel in the dev server (Alt+Shift+C), an extension for VS Code, and the templates `plain` and `library`.
+- **Languages:** `translations: { en: () => import("./values-en/strings.json") }` downloads a language only for those who read it.
+- Errors on `Checkbox`, `Switch`, `RadioGroup`, and `Slider`.
+- The documentation of [Compose UI](https://ahmadnathanfirdaus.github.io/compose-typescript/ui/), with a page to try a theme.
+
+### Repaired
+
+- The state of components from npm packages could end up in another component, without an error. Linked packages work too.
+- One component with an error emptied the whole page in the dev server.
+- A modifier inside `hover`, `focus`, `active`, or a screen size applied all the time when it came through `then()`.
+- `SearchBar` was too tight, and showed an empty box without suggestions.
+- A sheet that was swiped away could not be opened again, and submenus closed on the way to them.
+- `<select>` with groups showed the wrong value.
+- Page Down in long tables sometimes did nothing.
+- `navigate("/projects")` left the folder of an app with a `base`.
+- The dev server did not notice new and deleted pages.
+
+## 0.1.1
+
+The first version on npm that can be used: `compose-typescript`, and `create-compose-typescript` with two templates.

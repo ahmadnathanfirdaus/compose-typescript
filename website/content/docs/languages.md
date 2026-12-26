@@ -46,6 +46,26 @@ const Title = (count: number) => {
 };
 ```
 
+## One language per visitor
+
+Written as above, the texts of all languages come along with the code. With an `import()`, a language is only downloaded by those who read it:
+
+```ts src/resources/strings.ts
+import { createStringResources } from "compose-typescript";
+import id from "./values/strings.json";
+
+export const { stringResource, pluralStringResource, stringArrayResource, getString } =
+  createStringResources({ default: id, translations: { en: () => import("./values-en/strings.json") } });
+```
+
+Nothing else changes. A page waits for its texts as it waits for its code, and the exported HTML names both, so they arrive together. Visitors of the first language wait for nothing more, because its texts stay in the code. TypeScript still tells you what is not translated.
+
+With two languages and few texts this saves little. It pays off with many languages, or long texts.
+
+In a test, or to use `getString()` in a language that no page has been shown in, wait for the texts first: `await loadTranslations("en")`.
+
+## Inside and outside of composables
+
 `stringResource()` follows the language of the page, so it only works while composing. In an event handler, use `getString(locale, "projects_title")`.
 
 Placeholders work as on Android: `%s` and `%d` in order, and `%1$s` by number, for languages with another order of words.

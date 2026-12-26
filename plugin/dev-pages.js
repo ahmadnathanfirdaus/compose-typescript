@@ -36,7 +36,7 @@ export const serveDevPages = (server, entry, addFailure) => {
     try {
       const template = await server.transformIndexHtml(url, await readFile(join(root, "index.html"), "utf8"));
       const { request, abort } = toRequest(req, { url });
-      let response = await app.handle(request, { template, pages: {}, lazy: {} }, onError);
+      let response = await app.handle(request, { template, pages: {}, texts: {}, lazy: {} }, onError);
       // The page asks for the reason as soon as it has the answer.
       await Promise.all(failing);
       if (during === "page" && response.status === 500 && response.headers.get("content-type")?.startsWith("text/plain")) {

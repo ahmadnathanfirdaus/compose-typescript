@@ -25,7 +25,7 @@ export interface SearchBarProps extends WithModifier, SearchBarLook {
   onValueChange: (value: string) => void;
   /** Enter, or the search key of a phone, with the text as it was typed. */
   onSearch: (query: string) => void;
-  /** Whether the content below the field shows. */
+  /** Whether the content below the field shows. Turning it on also puts the focus into the field, e.g. for Ctrl+K. */
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
   /** Name of the field, and its placeholder unless there is another one. */

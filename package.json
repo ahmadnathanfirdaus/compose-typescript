@@ -12,7 +12,7 @@
   "bugs": "https://github.com/ahmadnathanfirdaus/compose-typescript/issues",
   "type": "module",
   "sideEffects": false,
-  "files": ["src", "types", "plugin", "cli", "NOTICE"],
+  "files": ["src", "types", "plugin", "cli", "NOTICE", "CHANGELOG.md"],
   "bin": {
     "compose-typescript": "cli/index.js"
   },

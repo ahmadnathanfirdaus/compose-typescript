@@ -236,6 +236,13 @@ describe("SearchBar", () => {
     expect([search.mock.calls, expanded.value]).toEqual([[["green tea"]], false]);
   });
 
+  it("gets the focus when the app opens it", () => {
+    const { expanded } = setup();
+    expanded.value = true;
+    flushSync();
+    expect(document.activeElement).toBe(input());
+  });
+
   it("walks through suggestions, whatever is between them", () => {
     const { pick, search } = setup();
     input().focus();

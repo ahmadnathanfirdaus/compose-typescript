@@ -93,7 +93,7 @@ When a page is shown, the focus moves to the `<main>` of the page, so a screen r
 
 - `rememberRoute()` gives the path and the values from the brackets.
 - `rememberQuery("tab")` gives a value of the query, and follows it. It is empty in exported HTML, because that file is the same for every query.
-- `LocalRouter.current.navigate("/projects")` goes to a page from code.
+- `LocalRouter.current.navigate("/projects")` goes to a page from code, in the first language. `navigate(router.href("/projects"))` stays in the language of the page.
 - `rememberNavigationBlocker(hasChanges)` asks before someone leaves a page with unsaved changes, also for the back button.
 
 ## Search engines

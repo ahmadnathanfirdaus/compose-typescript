@@ -1,4 +1,5 @@
 import { LocalLocale } from "./locale.ts";
+import { createTexts, type TranslationLoader } from "./translations.ts";
 import { selectPlural, type PluralForms, type TranslatedPlural } from "./plural-forms.ts";
 
 type Args = (string | number)[];
@@ -14,7 +15,7 @@ export const formatString = (template: string, args: Args): string => {
 };
 
 type Resource = string | readonly string[] | PluralForms;
-type Resources = Record<string, Resource>;
+export type Resources = Record<string, Resource>;
 
 type KeysOf<T, Kind> = { [K in keyof T]: T[K] extends Kind ? K : never }[keyof T] & string;
 
@@ -40,15 +41,15 @@ export interface StringResources<T extends Resources> {
 }
 
 /**
- * Combines the strings.json of every language. A key or plural form that is not translated yet
- * becomes a TypeScript error in `translations`.
+ * Combines the strings.json of every language. A key or plural form that is not translated yet becomes a TypeScript error in
+ * `translations`. With `() => import("./values-en/strings.json")` a language is only downloaded by those who read it.
  */
 export const createStringResources = <T extends Resources, Locale extends string>(config: {
-  default: T;
-  translations: { [L in Locale]: NoInfer<Translation<T, L>> };
+  default: T | TranslationLoader<T>;
+  translations: { [L in Locale]: NoInfer<Translation<T, L>> | TranslationLoader<NoInfer<Translation<T, L>>> };
 }): StringResources<T> => {
-  const translations = config.translations as Record<string, Resources | undefined>;
-  const find = (locale: string, key: string) => (translations[locale] ?? config.default)[key];
+  const textsOf = createTexts(config.default, config.translations as Record<string, Resources | TranslationLoader>);
+  const find = (locale: string, key: string) => textsOf(locale)[key];
 
   const getString = (locale: string, key: string, ...args: Args) => formatString(find(locale, key) as string, args);
   const getPluralString = (locale: string, key: string, quantity: number, ...args: Args) =>

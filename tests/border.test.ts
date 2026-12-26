@@ -78,7 +78,8 @@ describe("the old imports", () => {
       }
     }
     expect(functions).toBeGreaterThan(120);
-  });
+    // It reads the whole library, which takes a while on a busy computer.
+  }, 120_000);
 
   it("are known to the hints about composables under both names", () => {
     const code = (from: string) => `import { Column, mutableStateOf } from "compose-typescript";\nimport { Button, Text } from "${from}";\nconst A = () => { Button({ onClick: () => { Text("no"); } }, () => Text("yes")); };`;

@@ -1,4 +1,4 @@
-import { BasicButton, BasicToggleButton, touchTarget, Modifier, Element, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
+import { BasicButton, BasicToggleButton, touchTarget, widgetCss, Modifier, Element, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { quiet } from "../look/relief.ts";
 import { Colors, Shapes, Sizes } from "../theme/theme.ts";
@@ -36,6 +36,14 @@ export const bareArea = (p: FieldDecoration & FieldLook): ModifierChain => {
   return isDecorated(p) ? text : text.padding({ horizontal: "var(--field-x)" }).margin({ horizontal: "calc(-1 * var(--field-x))" });
 };
 
+/**
+ * Chips and the text wrap, and the icon at the end must not: alone on a new line it would be at the wrong end. So the text keeps room
+ * free for it, which the icon then moves into.
+ */
+const useChipsCss = widgetCss("field-chips", [
+  "[data-k-chips]>:is(button[role=combobox],input:not([type=hidden],[aria-hidden])){margin-inline-end:72px}[data-k-chips]>[data-k-chips-end]{margin-inline-start:-72px}",
+]);
+
 export interface FieldBoxProps extends FieldDecoration, WithModifier {
   invalid: boolean;
   enabled?: boolean;
@@ -51,19 +59,20 @@ export interface FieldBoxProps extends FieldDecoration, WithModifier {
 /** The box around the text of a field, with everything next to it. */
 export const FieldBox = (p: FieldBoxProps, input: Content): void => {
   useFieldCss();
+  if (p.chips) useChipsCss();
   const { invalid: isInvalid, enabled: isEnabled, look = {} } = p;
   const { colors = {}, parts = {} } = look;
   const base = p.opens ? keyLook({ isInvalid, isEnabled, isOpen: p.opens.isOpen }, look) : wellLook(p.variant, { isInvalid, isEnabled, isReadOnly: p.readOnly }, look);
   // Another box needs another quiet color, and nobody can tell which: then they are like the text.
   const beside = colors.container || colors.content ? "inherit" : Colors.muted;
   const firstLine = Modifier.css(p.isTall ? { "align-self": "flex-start", "min-height": `max(${Sizes.control} - 2px, 1lh + 8px)`, display: "flex", "align-items": "center" } : {});
-  const Icon = (icon?: Content) => { if (icon) Element("span", { modifier: slot.color(colors.icon ?? beside).then(firstLine).overrideWith(parts.icon) }, icon); };
+  const Icon = (icon?: Content, place?: ModifierChain) => { if (icon) Element("span", { modifier: slot.color(colors.icon ?? beside).then(firstLine).then(place).overrideWith(parts.icon) }, icon); };
   const Affix = (text: string | undefined, part?: ModifierChain) => { if (text) Element("span", { modifier: affix.color(beside).then(firstLine).overrideWith(part), text }); };
   Element("div", {
     modifier: base.css({ display: "flex", "align-items": "center", gap: "8px", cursor: isEnabled === false ? "not-allowed" : p.opens ? "pointer" : "text" })
       .then(p.chips ? Modifier.css({ "flex-wrap": "wrap", gap: "6px" }).padding(look.contentPadding ?? { horizontal: 6, vertical: 4 }) : undefined)
       .overrideWith(parts.field).then(p.modifier),
-    attrs: { "data-k-field": p.opens ? "key" : "" },
+    attrs: { "data-k-field": p.opens ? "key" : "", "data-k-chips": p.chips && p.trailingIcon ? "" : undefined },
     // Pressing an icon must not take the focus away for a moment. The label then still passes the click on to the field.
     on: { mousedown: (e) => { if (!(e.target as HTMLElement).closest("input,textarea,button,a")) e.preventDefault(); } },
   }, () => {
@@ -72,7 +81,7 @@ export const FieldBox = (p: FieldBoxProps, input: Content): void => {
     Affix(p.prefix, parts.prefix);
     input();
     Affix(p.suffix, parts.suffix);
-    Icon(p.trailingIcon);
+    Icon(p.trailingIcon, p.chips && Modifier.attr("data-k-chips-end", ""));
   });
 };
 

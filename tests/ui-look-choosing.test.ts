@@ -131,6 +131,12 @@ describe("the closed field", () => {
   });
 });
 
+it("the arrow of a field with chips moves to a new line only together with the text", () => {
+  const box = show(() => MultiSelect({ ...field, value: [1, 2, 3], clearable: true }));
+  expect(box.querySelector("[data-k-chips]>button[role=combobox]")).not.toBeNull();
+  expect(box.querySelector("[data-k-chips]>[data-k-chips-end]")).not.toBeNull();
+});
+
 describe("the look of ContextMenuArea", () => {
   const open = (box: HTMLElement) => {
     box.querySelector("#area")!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: 5, clientY: 5 }));

@@ -178,7 +178,7 @@ describe("on the server", () => {
       globalThis.document = document;
     }
   };
-  const files = { template: '<html><head></head><body><div id="app"></div></body></html>', pages: {}, lazy: {} };
+  const files = { template: '<html><head></head><body><div id="app"></div></body></html>', pages: {}, texts: {}, lazy: {} };
   const broken = () => { throw new Error("private"); };
   const Part = () => { Text("before "); ErrorBoundary({ fallback: () => Text("part") }, () => broken()); };
 

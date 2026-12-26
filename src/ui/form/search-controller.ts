@@ -36,6 +36,8 @@ export class SearchController {
   /** Runs when it expands. The result undoes everything. */
   show(): () => void {
     const root = this.root.current!;
+    // Opened by the app, such as with a key.
+    if (!root.contains(document.activeElement)) this.input.current?.focus();
     const controller = new AbortController();
     const { signal } = controller;
     const stop: (() => void)[] = [() => controller.abort(), pushLayer(root)];

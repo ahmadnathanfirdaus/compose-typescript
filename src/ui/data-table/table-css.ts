@@ -27,7 +27,8 @@ export const useTableCss = widgetCss("data-table", [
   `${OWN_TABLE}>:is(tbody,tfoot)>tr{background:${tableColor("container")}}${OWN_ROW}[data-k-selected]{background:${tableColor("selected")}}`,
   `@media (hover:hover){${OWN_ROW}[data-k-row]:not([data-k-selected]):hover{background:${tableColor("hover")}}}`,
   `${OWN_HEAD}{position:sticky;top:0;z-index:2}`,
-  `${FRAME}[data-k-dt-box=wide]>table>thead>tr>th{top:${HEADER_TOP}}`,
+  // A box that scrolls has no bar above it. The head would come down over the first row.
+  `${FRAME}[data-k-dt-box=wide][data-k-fits]>table>thead>tr>th{top:${HEADER_TOP}}`,
   `${OWN_TABLE}>tbody>tr>*{scroll-margin-block:calc(${HEADER_TOP} + 56px) 16px}`,
   `${OWN_CELL}[data-k-pin]{position:sticky;z-index:1}${OWN_HEAD}[data-k-pin]{z-index:3}`,
   // A line where the columns that stay end.

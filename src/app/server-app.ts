@@ -1,6 +1,6 @@
 import { escapeHtml } from "../host/server.ts";
 import { joinLocale } from "../i18n/locale.ts";
-import type { ActivePage } from "../router/load-page.ts";
+import { downloadPageAndTexts, type ActivePage } from "../router/load-page.ts";
 import { downloadPage } from "../router/page-code.ts";
 import { NotFoundError, RedirectError, type PagePayload, type Params, type ServerLoadContext } from "../router/page.ts";
 import { RouterHost } from "../router/router-host.ts";
@@ -68,7 +68,8 @@ export const createServerApp = (app: AppParts): ComposeApp => {
 
     async loadData(match, signal, context) {
       if (match.status === 404 || !match.route) return { status: 404 };
-      const { load } = await downloadPage(match.route);
+      await downloadPageAndTexts(match.route, match.locale);
+      const { load } = match.route.module!;
       if (typeof load !== "function") return { status: 200 };
       if (renderingOf(match.route) === "browser") {
         throw new Error(`${match.route.file} is rendered in the browser, so its load() never runs. Fetch from a ViewModel, or choose another rendering.`);
@@ -86,7 +87,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
       const router = new Router(config, match, payload, state);
       const page = router.match;
       const url = joinLocale(match.path, match.locale, i18n);
-      if (page.route) await downloadPage(page.route);
+      await downloadPageAndTexts(page.route, page.locale);
       const hasData = Boolean(loadLayout || page.route?.module?.load);
 
       const isInBrowser = page.route !== null && !page.error && renderingOf(page.route) === "browser";
@@ -94,7 +95,8 @@ export const createServerApp = (app: AppParts): ComposeApp => {
         ? { html: "", css: shellCss(), lazy: [], fonts: [] }
         : await renderWhenReady(() => RouterHost(router, layout, ErrorView), style, pageCss());
 
-      const needed = [...((page.route && files?.pages[page.route.pattern]) ?? []), ...lazy.flatMap((id) => files?.lazy[id] ?? [])];
+      const texts = page.route && files?.texts[page.route.pattern];
+      const needed = [...((page.route && files?.pages[page.route.pattern]) ?? []), ...(texts?.[page.locale] ?? texts?.[""] ?? []), ...lazy.flatMap((id) => files?.lazy[id] ?? [])];
       const data = embedPayload({ url, ...payload, ...(lazy.length && { lazy }) });
       const tags = state.isWaiting ? shellHead(page) : renderHead(buildHead(page, app));
       const head = tags + START_SCRIPT + preloadFonts(fonts) + preloadTags(needed, files?.template) + styleTag(css) + (state.isWaiting ? "" : data);

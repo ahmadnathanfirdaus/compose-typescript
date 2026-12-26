@@ -117,6 +117,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
     const files = {
       template, lazy: lazyCode.filesOfParts(),
       pages: Object.fromEntries(routes.map(({ pattern, file }) => [pattern, lazyCode.filesOfPage(moduleOf(file))])),
+      texts: Object.fromEntries(routes.map(({ pattern, file }) => [pattern, lazyCode.textsOfPage(moduleOf(file))])),
     };
     const shell = app.renderShell(files);
     const hasServer = routes.some((r) => r.rendering === "server");

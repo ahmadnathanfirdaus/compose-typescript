@@ -1,0 +1,62 @@
+name: Publish to npm
+
+on:
+  push:
+    # v0.2.0 publishes both packages. See docs/releasing.md.
+    tags: [v*]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  # A release that is half done should not be stopped.
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: node scripts/set-version.mjs "$GITHUB_REF_NAME" --check
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+
+  # There is no password and no token here: GitHub vouches for this workflow, and npm trusts it. What it sends waits until the
+  # owner of the packages approves it on npmjs.com.
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      # Writing the type files needs TypeScript.
+      - run: bun install --frozen-lockfile --ignore-scripts
+      # `npm stage` came with 11.15.
+      - run: npm install --global npm@^11.15.0
+      - run: npm stage publish
+      - run: npm stage publish
+        working-directory: create

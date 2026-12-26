@@ -139,7 +139,9 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
         return transformComposables(code, ast, fileKey, { memoize: true });
       },
       /** Pages accept their own updates, so files they import have to ask for a reload explicitly. */
-      hotUpdate({ file, modules }) {
+      hotUpdate({ type, file, modules }) {
+        // A new or deleted page changes what import.meta.glob() finds, and Vite takes care of that.
+        if (type !== "update") return;
         if (!hotReload || this.environment.name !== "client" || !modules.length) return;
         if (hotFiles.has(file) || !/\.(tsx?|jsx?|json)$/.test(file)) return;
         this.environment.hot.send({ type: "full-reload" });

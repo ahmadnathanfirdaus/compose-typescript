@@ -10,6 +10,8 @@ export interface BuiltFiles {
   template: string;
   /** Files of pages from a lazy glob, by route pattern. */
   pages: Record<string, string[]>;
+  /** Texts that are downloaded on their own, by route pattern and language. "" is for languages without a translation. */
+  texts: Record<string, Record<string, string[]>>;
   /** Files of lazyComposable() parts, by id. */
   lazy: Record<string, string[]>;
 }

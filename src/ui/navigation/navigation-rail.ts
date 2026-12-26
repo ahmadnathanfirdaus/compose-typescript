@@ -27,7 +27,7 @@ export interface NavigationRailProps extends NavigationContainerProps {
 export const NavigationRail = (props: NavigationRailProps, content: Content): void => {
   const p = { ...props, ...lookFor("navigationRail", props) };
   Element("nav", {
-    modifier: sideColumn(88, p).css({ "align-items": "center", gap: "6px" })
+    modifier: sideColumn("max(88px, 5.5rem)", p).css({ "align-items": "center", gap: "6px" })
       .padding({ vertical: Spacing.medium, right: 6, left: "calc(6px + env(safe-area-inset-left))" }).overrideWith(lookModifier(p)).overrideWith(p.modifier),
   }, () => {
     p.header?.();

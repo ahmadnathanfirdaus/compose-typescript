@@ -1,4 +1,5 @@
 import { boundsOf } from "../../../animation/shared/geometry.ts";
+import { inheritedStyles, setStyles } from "../../../animation/shared/top-layer.ts";
 import type { Content } from "../../../runtime/composer.ts";
 import { Modifier, type ModifierChain } from "../../../style/modifier.ts";
 import { pointerScope, type PointerOffset } from "../../../style/modifier/pointer-input.ts";
@@ -153,7 +154,7 @@ class Source<T> {
     if (text) data.setData("text/plain", text);
     if (preview) {
       const box = document.createElement("div");
-      Object.assign(box.style, { position: "fixed", left: "-9999px", top: "0" });
+      setStyles(box, { ...inheritedStyles(this.element), position: "fixed", left: "-9999px", top: "0" });
       document.body.append(box);
       const dispose = renderDetached(box, preview);
       data.setDragImage(box, 12, 12);

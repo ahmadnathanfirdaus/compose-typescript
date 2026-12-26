@@ -1,3 +1,4 @@
+import { settleTranslations } from "../i18n/translations.ts";
 import { reloadForNewCode, DownloadError } from "../router/page-code.ts";
 import { currentGroup } from "../runtime/composer.ts";
 import { DisposableEffect } from "../runtime/effects.ts";
@@ -77,7 +78,8 @@ export const lazyComposable = <Args extends unknown[]>(
   let loading: Promise<void> | null = null;
   let failures = 0;
 
-  const download = (): Promise<void> => loading ??= load().then(
+  // Its texts are on their way as soon as its code has run.
+  const download = (): Promise<void> => loading ??= load().then((loaded) => settleTranslations().then(() => loaded)).then(
     (loaded) => { status.value = { kind: "ready", composable: typeof loaded === "function" ? loaded : loaded.default }; },
     (cause) => {
       loading = null;
