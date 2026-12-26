@@ -18,6 +18,7 @@ export {
   BasicTab, BasicTabList, BasicTabPanel, BasicTabs,
   type BasicTabListProps, type BasicTabPanelProps, type BasicTabProps, type BasicTabsProps, type TabState,
 } from "./tabs.ts";
+export { onScrollEnds, scrollTabs, scrollToOpenTab, type ScrollEnds, type ScrollEndsOptions, type ScrollToTabOptions } from "./tab-scroll.ts";
 export {
   BasicAccordion, BasicDisclosure, type BasicAccordionProps, type BasicDisclosureProps, type DisclosureState,
 } from "./disclosure.ts";

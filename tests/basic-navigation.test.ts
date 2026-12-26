@@ -22,6 +22,8 @@ describe("BasicModalNavigationDrawer", () => {
     expect(css).toContain("{--k-drawer-time:150ms}");
     expect(css).toContain("{--k-drawer-scrim:rgb(1 2 3)}");
     expect(renderToString(Drawer()).html).not.toContain("data-k-side");
+    // With "auto" it would be as high as the screen, whatever is in it.
+    expect(css).toMatch(/data-k-side=bottom\]\)\{[^}]*height:fit-content/);
   });
 
   it("closes with Escape, a press next to it, and a link that leads to another page", () => {
@@ -52,6 +54,8 @@ describe("BasicDismissibleNavigationDrawer", () => {
     expect(css(false)).toMatch(/margin-inline-start:calc\(-1 \* 200px\)[\s\S]*visibility:hidden/);
     expect(css(false, "end")).toContain("margin-inline-end:calc(-1 * 200px)");
     expect(css(true)).toContain("visibility:visible");
+    // Safari has no transition for `margin-inline`.
+    expect(css(true)).toMatch(/transition:margin var\(--k-drawer-time\)/);
   });
 });
 

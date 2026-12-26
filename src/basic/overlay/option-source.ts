@@ -17,11 +17,17 @@ export interface SearchableOption<Id extends OptionId = OptionId> {
 
 /** How to read options that are objects of the app. Without these, they are a SearchableOption. */
 export interface OptionReaders<T, Id extends OptionId> {
+  /** What the app keeps and what a form sends. Unique among the options. */
   optionId?: (option: T) => Id;
+  /** What people read. */
   optionLabel?: (option: T) => string;
+  /** A second line that tells options apart. */
   optionDescription?: (option: T) => string | undefined;
+  /** Drawn before the label. */
   optionIcon?: (option: T) => Content | undefined;
+  /** false for an option that cannot be chosen. */
   optionEnabled?: (option: T) => boolean;
+  /** Options with the same group are listed together, below its name. */
   optionGroup?: (option: T) => string | undefined;
   /** What typing looks through. By default the label and the description. */
   optionSearchText?: (option: T) => string;
@@ -31,11 +37,13 @@ export type OwnOptionReaders<T, Id extends OptionId> = OptionReaders<T, Id> & Re
 
 /** Where the options come from. */
 export interface OptionSource<T> {
+  /** What there is to choose from. */
   options: readonly T[];
   /** Which options fit what was typed. "contains" looks for every word, "none" leaves it to a server. */
   filter?: "contains" | "none" | ((option: T, query: string) => boolean);
   /** What was typed, also "" when the list opens. rememberRemoteOptions() does everything that a server needs. */
   onQueryChange?: (query: string) => void;
+  /** More options are on the way, and the list says so. */
   loading?: boolean;
   /** Called when the end of the list comes near. Leave it out once everything is there. */
   onLoadMore?: () => void;

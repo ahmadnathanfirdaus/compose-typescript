@@ -1,7 +1,7 @@
-import { key, DisposableEffect, remember, rememberElementRef, rememberIsCurrentPath, Row, type WithModifier } from "../../framework.ts";
+import { key, DisposableEffect, remember, rememberElementRef, rememberIsCurrentPath, Row, scrollToOpenTab, type WithModifier } from "../../framework.ts";
 import { Pressable } from "../content/pressable.ts";
 import { lookFor, type Look } from "../look/customize.ts";
-import { revealTab, tabContent, tabLook, trayLook, type TabContent, type TabsColors, type TabsLook } from "./tab-item.ts";
+import { tabContent, tabLook, trayLook, type TabContent, type TabsColors, type TabsLook } from "./tab-item.ts";
 
 declare module "../look/customize.ts" {
   interface ComponentLooks { navigationTabs: Look<TabsColors, "tab"> }
@@ -38,7 +38,7 @@ export const NavigationTabs = (props: NavigationTabsProps): void => {
     }
   });
   DisposableEffect(current?.href, () => {
-    revealTab(rowRef.current, shown.before);
+    scrollToOpenTab(rowRef.current, { animated: shown.before });
     shown.before = true;
   });
 };

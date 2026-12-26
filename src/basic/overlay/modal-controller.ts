@@ -14,6 +14,7 @@ import { AnimatedPart, Presence, type OverlaySpec } from "./presence.ts";
 
 /** What every dialog and sheet has in common. */
 export interface ModalProps extends WithModifier {
+  /** Whether it is there. */
   open: boolean;
   /** Escape, a click outside, or the back button. Set `open` to false here, or ignore it to stay open. */
   onDismissRequest: () => void;
@@ -219,9 +220,9 @@ export class ModalController {
     dialog.setAttribute("popover", "manual");
     const focused = document.activeElement as HTMLElement | null;
     dialog.showPopover();
-    // Safari moves the focus into it like for a dialog that opens, although it is inert.
-    if (!dialog.contains(document.activeElement)) return;
-    (document.activeElement as HTMLElement).blur();
+    // Safari moves the focus into it like for a dialog that opens, although it is inert, or after Escape to nowhere at all.
+    if (document.activeElement === focused) return;
+    if (dialog.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     if (!dialog.contains(focused)) focused?.focus({ preventScroll: true });
   }
   private stopLeaving(dialog: HTMLDialogElement): void {

@@ -16,6 +16,8 @@ export interface BasicPaginationProps extends WithModifier {
   hrefFor?: (page: number) => string;
   /** For pages that are not in the address. Not called when there are links. */
   onPageChange?: (page: number) => void;
+  /** false switches all of them off, e.g. while a page is loading. */
+  enabled?: boolean;
   /** For the list with the pages. `modifier` is for the <nav> around it. */
   listModifier?: ModifierChain;
 }
@@ -47,7 +49,7 @@ export type PageStep = "first" | "previous" | "next" | "last";
 export interface PageState {
   /** The page that is open. */
   isCurrent: boolean;
-  /** false for an arrow with nothing behind it. */
+  /** false for an arrow with nothing behind it, and while all of them are switched off. */
   isEnabled: boolean;
 }
 export interface BasicPageProps extends WithModifier {
@@ -67,9 +69,9 @@ const placeOf = (to: number | PageStep, page: number, pageCount: number): number
 
 /** One page of a BasicPagination: a link, or a button without addresses. */
 export const BasicPage = (p: BasicPageProps, content: (state: PageState) => void): void => {
-  const { page: open, pageCount, hrefFor, onPageChange } = LocalPagination.current;
+  const { page: open, pageCount, hrefFor, onPageChange, enabled = true } = LocalPagination.current;
   const page = Math.min(pageCount, Math.max(1, open));
-  const to = placeOf(p.to, page, pageCount);
+  const to = enabled ? placeOf(p.to, page, pageCount) : null;
   const isCurrent = p.to === page;
   const attrs = { "aria-label": p.label, "aria-current": isCurrent ? "page" : null, "aria-disabled": to === null ? "true" : null } as const;
   const modifier = pressReset().then(p.modifier);

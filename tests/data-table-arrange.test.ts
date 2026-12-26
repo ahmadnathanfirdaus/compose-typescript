@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { flushSync, mutableStateOf, renderComposable, renderToString, type Composition } from "../src/framework.ts";
-import { DataTable, DataTableState, Text, type DataColumn, type DataTableLabels, type DataTableProps, type DataTableView } from "../src/ui/index.ts";
-import { arrangeColumns, movedNextTo } from "../src/ui/data-table/column-order.ts";
+import {
+  flushSync, mutableStateOf, renderComposable, renderToString, DataTableState, type Composition, type DataColumn, type DataTableLabels, type DataTableView,
+} from "../src/framework.ts";
+import { DataTable, Text, type DataTableProps } from "../src/ui/index.ts";
+import { arrangeColumns, movedNextTo } from "../src/basic/data-table/column-order.ts";
 import { FakePage } from "../src/lazy/testing.ts";
 
 interface Order { id: number; name: string; status: string; total: number }

@@ -93,6 +93,9 @@ export const followAnchor = (
     else inset.top = `calc(${edge("top", box.top)} + ${y + at.shift}px)`;
     Object.assign(style, inset);
     style.maxHeight = wanted > at.maxHeight ? `${at.maxHeight}px` : "";
+    // For an arrow: which side of the anchor this is on, and how far the middle of the anchor is from its top or left edge.
+    popup.setAttribute("data-k-side", at.side);
+    style.setProperty("--k-anchor-at", `${(vertical ? a.width : a.height) / 2 - at.shift}px`);
     onMoved?.(at.side);
   };
   const schedule = () => (frame ||= requestAnimationFrame(place));

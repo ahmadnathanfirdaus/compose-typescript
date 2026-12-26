@@ -1,14 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { flushSync, Modifier, renderComposable, type Composition, type ModifierChain } from "../src/framework.ts";
+import { flushSync, Modifier, renderComposable, DataTableState, type Composition, type ModifierChain, type DataTableLabels } from "../src/framework.ts";
 import { STYLE_ID } from "../src/style/css-registry.ts";
 import { ImageCropperState } from "../src/image/index.ts";
 import { rememberAudioPlayerState, rememberPlaylistState } from "../src/audio/index.ts";
 import type { UploadHandle, UploadManager } from "../src/files/index.ts";
 import { Pager } from "../src/paging/index.ts";
 import type { PermissionState } from "../src/permissions/index.ts";
-import {
-  ComposeUiTheme, DataTable, DataTableState, InfiniteList, Pagination, PermissionGate, Table, Text, type ComponentName, type DataTableLabels,
-} from "../src/ui/index.ts";
+import { ComposeUiTheme, DataTable, InfiniteList, Pagination, PermissionGate, Table, Text, type ComponentName } from "../src/ui/index.ts";
 import { AudioPlayer, SeekBar, WaveformBar } from "../src/ui/audio/index.ts";
 import { DatePicker, DatePickerDialog, DatePickerField, DateRangePicker, DateTimePickerField, TimePicker, TimePickerField } from "../src/ui/date/index.ts";
 import { FileDropZone, FileThumbnail, UploadItem, UploadSummary } from "../src/ui/files/index.ts";
@@ -307,7 +305,7 @@ describe("calendars", () => {
       ...date, value: { start: "2026-12-10", end: "2026-12-12" }, max: "2026-12-28",
       dayModifier: (day, state) => { seen.set(day, Object.entries(state).filter(([, on]) => on).map(([name]) => name).join(" ")); return undefined; },
     }));
-    expect(["2026-12-10", "2026-12-11", "2026-12-26", "2026-12-30"].map((day) => seen.get(day))).toEqual(["isSelected isInRange isEnabled", "isInRange isEnabled", "isToday isEnabled", ""]);
+    expect(["2026-12-10", "2026-12-11", "2026-12-26", "2026-12-30"].map((day) => seen.get(day))).toEqual(["isSelected isInRange isRangeStart isEnabled", "isInRange isEnabled", "isToday isEnabled", ""]);
   });
 
   it("another color for chosen days brings the text and the side that fit", () => {

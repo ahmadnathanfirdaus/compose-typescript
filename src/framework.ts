@@ -1,6 +1,6 @@
 /**
  * Everything `compose-typescript` offers: building pages, without a look. Each folder decides what is public in its own index.ts.
- * Heavier features have their own entry: compose-typescript/network, /files, /image, /video, /audio, /permissions, /device, /date, /pwa.
+ * Heavier features have their own entry: compose-typescript/network, /files, /image, /video, /audio, /permissions, /device, /date, /charts, /pwa.
  *
  * Nothing in here may import from ui/, which is a design system made with these names. tests/border.test.ts checks both directions.
  */

@@ -11,6 +11,7 @@ interface TabsScope {
   onSelect: (id: any) => void;
   isAutomatic: boolean;
   isVertical: boolean;
+  hasPanels: boolean;
   /** Tabs that were open at some point. */
   visited: ReadonlySet<string>;
 }
@@ -28,6 +29,8 @@ export interface BasicTabsProps<Id extends string> {
   activation?: "automatic" | "manual";
   /** Which arrow keys move between the tabs. */
   orientation?: "horizontal" | "vertical";
+  /** false when there is no BasicTabPanel, because the tabs change something else. Screen readers would look for it. */
+  hasPanels?: boolean;
   /** Start of the ids that link tabs and panels. Made up when left out. */
   id?: string;
 }
@@ -47,7 +50,7 @@ export const BasicTabs = <Id extends string>(p: BasicTabsProps<Id>, content: Con
   const visited = remember(() => new Set<string>());
   visited.add(selected);
   CompositionLocalProvider([LocalTabs.provides({
-    id, selected, onSelect, visited, isAutomatic: p.activation !== "manual", isVertical: p.orientation === "vertical",
+    id, selected, onSelect, visited, isAutomatic: p.activation !== "manual", isVertical: p.orientation === "vertical", hasPanels: p.hasPanels !== false,
   })], content);
 };
 
@@ -97,13 +100,13 @@ export interface BasicTabProps extends WithModifier {
 }
 /** One tab, without a look. */
 export const BasicTab = (p: BasicTabProps, content: (state: TabState) => void): void => {
-  const { id, selected, onSelect } = LocalTabs.current;
+  const { id, selected, onSelect, hasPanels } = LocalTabs.current;
   const { enabled = true } = p;
   const isSelected = p.id === selected;
   Element("button", {
     modifier: pressReset().attrs({
       type: "button", role: "tab", id: `${id}-tab-${p.id}`, "aria-selected": String(isSelected), "aria-label": p.contentDescription,
-      "aria-controls": isSelected ? `${id}-panel-${p.id}` : undefined, tabindex: isSelected ? 0 : -1,
+      "aria-controls": isSelected && hasPanels ? `${id}-panel-${p.id}` : undefined, tabindex: isSelected ? 0 : -1,
     }).then(p.modifier),
     attrs: { disabled: !enabled },
     on: { click: () => onSelect(p.id) },

@@ -14,7 +14,9 @@ export interface ImageProps extends WithModifier {
   contentDescription: string;
   width?: number;
   height?: number;
+  /** The same picture in other sizes: "/hills-400.jpg 400w, /hills-800.jpg 800w". */
   srcSet?: string;
+  /** How wide it is on the page, for `srcSet`: "(min-width: 600px) 400px, 100vw". */
   sizes?: string;
   /** Alternative formats or crops; wrapped in <picture>. */
   sources?: ImageSource[];

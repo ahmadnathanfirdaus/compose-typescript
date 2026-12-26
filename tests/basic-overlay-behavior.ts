@@ -174,6 +174,18 @@ export const popupBehavior = (name: string, Popup: PopupLike) => describe(`${nam
     expect($("input")).toBeNull();
   });
 
+  it("gives the focus to the stop for Tab in a list, and not to its first option", () => {
+    const open = mutableStateOf(false);
+    show(() => Box(() => {
+      Trigger("Open", () => { open.value = true; }, { "aria-haspopup": "dialog" });
+      Popup({ expanded: open.value, onDismissRequest: () => { open.value = false; }, label: "Hours" }, () => {
+        for (const hour of [1, 2, 3]) Element("button", { text: String(hour), attrs: { tabindex: hour === 2 ? 0 : -1 } });
+      });
+    }));
+    click(button("Open"));
+    expect(focused()).toBe("2");
+  });
+
   it("leaves the focus where it is when it only informs", () => {
     const { openIt } = setup("none");
     openIt();

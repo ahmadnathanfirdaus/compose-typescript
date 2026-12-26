@@ -15,6 +15,8 @@ import { rememberCombobox, type ComboboxBehavior } from "./remember-combobox.ts"
 
 export interface ComboboxFieldState extends TextFieldState {
   isExpanded: boolean;
+  /** Opens the list, or closes it, for a button next to the text. The focus stays in the text. */
+  toggle: () => void;
 }
 
 export interface BasicComboboxProps<T> extends ComboboxBehavior<T>, OptionLook<T>, PopupMotion, Pick<PopupPlacement, "side" | "gap">,
@@ -64,6 +66,11 @@ export const BasicCombobox = <T>(p: BasicComboboxProps<T>, optionContent?: (opti
   const { expanded, query, status, isFixed } = combobox;
   const { decorationBox, field, optionText = String } = p;
   const label = p.label ?? (field && "label" in field ? field.label : undefined);
+  const toggle = () => {
+    input.current?.focus({ preventScroll: true });
+    if (expanded) combobox.close();
+    else combobox.onClick();
+  };
 
   const { isSelected: _, ...fieldProps } = p;
   BasicTextInput({
@@ -76,7 +83,7 @@ export const BasicCombobox = <T>(p: BasicComboboxProps<T>, optionContent?: (opti
     },
   }, {
     tag: "input", inputRef: input, attrs: { type: "text", role: "combobox", autocomplete: p.autocomplete ?? "off", ...combobox.attributes }, onKeyDown: combobox.onKeyDown,
-  }, decorationBox && ((text, state) => decorationBox(text, { ...state, isExpanded: expanded })));
+  }, decorationBox && ((text, state) => decorationBox(text, { ...state, isExpanded: expanded, toggle })));
   // Always there, because screen readers only announce changes inside an existing role=status.
   Element("span", { modifier: visuallyHidden, attrs: { role: "status" }, text: expanded ? status ?? "" : "" });
 
@@ -92,6 +99,11 @@ export const BasicCombobox = <T>(p: BasicComboboxProps<T>, optionContent?: (opti
     open: expanded, presence, onDismiss: combobox.close, anchor: () => input.current?.closest<HTMLElement>("[data-k-decoration]") ?? input.current,
     onlyAnchorKeepsOpen: true, matchAnchorWidth: p.matchFieldWidth ?? true, side: p.side, gap: p.gap, maxHeight: p.maxHeight,
     enter: p.enter, exit: p.exit, animationSpec: p.animationSpec, modifier: plain.then(p.listModifier),
+    // What is highlighted or chosen is in view, also far down in a long list.
+    onShown: (popup) => {
+      const active = input.current?.getAttribute("aria-activedescendant");
+      (active ? document.getElementById(active) : popup.querySelector("[role=option][aria-selected=true]"))?.scrollIntoView({ block: "nearest" });
+    },
     // Pressing anywhere in the list must not take the focus away from the text.
     on: { mousedown: (e: MouseEvent) => e.preventDefault() },
   }, () => {

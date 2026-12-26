@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { flushSync, Modifier, renderComposable, type Composition } from "../src/framework.ts";
+import { flushSync, Modifier, renderComposable, DataTableState, type Composition, type DataTableLabels } from "../src/framework.ts";
 import { STYLE_ID } from "../src/style/css-registry.ts";
-import { ComposeUiTheme, DataTable, DataTableState, Table, type ComponentName, type DataTableLabels } from "../src/ui/index.ts";
+import { ComposeUiTheme, DataTable, Table, type ComponentName } from "../src/ui/index.ts";
 
 /** The heads that sort in a Table, and the menus and groups of a DataTable. */
 let app: Composition | undefined;

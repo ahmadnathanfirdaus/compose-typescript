@@ -115,6 +115,8 @@ describe("places that CSS finds alone", () => {
     expect(css({})).toMatch(/inset-block-end:calc\(100% - 4px\)[\s\S]*inset-inline-start:calc\(100% - 4px\)/);
     expect(css({ vertical: "bottom", horizontal: "start" })).toMatch(/inset-block-start:calc\(100% - 4px\)[\s\S]*inset-inline-end:calc\(100% - 4px\)/);
     expect(css({ grows: "center", overlap: "14%" })).toMatch(/inset-block-start:14%[\s\S]*inset-inline-end:14%/);
+    // Or "99+" would be as narrow as the point that it is on.
+    expect(css({ grows: "center" })).toContain("grid-template-columns:max-content");
   });
 
   it("StaggeredGrid is a list in CSS columns, also per screen width", () => {
@@ -125,6 +127,9 @@ describe("places that CSS finds alone", () => {
     expect(renderToString(() => StaggeredGrid({ items: [], minColumnWidth: 200 }, () => {})).css).toContain("column-width:200px");
   });
 
+  it("floatingLabel() does not take what a form sends along for a text", () => {
+    expect(renderToString(() => Element("div", { modifier: floatingLabel() })).css).toContain("[data-k-float]:has(:is(input:not([type=hidden]),textarea):not(:placeholder-shown))");
+  });
   it("floatingLabel() marks the box, and says when it has to be up", () => {
     const html = (isUp?: boolean) => renderToString(() => Element("div", { modifier: floatingLabel(isUp) }, () => BasicTextField({ label: "Name", value: "", onValueChange: () => {}, placeholder: " " }))).html;
     expect(html()).toContain('data-k-float=""');

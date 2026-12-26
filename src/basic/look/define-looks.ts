@@ -8,7 +8,9 @@ import { textCss } from "../text/text-css.ts";
 export interface Look<Color extends string = never, Part extends string = never> {
   /** Corners, such as 4 or a value of the theme. */
   shape?: Size;
+  /** Font, size, and weight. */
   textStyle?: TextStyle;
+  /** Space around the content. */
   contentPadding?: Size | Sides;
   /** Only what should differ. States such as hovered or pressed follow from these. */
   colors?: { readonly [K in Color]?: string };

@@ -8,9 +8,10 @@ export type { PopupMotion } from "./popup-surface.ts";
 export type { OverlaySpec } from "./presence.ts";
 export {
   BasicMenu, BasicMenuCheckboxItem, BasicMenuGroup, BasicMenuItem, BasicMenuRadioItem, BasicSubMenu,
-  type BasicMenuCheckboxItemProps, type BasicMenuGroupProps, type BasicMenuItemProps, type BasicMenuProps, type BasicMenuRadioItemProps,
+  type BasicMenuActionProps, type BasicMenuCheckboxItemProps, type BasicMenuGroupProps, type BasicMenuItemProps, type BasicMenuLinkProps, type BasicMenuProps, type BasicMenuRadioItemProps,
   type BasicSubMenuProps, type MenuItemState,
 } from "./basic-menu.ts";
+export { BasicMenuList, type BasicMenuListProps } from "./basic-menu-list.ts";
 export {
   BasicMenubar, BasicMenubarItem, BasicMenubarMenu, type BasicMenubarItemProps, type BasicMenubarMenuProps, type BasicMenubarProps,
 } from "./basic-menubar.ts";

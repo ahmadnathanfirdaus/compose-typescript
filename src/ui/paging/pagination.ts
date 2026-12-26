@@ -1,6 +1,6 @@
 import {
   BasicPage, BasicPagination, touchTarget, key, rememberId, Alignment, Arrangement, widgetCss, Modifier, Element, Row, Icon, pageCountOf, pageSlots, type ModifierChain,
-  type PageStep, type WithModifier,
+  type PageStep, type PaginationLabels, type WithModifier,
 } from "../../framework.ts";
 import { edgeOf, readableOn } from "../theme/color-from-accent.ts";
 import { Colors, Sizes, Typography } from "../theme/theme.ts";
@@ -8,23 +8,6 @@ import { Select } from "../form/select.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { tray, trayKey } from "../look/relief.ts";
 import { Text } from "../text/text.ts";
-
-export interface PaginationLabels {
-  /** Name of the whole control, e.g. "Pages of the listing table". */
-  navigation: string;
-  first: string;
-  previous: string;
-  next: string;
-  last: string;
-  /** For screen readers, e.g. "Page 3". */
-  page: (page: number) => string;
-  /** On phones, instead of the numbers, e.g. "Page 3 of 12". */
-  position: (page: number, pageCount: number) => string;
-  /** Next to the choice of page sizes, e.g. "Rows per page". Needed together with `pageSizes`. */
-  pageSize?: string;
-  /** e.g. "21–40 of 213". Left out without it. */
-  range?: (from: number, to: number, totalItems: number) => string;
-}
 
 /** `container` is the tray with the pages in it, `selected` the page that is open, and `edge` its side. */
 export type PaginationColors = "container" | "content" | "selected" | "selectedContent" | "edge" | "label";

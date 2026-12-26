@@ -25,7 +25,7 @@ const discrete = `overlay ${TIME} allow-discrete,display ${TIME} allow-discrete`
 const useModalCss = widgetCss("modal-drawer", [
   `${MODAL}{${NO_MOTION};--k-away-x:-100%;margin:0;margin-inline-end:auto;height:100dvh;overflow:visible}[dir=rtl] ${MODAL}{--k-away-x:100%}`,
   `${MODAL}[data-k-side=end]{--k-away-x:100%;margin-inline:auto 0}[dir=rtl] ${MODAL}[data-k-side=end]{--k-away-x:-100%}`,
-  `${MODAL}:is([data-k-side=top],[data-k-side=bottom]){--k-away-x:0;--k-away-y:-100%;width:100%;height:auto;max-height:100dvh}${MODAL}[data-k-side=bottom]{--k-away-y:100%;margin-block:auto 0}`,
+  `${MODAL}:is([data-k-side=top],[data-k-side=bottom]){--k-away-x:0;--k-away-y:-100%;width:100%;height:fit-content;max-height:100dvh}${MODAL}[data-k-side=bottom]{--k-away-y:100%;margin-block:auto 0}`,
   `${MODAL}::backdrop{background:var(--k-drawer-scrim,none)}`,
   `@media (prefers-reduced-motion:no-preference){${MODAL}{translate:${AWAY};transition:${slide("translate")},${discrete}}` +
     `${MODAL}::backdrop{opacity:0;transition:${slide("opacity")},${discrete}}` +
@@ -83,7 +83,8 @@ export const BasicModalNavigationDrawer = (p: BasicModalNavigationDrawerProps, c
 
 const useDismissibleCss = widgetCss("dismissible-drawer", [
   `[data-k-drawer=dismissible]{${NO_MOTION}}`,
-  `@media (prefers-reduced-motion:no-preference){[data-k-drawer=dismissible]{transition:${slide("margin-inline")},visibility ${TIME}}}`,
+  // Safari does not move "margin-inline".
+  `@media (prefers-reduced-motion:no-preference){[data-k-drawer=dismissible]{transition:${slide("margin")},visibility ${TIME}}}`,
 ]);
 export interface BasicDismissibleNavigationDrawerProps extends WithModifier, DrawerMotion {
   /** Set aria-expanded on the button that changes it. */

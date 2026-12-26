@@ -1,5 +1,6 @@
 import { remember, rememberId } from "../../runtime/remember.ts";
 import { mutableStateOf } from "../../runtime/state.ts";
+import { TypeAhead } from "../tree/tree-keys.ts";
 import { ComboboxState } from "./combobox-state.ts";
 import { containsWords, samePlainText } from "./search-text.ts";
 
@@ -27,6 +28,8 @@ export interface ComboboxBehavior<T> {
   chosenText?: string;
   /** Which options fit the text. "contains" looks for every word, without regard to accents and capitals. */
   filter?: "contains" | "none" | ((option: T, query: string) => boolean);
+  /** What was typed, also "" when the list opens. rememberRemoteOptions() does everything that a server needs. */
+  onQueryChange?: (query: string) => void;
   /** The list stays open and the text is cleared after choosing. onSelect then adds or removes the option. */
   multiple?: boolean;
   /** Backspace in an empty field. */
@@ -83,6 +86,7 @@ export const rememberCombobox = <T>(p: ComboboxBehavior<T>): Combobox<T> => {
   /** Opened without typing, the list shows everything: people want to see what else there is. */
   const isTyping = remember(() => mutableStateOf(false));
   const chosen = remember(() => ({ text: value }));
+  const letters = remember(() => ({ typed: new TypeAhead() }));
   if (p.chosenText !== undefined) chosen.text = p.chosenText;
 
   const isFixed = accepts === "select";
@@ -99,10 +103,19 @@ export const rememberCombobox = <T>(p: ComboboxBehavior<T>): Combobox<T> => {
     if (open.value || !enabled || p.readOnly) return;
     isTyping.value = false;
     open.value = true;
+    p.onQueryChange?.("");
+  };
+  /** The arrow keys go on from what is chosen, as in a <select>. */
+  const startAtChosen = () => {
+    if (!isFixed || combobox.active.value !== null) return;
+    const at = options.findIndex((o) => p.isSelected?.(o));
+    if (at >= 0) combobox.active.value = ids[at];
   };
   const close = () => {
     open.value = false;
     isTyping.value = false;
+    // The next word begins anew.
+    letters.typed = new TypeAhead();
     combobox.reset();
   };
   const choose = (option: T) => {
@@ -126,24 +139,41 @@ export const rememberCombobox = <T>(p: ComboboxBehavior<T>): Combobox<T> => {
     e.preventDefault();
     if (e.key === " ") {
       if (expanded) combobox.choose();
-      else show();
+      else {
+        show();
+        startAtChosen();
+      }
       return;
     }
-    // The next option that starts with this letter.
-    const at = highlighted ? ids.indexOf(highlighted) : -1;
-    const inOrder = options.map((_, i) => (i + at + 1) % options.length);
-    const found = inOrder.find((i) => optionText(options[i]).toLowerCase().startsWith(e.key.toLowerCase()));
+    // The option that starts with these letters, or the next one for the same letter again.
+    const found = letters.typed.find(e.key, options.map(optionText), highlighted ? ids.indexOf(highlighted) : ids.length - 1);
     show();
-    if (found !== undefined) combobox.active.value = ids[found];
+    if (found >= 0) combobox.highlight(ids[found]);
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      if (!expanded) show();
-      else if (e.altKey && e.key === "ArrowUp") close();
-      else combobox.move(e.key === "ArrowDown" ? 1 : -1);
+      if (!expanded) {
+        show();
+        startAtChosen();
+      } else if (e.altKey && e.key === "ArrowUp") close();
+      else {
+        startAtChosen();
+        combobox.move(e.key === "ArrowDown" ? 1 : -1);
+      }
+    } else if (isFixed && expanded && (e.key === "Home" || e.key === "End")) {
+      e.preventDefault();
+      combobox.reset();
+      combobox.move(e.key === "Home" ? 1 : -1);
     } else if (e.key === "Enter") {
       if (expanded && combobox.choose()) return e.preventDefault();
+      // It opens, as Space does. Nothing was typed that could be sent.
+      if (isFixed && !expanded && !p.onSubmit) {
+        e.preventDefault();
+        show();
+        startAtChosen();
+        return;
+      }
       settle();
       if (!p.onSubmit) return;
       e.preventDefault();
@@ -169,6 +199,7 @@ export const rememberCombobox = <T>(p: ComboboxBehavior<T>): Combobox<T> => {
     },
     onType: (text) => {
       p.onValueChange(text);
+      p.onQueryChange?.(text);
       combobox.reset();
       open.value = true;
       isTyping.value = true;

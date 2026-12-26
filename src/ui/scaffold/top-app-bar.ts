@@ -2,8 +2,7 @@ import { widgetCss, Modifier, Element, type Content, type TagName, type WithModi
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Colors, Elevation, Typography } from "../theme/theme.ts";
 import { Text } from "../text/text.ts";
-import { barColors, containerOf } from "./bar-look.ts";
-import { barScroll } from "./scroll-behavior.ts";
+import { barColors, containerOf, scrollsWith } from "./bar-look.ts";
 
 /** `scrolled` is the color of the bar once content passes under it, and `border` the line below it. `textStyle` is for the title. */
 export interface TopAppBarLook extends Look<"container" | "content" | "border" | "scrolled", "title" | "navigationIcon" | "actions"> {}
@@ -83,7 +82,7 @@ export const TopAppBar = (props: TopAppBarProps): void => {
     bar = bar.position("sticky", { top: collapses ? `-${extra}rem` : 0 })
       .css({ "--k-bar-scrolled": p.scrolledColor ?? colors.scrolled ?? containerOf(p, Colors.surface), "--k-bar-range": collapses ? `${extra}rem` : "24px" })
       .attr("data-k-bar", "top")
-      .then(barScroll("top", { hide: behavior === "enterAlways", threshold: collapses ? extra * REM * 0.8 : 8 }));
+      .then(scrollsWith("top", { hide: behavior === "enterAlways", threshold: collapses ? extra * REM * 0.8 : 8 }));
   }
 
   Element("header", { modifier: bar.overrideWith(lookModifier({ shape: p.shape })).overrideWith(p.modifier) }, () => {

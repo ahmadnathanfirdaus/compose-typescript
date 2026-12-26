@@ -4,13 +4,13 @@ import {
 } from "../src/framework.ts";
 import { Dialog } from "../src/ui/index.ts";
 import {
-  rememberDatePickerState, rememberDateRangePickerState, rememberTimePickerState, type LocalDate, type LocalDateTime, type LocalTime,
+  rememberDatePickerState, rememberDateRangePickerState, rememberTimePickerState, LocalDateLabels, type LocalDate, type LocalDateTime, type LocalTime,
 } from "../src/date/index.ts";
 import {
-  DatePickerField, DateTimePickerField, LocalDateLabels, TimePicker, TimePickerField, type DatePickerFieldProps,
+  DatePickerField, DateTimePickerField, TimePicker, TimePickerField, type DatePickerFieldProps,
   type DateTimePickerFieldProps, type TimePickerFieldProps, type TimePickerProps,
 } from "../src/ui/date/index.ts";
-import { dialAngle, dialPlace, dialValueAt, roundMinute, stepMinute, typePart } from "../src/ui/date/time/time-math.ts";
+import { dialAngle, dialPlace, dialValueAt, roundMinute, stepMinute, typePart } from "../src/date/time/time-math.ts";
 import { LocalLocale } from "../src/i18n/locale.ts";
 import { LocalSaveableStateRegistry, SaveableStateRegistry, type SavedValues } from "../src/saveable/registry.ts";
 import { LABELS } from "./date-labels.ts";

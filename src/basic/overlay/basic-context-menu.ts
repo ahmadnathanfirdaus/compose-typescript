@@ -38,10 +38,16 @@ export interface ContextMenuOptions extends WithTag {
 }
 /** With `onlyItems` the menu opens only on something that has a contextMenuItem(), so `item` is always there. */
 export type ContextMenuContent<T> =
-  | { onlyItems: true; menu: (target: ContextMenuTarget<T>) => void }
+  | {
+    /** Opens only on what has a contextMenuItem(), so `item` is always there. */
+    onlyItems: true;
+    /** Draws the items, for what was pressed. */
+    menu: (target: ContextMenuTarget<T>) => void;
+  }
   | { onlyItems?: false; menu: (target: ContextMenuTarget<T | undefined>) => void };
 
 export interface BasicContextMenuOptions extends ContextMenuOptions, PopupMotion {
+  /** For the menu. */
   menuModifier?: ModifierChain;
   /** In px. A longer menu scrolls. */
   maxHeight?: number;

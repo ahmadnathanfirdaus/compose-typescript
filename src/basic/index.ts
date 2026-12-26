@@ -3,6 +3,7 @@ export * from "./text/index.ts";
 export * from "./choice/index.ts";
 export * from "./overlay/index.ts";
 export * from "./table/index.ts";
+export * from "./data-table/index.ts";
 export * from "./identity/index.ts";
 export * from "./breadcrumbs/index.ts";
 export * from "./steps/index.ts";

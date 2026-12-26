@@ -1,6 +1,6 @@
-import { widgetCss, Modifier, type ModifierChain } from "../../framework.ts";
+import { barScroll, widgetCss, Modifier, type BarScrollOptions, type ModifierChain } from "../../framework.ts";
 import { contentOn } from "../overlay/content-on.ts";
-import { Colors, Elevation } from "../theme/theme.ts";
+import { Colors, Elevation, Motion } from "../theme/theme.ts";
 
 interface BarColors {
   color?: string;
@@ -24,3 +24,7 @@ export const risesOverContent = (): ModifierChain => {
   useRisesCss();
   return Modifier.attr("data-k-rises", "");
 };
+
+/** The look of a bar follows a scroll timeline, and it moves at the speed of the theme. Call it while composing. */
+export const scrollsWith = (side: "top" | "bottom", options: Pick<BarScrollOptions, "hide" | "threshold">): ModifierChain =>
+  barScroll(side, { ...options, hasTimeline: true, duration: Motion.medium, easing: Motion.standard });

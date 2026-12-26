@@ -6,8 +6,11 @@ import { pressReset } from "./press-reset.ts";
 
 /** What every kind of button has. */
 export interface PressProps extends WithModifier {
+  /** What a press does. */
   onClick?: () => void;
+  /** false switches it off. Default: true */
   enabled?: boolean;
+  /** "submit" sends the form around it. Default: "button" */
   type?: "button" | "submit";
   /**
    * Ignores presses while something is on its way. The button keeps the focus, and it does not submit its form. Pass

@@ -1,13 +1,12 @@
 import { BasicDialog, rememberLocale, remember, Alignment, Arrangement, Modifier, Column, Row } from "../../../framework.ts";
 import type { ModalProps } from "../../../building-blocks/index.ts";
-import { formatDate, DatePickerState, rememberToday, type LocalDate } from "../../../date/index.ts";
+import { formatDate, DatePickerState, rememberDateLabels, rememberToday, type CalendarOptions, type LocalDate } from "../../../date/index.ts";
 import { lookFor, type Look } from "../../look/customize.ts";
 import { Colors, Spacing, Typography } from "../../theme/theme.ts";
 import { Button } from "../../button/button.ts";
 import { inTheMiddle, modalOf } from "../../overlay/dialog.ts";
 import { Text } from "../../text/text.ts";
-import { rememberDateLabels } from "../labels.ts";
-import { Calendar, type CalendarColors, type CalendarOptions, type CalendarParts } from "./calendar.ts";
+import { Calendar, type CalendarColors, type CalendarParts } from "./calendar.ts";
 
 /** `shape`, `contentPadding`, and the color `container` are for the dialog, and everything else for the calendar in it. */
 export interface DatePickerDialogLook extends Look<CalendarColors, CalendarParts | "scrim" | "heading" | "actions"> {}
@@ -41,7 +40,7 @@ const DialogContent = (p: Omit<DatePickerDialogProps, "today"> & { today: LocalD
   const locale = p.locale ?? rememberLocale();
   const state = remember(() => new DatePickerState({ initialDate: p.value, initialMonth: p.initialMonth }));
   const date = state.selectedDate;
-  const { parts = {} } = p;
+  const { parts = {}, value: _, initialMonth: __, onConfirm, onDismissRequest, ...calendar } = p;
   Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(8), horizontalAlignment: Alignment.CenterHorizontally }, () => {
     Column({ modifier: Modifier.fillMaxWidth().padding({ horizontal: 12, top: 8 }).overrideWith(parts.heading) }, () => {
       Text(p.label, { as: "h2", style: Typography.label, color: Colors.muted });
@@ -50,12 +49,12 @@ const DialogContent = (p: Omit<DatePickerDialogProps, "today"> & { today: LocalD
       });
     });
     Calendar({
-      ...p, modifier: undefined, component: "DatePickerDialog", display: state, marks: { selected: date ? [date] : [] }, autofocus: true, isBare: true,
-      onPick: (picked) => state.select(picked),
+      ...calendar, parts, modifier: undefined, component: "DatePickerDialog", autofocus: true, isBare: true,
+      selection: { display: state, marks: { selected: date ? [date] : [] }, isMultiple: false, onPick: (picked) => state.select(picked) },
     });
     Row({ modifier: Modifier.fillMaxWidth().overrideWith(parts.actions), horizontalArrangement: Arrangement.spacedBy(8, Arrangement.End) }, () => {
-      Button({ variant: "text", onClick: p.onDismissRequest }, () => Text(labels.cancel));
-      Button({ enabled: date !== null, onClick: () => { if (date) p.onConfirm(date); } }, () => Text(labels.confirm));
+      Button({ variant: "text", onClick: onDismissRequest }, () => Text(labels.cancel));
+      Button({ enabled: date !== null, onClick: () => { if (date) onConfirm(date); } }, () => Text(labels.confirm));
     });
   });
 };

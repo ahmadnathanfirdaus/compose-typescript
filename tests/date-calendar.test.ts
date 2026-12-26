@@ -3,15 +3,13 @@ import {
   CompositionLocalProvider, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content,
 } from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
+import { monthAround, rememberDatePickerState, weekAround, LocalDateLabels, type DatePickerState, type DateRange, type LocalDate } from "../src/date/index.ts";
 import {
-  monthAround, rememberDatePickerState, weekAround, type DatePickerState, type DateRange, type LocalDate,
-} from "../src/date/index.ts";
-import {
-  DatePicker, DatePickerDialog, DateRangePicker, LocalDateLabels, MultipleDatePicker, type DatePickerProps,
+  DatePicker, DatePickerDialog, DateRangePicker, MultipleDatePicker, type DatePickerProps,
 } from "../src/ui/date/index.ts";
 import { LABELS } from "./date-labels.ts";
 import { LocalLocale } from "../src/i18n/locale.ts";
-import { lookOf, moveByKey, moveInRows, weeksOf } from "../src/ui/date/calendar/calendar-math.ts";
+import { lookOf, moveByKey, moveInRows, weeksOf } from "../src/date/calendar/calendar-math.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;

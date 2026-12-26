@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AnimatedItems, BasicAccordion, BasicDisclosure, BasicTreeView, Column, ExpandableContent, flushSync, key, Modifier, mutableStateOf, renderComposable,
-  renderToString, TreeState, type Composition, type Content, type TreeNode,
+  renderToString, TreeState, rememberDataTableState, type Composition, type Content, type TreeNode, type DataTableState,
 } from "../src/framework.ts";
-import { Checkbox, DataTable, rememberDataTableState, Stepper, Text, TextField, type DataTableState } from "../src/ui/index.ts";
+import { Checkbox, DataTable, Stepper, Text, TextField } from "../src/ui/index.ts";
 import { fakeAnimations, type FakeAnimations } from "./fake-animations.ts";
 
 let motion: FakeAnimations;
@@ -165,6 +165,17 @@ describe("BasicDisclosure", () => {
     expect([stateOf(details), changes, motion.running()]).toEqual([[false, false, "g", false], [false, true, false], []]);
   });
 
+  it("moves in Safari too, which changes it a moment after the click", async () => {
+    pretendVisible();
+    show(() => BasicDisclosure({ header: say("a") }, say("text")));
+    const details = $<HTMLDetailsElement>("details");
+    $("summary").dispatchEvent(new Event("click"));
+    await new Promise((done) => setTimeout(done, 5));
+    details.open = true;
+    details.dispatchEvent(new Event("toggle"));
+    expect(animated()).toEqual([details]);
+  });
+
   it("lets one of a group close while another opens", async () => {
     pretendVisible();
     show(() => BasicAccordion({}, () => { for (const id of ["a", "b"]) key(id, () => BasicDisclosure({ header: say(id), initiallyExpanded: id === "a" }, say("text"))); }));
@@ -177,6 +188,8 @@ describe("BasicDisclosure", () => {
 
   it("is open at once when the browser opens it to show something, and when the animation is off", async () => {
     pretendVisible();
+    // The press of the test before is over.
+    await new Promise((done) => setTimeout(done, 60));
     show(() => {
       BasicDisclosure({ header: ({ isExpanded }) => Text(String(isExpanded)) }, say("text"));
       BasicDisclosure({ header: say("b"), animationSpec: null }, say("text"));

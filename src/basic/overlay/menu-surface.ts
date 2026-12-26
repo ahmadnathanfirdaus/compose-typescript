@@ -5,7 +5,7 @@ import type { Point } from "./popup-anchor.ts";
 import type { PopupPlacement } from "./popup-position.ts";
 import { PopupSurface, type PopupMotion } from "./popup-surface.ts";
 import type { Presence } from "./presence.ts";
-import { buttonOf, menuItems, MenuKeys, setOpener } from "./menu-keys.ts";
+import { buttonOf, FIRST, menuItems, MenuKeys, setOpener } from "./menu-keys.ts";
 
 export interface MenuSurfaceProps extends WithModifier, PopupPlacement, PopupMotion {
   expanded: boolean;
@@ -46,7 +46,9 @@ export const MenuSurface = (p: MenuSurfaceProps, content: Content): void => {
       // Safari does not focus a button on click, so look for the button before trusting the focused element.
       const opener = p.point ? before : anchor?.matches("[aria-haspopup=menu]") ? anchor : buttonOf(menu) ?? before;
       setOpener(menu, opener);
-      if (p.takesFocus()) (menuItems(menu)[0] ?? (p.focusable ? menu : undefined))?.focus({ preventScroll: true });
+      const items = menuItems(menu);
+      const first = items.find((item) => item.hasAttribute(FIRST));
+      if (p.takesFocus()) (first ?? items[0] ?? (p.focusable ? menu : undefined))?.focus({ preventScroll: !first });
       return () => {
         if (menu.contains(document.activeElement)) opener?.focus({ preventScroll: true });
       };

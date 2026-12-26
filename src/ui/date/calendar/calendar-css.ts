@@ -24,17 +24,16 @@ const [DAY, CHOICE] = ["[data-k-cal] td[data-date]", "[data-k-choices] [role=opt
 const mark = (selector: string) =>
   `${selector}::after{content:"";position:absolute;inset-block-end:calc((var(--k-cal-key) - 34px) / 5 + 2px);inset-inline:0;margin-inline:auto;width:14px;height:2px;border-radius:1px;background:currentColor;forced-color-adjust:none}`;
 
-/** Plain rules rather than classes on every one of the 42 days: the days then only carry what they are. */
+/** Plain rules rather than classes on every one of the 42 days: the days then only carry what they are. What every calendar needs comes with BasicCalendar. */
 export const useCalendarCss = widgetCss("calendar", [
   // Eight keys wide: seven days, and some air around them.
   `[data-k-cal]{${Object.entries(DEFAULTS).map((d) => d.join(":")).join(";")};--k-cal-key:${Sizes.control};--k-cal-day:var(--k-cal-key);color:${color("content")};max-width:calc(8 * var(--k-cal-key) * var(--k-cal-months,1))}`,
   `[data-k-cal=plate]{background:${color("container")};border-radius:${Shapes.medium};padding:${Spacing.small};max-width:calc(8 * var(--k-cal-key) * var(--k-cal-months,1) + 2 * ${Spacing.small})}`,
   "@media (pointer:coarse){[data-k-cal]{--k-cal-key:44px}}",
-  "[data-k-cal] table{table-layout:fixed;border-collapse:separate;border-spacing:0}",
+  "[data-k-cal] table{border-collapse:separate;border-spacing:0}",
   `[data-k-cal] th{height:36px;padding:0;${textRule(Typography.labelSmall)};font-size:min(.8125rem,var(--k-cal-key) * .42);text-align:center;color:${color("label")};overflow:hidden}[data-k-cal] tbody th{vertical-align:top;line-height:var(--k-cal-key)}`,
   // The numbers stay at the top when days are higher, so what is below them has all the room.
-  "[data-k-cal] td{position:relative;height:var(--k-cal-day);padding:2px 0 0;text-align:center;vertical-align:top}",
-  `${DAY}{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}`,
+  "[data-k-cal] td{height:var(--k-cal-day);padding:2px 0 0;text-align:center;vertical-align:top}",
   // Seven columns leave little room for large text, so it grows with the page, but not into the next day.
   // Days lie flat: forty raised ones would be all that people see. Only today and what is chosen stand out.
   `[data-k-day]{position:relative;display:grid;place-items:center;width:min(${BOX},100%);height:${BOX};margin:0 auto;border:1px solid transparent;background-clip:border-box;border-radius:${Shapes.small};font-size:min(1em,var(--k-cal-key) * .5);font-variant-numeric:tabular-nums;transition:${KEY_TRANSITION}}`,
@@ -54,7 +53,7 @@ export const useCalendarCss = widgetCss("calendar", [
   `${BAND}{color:${Colors.onPrimaryContainer}}`,
   `${DAY}[data-k-look~=selected]>[data-k-day]{${CHOSEN};border-color:transparent;font-weight:600}`,
   `${DAY}:is([data-k-look~=selected],[aria-current=date]):active>[data-k-day]{${KEY_DOWN}}`,
-  `${DAY}[aria-disabled=true]{cursor:not-allowed}${DAY}[aria-disabled=true]>[data-k-day]{opacity:.45;text-decoration:line-through}` +
+  `${DAY}[aria-disabled=true]>[data-k-day]{opacity:.45;text-decoration:line-through}` +
     `${DAY}[aria-disabled=true]:not([data-k-look~=selected])>[data-k-day]{background:none;box-shadow:none;translate:none}`,
   // Colors are replaced in this mode, so the chosen day needs one that stays. The days between have lines above and below.
   `@media (forced-colors:active){${DAY}[aria-selected=true]{forced-color-adjust:auto;background:none!important;color:CanvasText!important}` +
@@ -64,10 +63,11 @@ export const useCalendarCss = widgetCss("calendar", [
   // With room below the number, it lies there and not on the key.
   `[data-k-cal][data-k-cal-tall] [data-k-day-extra]{color:inherit}`,
   "[data-k-cal-arrow]:dir(rtl){scale:-1 1}",
-  `${CHOICE}{position:relative;min-height:var(--k-cal-key);padding:0;border:1px solid transparent;background:none;background-clip:border-box;border-radius:${Shapes.small};cursor:pointer;touch-action:manipulation;font-variant-numeric:tabular-nums;transition:${KEY_TRANSITION}}`,
+  "[data-k-choices]{gap:4px;padding:4px}",
+  `${CHOICE}{position:relative;min-height:var(--k-cal-key);padding:0;border:1px solid transparent;background:none;background-clip:border-box;border-radius:${Shapes.small};font-variant-numeric:tabular-nums;transition:${KEY_TRANSITION}}`,
   `@media (hover:hover){${CHOICE}:hover{background:${hover}}}${CHOICE}:active{background:${mix("currentColor", 16, "transparent")}}`,
   `${CHOICE}[aria-current]{${TODAY};font-weight:600}${mark(`${CHOICE}[aria-current]`)}`,
   `${CHOICE}[aria-selected=true]{${CHOSEN};border-color:transparent;font-weight:600}${CHOICE}:is([aria-selected=true],[aria-current]):active{${KEY_DOWN}}`,
-  `${CHOICE}[aria-disabled=true]{cursor:not-allowed;opacity:.45;background:none;box-shadow:none;translate:none}`,
+  `${CHOICE}[aria-disabled=true]{opacity:.45;background:none;box-shadow:none;translate:none}`,
   `${CHOICE}:focus-visible{outline-offset:1px}`,
 ]);

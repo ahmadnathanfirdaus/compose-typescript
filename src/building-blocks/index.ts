@@ -7,6 +7,8 @@
 export { splitArgs, type ContainerWidget } from "../foundation/element.ts";
 export { textCss } from "../basic/text/text-css.ts";
 export { TextInput, type TextElement, type TextInputProps } from "../basic/text/text-input.ts";
+/** Sends the value of something that is not a field itself along with the form around it. */
+export { FormValue } from "../basic/text/form-value.ts";
 /** Reads something aloud, also while a dialog is open. */
 export { announce, prepareLiveRegion } from "../basic/text/live-region.ts";
 export { isTextEntry } from "../style/modifier/text-entry.ts";
@@ -52,6 +54,9 @@ export type { LazyConfig, LazyLayout } from "../lazy/lazy-layout.ts";
 export { lazyAttachment } from "../lazy/lazy-list.ts";
 export { flowPlacer, rowPlacer } from "../lazy/lazy-placer.ts";
 export { LazyRows } from "../lazy/lazy-rows.ts";
+
+/** For tables for data: the words given to one, and those of the app. It says which ones are missing. */
+export { rememberDataTableLabels } from "../basic/data-table/data-table-labels.ts";
 
 /** Something that comes and goes, for elements that are not made by AnimatedVisibility. */
 export { PresenceAnimator } from "../animation/presence-animator.ts";

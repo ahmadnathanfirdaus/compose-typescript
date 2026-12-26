@@ -1,12 +1,10 @@
-import { key, remember, mutableStateOf, Arrangement, Modifier, Column, Row } from "../../framework.ts";
+import { key, remember, mutableStateOf, Arrangement, Modifier, Column, Row, type DataColumn, type DataTableLabels, type NumberRange } from "../../framework.ts";
 import { Typography } from "../theme/theme.ts";
 import { ChipGroup } from "../content/chip-group.ts";
 import { FilterChip } from "../content/chip.ts";
 import { Select } from "../form/choice.ts";
 import { TextField } from "../form/text-field.ts";
 import { Text } from "../text/text.ts";
-import type { DataTableLabels } from "./data-table-labels.ts";
-import type { DataColumn, NumberRange } from "./types.ts";
 
 export interface ColumnFilterFieldProps<T> {
   column: DataColumn<T>;

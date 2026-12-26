@@ -1,4 +1,5 @@
-const CONTROLS = "a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex='0']";
+/** Not those that only the arrow keys reach: of a list with one stop for Tab, that stop gets the focus. */
+const CONTROLS = ":is(a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex='0']):not([tabindex='-1'])";
 
 /** Moves the focus into a popup, and back to where it was. */
 export const holdFocus = (popup: HTMLElement, before: Element | null): (() => void) => {

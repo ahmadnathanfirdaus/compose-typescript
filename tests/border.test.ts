@@ -73,6 +73,13 @@ describe("the public entries", () => {
     expect(ui.filter((name) => framework.has(name))).toEqual([]);
   }, 120_000);
 
+  it("and the same for dates, videos, and the like, types included", () => {
+    const namesIn = (file: string) => [...withoutComments(read(file)).matchAll(/^export (?:type )?\{([^}]*)\}/gm)].flatMap(([, names]) => names.split(",").map((name) => name.trim().replace(/^type /, "").replace(/^.* as /, "")).filter(Boolean));
+    const pairs = entries.filter((file) => /^ui\/.+\/index\.ts$/.test(file)).map((file) => [file.slice("ui/".length), file]);
+    expect(pairs.length).toBeGreaterThan(4);
+    for (const [framework, ui] of pairs) expect(namesIn(ui).filter((name) => namesIn(framework).includes(name)), ui).toEqual([]);
+  });
+
   it("have nothing that is on its way out", () => {
     expect(files.filter((file) => read(file).includes("@deprecated"))).toEqual([]);
   });
@@ -94,30 +101,75 @@ describe("the public entries", () => {
   }, 120_000);
 });
 
-describe("a page made with the framework only", () => {
-  let site: BuiltSite;
-  const modules: string[] = [];
-  /** Everything that ends up in a file for the browser. Code that is left out has no length. */
+/** Builds a fixture, and keeps the files whose code ends up in the browser. Code that is left out has no length. */
+const useSite = (name: string) => {
+  const built = { site: undefined as unknown as BuiltSite, modules: [] as string[], chunks: new Map<string, { page: string; imports: string[]; modules: string[] }>() };
   const listModules: Plugin = {
     name: "list-modules",
     generateBundle(_options, bundle) {
       if (this.environment.config.consumer !== "client") return;
-      for (const file of Object.values(bundle)) if (file.type === "chunk") modules.push(...Object.entries(file.modules).filter(([, { renderedLength }]) => renderedLength).map(([id]) => id.replaceAll("\\", "/")));
+      for (const file of Object.values(bundle)) {
+        if (file.type !== "chunk") continue;
+        const modules = Object.entries(file.modules).filter(([, { renderedLength }]) => renderedLength).map(([id]) => id.replaceAll("\\", "/"));
+        built.modules.push(...modules);
+        built.chunks.set(file.fileName, { page: file.facadeModuleId?.replaceAll("\\", "/") ?? "", imports: file.imports, modules });
+      }
     },
   };
   beforeAll(async () => {
-    site = await buildFixture(fixture("no-look"), {}, { plugins: [listModules] });
+    built.site = await buildFixture(fixture(name), {}, { plugins: [listModules] });
   }, 30_000);
-  afterAll(() => site.dispose());
+  afterAll(() => built.site.dispose());
+  return built;
+};
+/** All that one page of a site downloads before anybody presses something. */
+const modulesOf = ({ chunks }: ReturnType<typeof useSite>, page: string): string[] => {
+  const seen = new Set([...chunks].filter(([, chunk]) => chunk.page.endsWith(page)).map(([name]) => name));
+  for (const name of seen) for (const other of chunks.get(name)?.imports ?? []) seen.add(other);
+  return [...seen].flatMap((name) => chunks.get(name)?.modules ?? []);
+};
+/** The page, and everything that it downloads. */
+const textsOf = async ({ dir, read: readPage }: BuiltSite): Promise<string[]> => {
+  const assets = await readdir(join(dir, "dist/assets"));
+  return Promise.all([readPage("index.html"), readPage("404.html"), ...assets.map((name) => readFile(join(dir, "dist/assets", name), "utf8"))]);
+};
+
+describe.each([["material", "ui"], ["ui", "material"]] as const)("a page made with %s", (own, other) => {
+  const built = useSite(own === "ui" ? "only-compose-ui" : "only-material");
+  it(`downloads nothing of ${other}`, async () => {
+    expect(built.modules.some((id) => id.includes(`/src/${own}/`))).toBe(true);
+    expect(built.modules.filter((id) => id.includes(`/src/${other}/`))).toEqual([]);
+    for (const text of await textsOf(built.site)) expect(text).not.toMatch(new RegExp(`--${other}-|theme-${other}`));
+  });
+  it("downloads no charts, because it draws none", () => expect(built.modules.filter((id) => /\/src\/(\w+\/)?charts\//.test(id))).toEqual([]));
+});
+
+describe("two pages made with material", () => {
+  const built = useSite("only-material");
+  const LARGE = /\/src\/(material\/(data-grid|date|tree-view)|basic\/(data-table|tree\/basic-tree-view)|date)/;
+  it("download a data grid, a tree, and calendars only where they have them", () => {
+    const [with_, without] = ["/pages/data.ts", "/pages/index.ts"].map((page) => modulesOf(built, page));
+    for (const part of ["material/data-grid", "basic/data-table", "material/date", "date/calendar", "material/tree-view"]) expect(with_.some((id) => id.includes(`/src/${part}/`)), part).toBe(true);
+    expect(without.some((id) => id.includes("/src/material/button/"))).toBe(true);
+    expect(without.filter((id) => LARGE.test(id))).toEqual([]);
+  });
+});
+
+describe("a page made with the framework only", () => {
+  const built = useSite("no-look");
 
   it("downloads no code of a design system", () => {
-    expect(modules.some((id) => id.includes("/src/basic/"))).toBe(true);
-    expect(modules.filter((id) => DESIGN_SYSTEMS.some((name) => id.includes(`/src/${name}/`)))).toEqual([]);
+    expect(built.modules.some((id) => id.includes("/src/basic/"))).toBe(true);
+    expect(built.modules.filter((id) => DESIGN_SYSTEMS.some((name) => id.includes(`/src/${name}/`)))).toEqual([]);
+    // Charts are a part of the framework that only those download who draw one.
+    expect(open).toContain("charts/index.ts");
+    expect(built.modules.filter((id) => id.includes("/src/charts/"))).toEqual([]);
+    // The same goes for calendars, and for tables with thousands of rows.
+    expect(built.modules.filter((id) => /\/src\/(date\/(calendar|time|field)|basic\/data-table)\//.test(id))).toEqual([]);
   });
 
   it("has no variable, rule, or value of Compose UI in its HTML, CSS, and JS", async () => {
-    const assets = await readdir(join(site.dir, "dist/assets"));
-    const texts = await Promise.all([site.read("index.html"), site.read("404.html"), ...assets.map((name) => readFile(join(site.dir, "dist/assets", name), "utf8"))]);
+    const texts = await textsOf(built.site);
     const own = read("ui/theme/theme.ts");
     const colors = [...own.matchAll(/"(#[\da-f]{6})"/g)].map(([, color]) => color);
     expect(colors.length).toBeGreaterThan(15);
@@ -129,7 +181,7 @@ describe("a page made with the framework only", () => {
   });
 
   it("leaves the page as the browser draws it", async () => {
-    const html = await site.read("index.html");
+    const html = await built.site.read("index.html");
     expect(html).not.toMatch(/body\{[^}]*(background|color|font)/);
     // The color of the focus is one of the system, and a link looks like a link.
     expect(html).toContain(":focus-visible{outline:2px solid var(--k-ring,CanvasText)");

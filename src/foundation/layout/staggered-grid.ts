@@ -3,6 +3,7 @@ import { Modifier, px, type Size } from "../../style/modifier.ts";
 import { Element, type WithModifier } from "../element.ts";
 
 export interface StaggeredGridProps<T> extends WithModifier {
+  /** The things in their order. The content draws one of them. */
   items: readonly T[];
   /** Keeps what is inside together with its item when the list changes. The place in the list by default. */
   itemKey?: (item: T, index: number) => string | number;

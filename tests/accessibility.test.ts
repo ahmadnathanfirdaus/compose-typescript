@@ -305,13 +305,13 @@ it("a text that scrolls in a sheet can be reached with Tab, one with a button in
   vi.unstubAllGlobals();
 });
 
-it("a dialog that fades out does not take the focus back, as it would in Safari", () => {
+it.each([["takes the focus back", () => $("#cancel").focus()], ["loses it after Escape", () => (document.activeElement as HTMLElement).blur()]])("a dialog that fades out leaves the focus on the page, where Safari %s", (_, showPopover) => {
   const open = mutableStateOf(true);
   show(() => {
     NamedButton("opener");
     Dialog({ open: open.value, onDismissRequest: () => {}, label: "Sure?" }, () => NamedButton("cancel"));
   });
-  HTMLElement.prototype.showPopover = () => $("#cancel").focus();
+  HTMLElement.prototype.showPopover = showPopover;
   $("#opener").focus();
   open.value = false;
   flushSync();

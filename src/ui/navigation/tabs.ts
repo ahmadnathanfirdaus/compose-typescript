@@ -1,9 +1,9 @@
 import {
-  BasicTab, BasicTabList, BasicTabPanel, BasicTabs, key, DisposableEffect, remember, rememberElementRef, rememberId, Modifier,
+  BasicTab, BasicTabList, BasicTabPanel, BasicTabs, key, DisposableEffect, remember, rememberElementRef, rememberId, scrollToOpenTab, Modifier,
   type WithModifier,
 } from "../../framework.ts";
 import { lookFor, type Look } from "../look/customize.ts";
-import { revealTab, tabContent, tabLook, trayLook, type TabContent, type TabsColors, type TabsLook } from "./tab-item.ts";
+import { tabContent, tabLook, trayLook, type TabContent, type TabsColors, type TabsLook } from "./tab-item.ts";
 
 export type { TabContent, TabsColors, TabsLook, TabsVariant } from "./tab-item.ts";
 
@@ -45,7 +45,7 @@ export const Tabs = <Id extends string>(props: TabsProps<Id>, panel: (id: Id) =>
     BasicTabPanel({ modifier: Modifier.fillMaxWidth().id(`${id}-panel`).overrideWith(p.parts?.panel) }, panel);
   });
   DisposableEffect(p.selected, () => {
-    revealTab(listRef.current, shown.before);
+    scrollToOpenTab(listRef.current, { animated: shown.before });
     shown.before = true;
   });
 };

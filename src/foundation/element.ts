@@ -4,10 +4,12 @@ import { emit, type Content } from "../runtime/composer.ts";
 import { Modifier, type ModifierChain } from "../style/modifier.ts";
 
 export interface WithModifier {
+  /** Look, size, and place, such as `Modifier.padding(16)`. */
   modifier?: ModifierChain;
 }
 /** Semantic tag, e.g. as: "main". The default depends on the widget. */
 export interface WithTag extends WithModifier {
+  /** The HTML tag, such as "main". The default depends on the component. */
   as?: TagName;
 }
 

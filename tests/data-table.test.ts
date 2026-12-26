@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Element, CompositionLocalProvider, flushSync, mutableStateOf, renderComposable, renderToString, type Composition } from "../src/framework.ts";
 import {
-  Button, DataTable, DataTableState, LocalDataTableLabels, Table, Text, rememberDataTableState, type DataColumn, type DataTableLabels, type DataTableProps,
-} from "../src/ui/index.ts";
+  Element, CompositionLocalProvider, flushSync, mutableStateOf, renderComposable, renderToString, DataTableState, LocalDataTableLabels, rememberDataTableState,
+  type Composition, type DataColumn, type DataTableLabels,
+} from "../src/framework.ts";
+import { Button, DataTable, Table, Text, type DataTableProps } from "../src/ui/index.ts";
 import { FakePage } from "../src/lazy/testing.ts";
 
 interface Item { id: number; name: string; price: number; sold: boolean }

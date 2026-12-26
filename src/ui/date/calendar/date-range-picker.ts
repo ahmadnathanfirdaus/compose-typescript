@@ -1,18 +1,10 @@
-import { key, remember, Arrangement, Modifier, Column, Row } from "../../../framework.ts";
-import {
-  clipRange, datesIn, extendRange, isSameRange, DateRangePickerState, rememberToday, type CompleteDateRange, type DateRange, type LocalDate,
-} from "../../../date/index.ts";
+import { key, Arrangement, Modifier, Column, Row } from "../../../framework.ts";
+import { FormValue } from "../../../building-blocks/index.ts";
+import { rememberDateRangeSelection, type DateRange, type DateRangeChoice, type DateRangePickerState, type DateRangePreset } from "../../../date/index.ts";
 import { ToggleButton } from "../../button/toggle-button.ts";
 import { Text } from "../../text/text.ts";
 import { Calendar } from "./calendar.ts";
-import { FollowValue, FormValue, type PickerBasics } from "./date-picker.ts";
-
-/** A range people choose often: { label: "This week", rangeOf: (today) => weekAround(today, 1) }. */
-export interface DateRangePreset {
-  label: string;
-  /** Gets the date of today, so it stays right in exported HTML and after midnight. */
-  rangeOf: (today: LocalDate) => CompleteDateRange;
-}
+import type { PickerBasics } from "./date-picker.ts";
 
 export interface DateRangePickerProps extends PickerBasics {
   /** From rememberDateRangePickerState(). Or keep the range yourself, with `value` and `onValueChange`. */
@@ -32,66 +24,21 @@ export interface DateRangePickerProps extends PickerBasics {
 
 /** A calendar to choose a first and a last day from. */
 export const DateRangePicker = (p: DateRangePickerProps): void => {
-  const own = remember(() => new DateRangePickerState());
-  const state = p.state ?? own;
-  const picked = remember(() => ({ date: null as LocalDate | null }));
-  const range = p.value ?? state.selectedRange;
-  const today = p.today ?? rememberToday(p.timeZone).value;
-  const change = (next: DateRange) => {
-    picked.date = next.start;
-    if (!p.value) state.select(next);
-    p.onValueChange?.(next);
-  };
-  const { isSelectable } = p;
-  const isFree = p.allowGaps === false && isSelectable ? isSelectable : undefined;
-
-  Column({ modifier: Modifier.fillMaxWidth().then(p.modifier), verticalArrangement: Arrangement.spacedBy(12) }, () => {
-    if (p.presets?.length) {
-      Presets({
-        ...p, presets: p.presets, today, range, isFree,
-        onPick: (next) => {
-          change(next);
-          state.displayedMonth = next.start;
-        },
-      });
-    }
-    Calendar({
-      ...p, modifier: undefined, component: "DateRangePicker", today, display: state, monthCount: p.months, isMultiple: true,
-      marks: { selected: [range.start, range.end].filter((date) => date !== null), range },
-      onPick: (date) => {
-        // The calendar follows the first day of the range, which must not move it while choosing.
-        state.displayedMonth ??= range.start ?? today ?? date;
-        change(extendRange(range, date, isFree));
-      },
-    });
+  const { state, value, onValueChange, presets, allowGaps, startName, endName, modifier, ...rest } = p;
+  const { min, max, isSelectable, timeZone, today } = p;
+  const selection = rememberDateRangeSelection({ state, value, onValueChange, presets, allowGaps, min, max, isSelectable, timeZone, today });
+  Column({ modifier: Modifier.fillMaxWidth().then(modifier), verticalArrangement: Arrangement.spacedBy(12) }, () => {
+    if (selection.presets.length) Presets(p.label, selection.presets, p.enabled !== false);
+    Calendar({ ...rest, component: "DateRangePicker", today: selection.today, selection });
   });
-  if (p.value) FollowValue(state, p.value.start, picked);
-  FormValue(p.startName, range.start);
-  FormValue(p.endName, range.end);
+  FormValue(startName, selection.range.start);
+  FormValue(endName, selection.range.end);
 };
 
-interface PresetsProps {
-  label: string;
-  presets: readonly DateRangePreset[];
-  today: LocalDate | null;
-  range: DateRange;
-  min?: LocalDate;
-  max?: LocalDate;
-  enabled?: boolean;
-  isFree?: (date: LocalDate) => boolean;
-  onPick: (range: CompleteDateRange) => void;
-}
-const Presets = (p: PresetsProps): void => {
-  Row({ wrap: true, horizontalArrangement: Arrangement.spacedBy(8), modifier: Modifier.semantics({ role: "group", label: p.label }) }, () => {
-    for (const { label, rangeOf } of p.presets) {
-      key(label, () => {
-        const wanted = p.today && clipRange(rangeOf(p.today), p.min, p.max);
-        const fits = wanted && (!p.isFree || datesIn(wanted).every(p.isFree));
-        const isOn = Boolean(wanted && isSameRange(wanted, p.range));
-        ToggleButton({
-          checked: isOn, size: "small", enabled: Boolean(fits) && p.enabled !== false, onCheckedChange: () => { if (wanted) p.onPick(wanted); },
-        }, () => Text(label));
-      });
+const Presets = (label: string, presets: readonly DateRangeChoice[], isOn: boolean): void => {
+  Row({ wrap: true, horizontalArrangement: Arrangement.spacedBy(8), modifier: Modifier.semantics({ role: "group", label }) }, () => {
+    for (const preset of presets) {
+      key(preset.label, () => ToggleButton({ checked: preset.isChosen, size: "small", enabled: preset.enabled && isOn, onCheckedChange: preset.onClick }, () => Text(preset.label)));
     }
   });
 };

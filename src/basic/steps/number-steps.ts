@@ -1,6 +1,9 @@
 export interface NumberRules {
+  /** The smallest number. */
   min?: number;
+  /** The largest number. */
   max?: number;
+  /** How much one press changes. Default: 1 */
   step?: number;
 }
 

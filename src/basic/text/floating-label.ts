@@ -1,7 +1,8 @@
 import { widgetCss } from "../../style/css-registry.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 
-const FIELD = ":is(input,textarea)";
+// What a form sends along for a field nobody sees is no text in it.
+const FIELD = ":is(input:not([type=hidden]),textarea)";
 const useFloatingCss = widgetCss("floating-label", [
   "[data-k-float]{--k-float:0}[data-k-float=up]{--k-float:1}",
   // Two rules, because a browser that does not know one of the names skips the whole of it.

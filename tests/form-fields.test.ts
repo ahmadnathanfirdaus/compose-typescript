@@ -116,6 +116,19 @@ describe("a form on the page", () => {
     await vi.waitFor(() => { flushSync(); expect(box.textContent).not.toContain("Agree?"); });
   });
 
+  it("goes there when Safari put the focus on the page around the form, and not when it is on something else", async () => {
+    mount(() => {
+      Element("main", { attrs: { tabindex: "-1" } }, () => SignUp(() => {}));
+      Element("button", { attrs: { id: "other" } });
+    });
+    $("#other").focus();
+    await send();
+    expect(document.activeElement).toBe($("#other"));
+    $("main").focus();
+    await send();
+    expect(document.activeElement).toBe(named("email"));
+  });
+
   it("finds a wrong checkbox", async () => {
     mount(() => {
       const form = rememberFormState({ initial: { agreed: false }, rules: { agreed: Rules.required("Agree?") } });

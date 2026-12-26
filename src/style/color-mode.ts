@@ -8,6 +8,16 @@ const STORAGE_KEY = "compose-typescript-color-mode";
 export const COLOR_MODE_SCRIPT =
   `try{var m=localStorage.getItem("${STORAGE_KEY}");if(m==="light"||m==="dark")document.documentElement.dataset.theme=m}catch(e){}`;
 
+/** The same as the script. The dev server sends a page without it. */
+export const showSavedColorMode = (): void => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch {
+    // Storage can be blocked by the browser.
+  }
+};
+
 const mode = mutableStateOf<ColorMode>("system");
 let restored = false;
 

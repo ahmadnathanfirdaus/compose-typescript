@@ -2,8 +2,7 @@ import { Modifier, Element, type Content, type WithModifier } from "../../framew
 import { Colors, Spacing } from "../theme/theme.ts";
 import { lookFor, lookModifier } from "../look/customize.ts";
 import type { NavigationContainerLook } from "../navigation/navigation-bar.ts";
-import { barColors, risesOverContent } from "./bar-look.ts";
-import { barScroll } from "./scroll-behavior.ts";
+import { barColors, risesOverContent, scrollsWith } from "./bar-look.ts";
 
 declare module "../look/customize.ts" {
   interface ComponentLooks { bottomAppBar: NavigationContainerLook }
@@ -28,7 +27,7 @@ export const BottomAppBar = (props: BottomAppBarProps, actions: Content): void =
     .css({ display: "flex", "align-items": "center", gap: "4px", "min-height": "calc(var(--k-bottom-bar-height, 64px) + env(safe-area-inset-bottom))", "border-top": `1px solid ${p.colors?.border ?? Colors.outline}` })
     .padding({ horizontal: Spacing.medium, bottom: "env(safe-area-inset-bottom)" })
     .then(barColors(p, Colors.surface)).then(risesOverContent()).semantics({ role: "group", label: p.label });
-  if (p.hideOnScroll) bar = bar.then(barScroll("bottom", { hide: true, threshold: 0 }));
+  if (p.hideOnScroll) bar = bar.then(scrollsWith("bottom", { hide: true, threshold: 0 }));
   Element("div", { modifier: bar.overrideWith(lookModifier(p)).overrideWith(p.modifier) }, () => {
     actions();
     const { floatingActionButton: fab } = p;

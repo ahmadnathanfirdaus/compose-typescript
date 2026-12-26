@@ -1,9 +1,8 @@
-import { widgetCss, Modifier, px, Element, type Content, type ModifierChain, type Size, type WithModifier } from "../../framework.ts";
+import { scrollerOf, widgetCss, Modifier, px, Element, type Content, type ModifierChain, type Size, type WithModifier } from "../../framework.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { raised } from "../look/relief.ts";
 import { Colors, Spacing } from "../theme/theme.ts";
 import { barColors } from "./bar-look.ts";
-import { scrollerOf } from "./scroll-behavior.ts";
 
 export interface ScaffoldLook extends Look<"container" | "content", "content" | "skipLink"> {}
 declare module "../look/customize.ts" {

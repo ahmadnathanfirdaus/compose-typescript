@@ -20,6 +20,7 @@ export interface StepButtonState {
 }
 
 export interface BasicNumberStepperProps extends WithModifier, NumberRules {
+  /** The number. */
   value: number;
   /** Called while typing too, as soon as the text is a number within the limits. */
   onValueChange: (value: number) => void;
@@ -39,6 +40,7 @@ export interface BasicNumberStepperProps extends WithModifier, NumberRules {
   /** Forms send the number under this name, always with a point. */
   name?: string;
   enabled?: boolean;
+  /** Can be read and copied, but not changed. */
   readOnly?: boolean;
   invalid?: boolean;
   required?: boolean;

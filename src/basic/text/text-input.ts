@@ -15,7 +15,9 @@ export type TextElement = HTMLInputElement | HTMLTextAreaElement;
 
 /** What every field you can type in shares: TextField, TextArea, Autocomplete, and SearchBar. */
 export interface TextInputBehavior {
+  /** The text in the field. */
   value: string;
+  /** Gets the new text after every change. */
   onValueChange: (value: string) => void;
   /** Changes how the value looks, while the value stays as it is. */
   visualTransformation?: VisualTransformation;

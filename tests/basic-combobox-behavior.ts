@@ -110,6 +110,38 @@ export const comboboxBehavior = (name: string, Combobox: (p: Props) => void) => 
     expect(value.value).toBe("Jakarta");
   });
 
+  it("without typing, it goes on from the choice, and Enter, Home, and End work as in a select", () => {
+    const { value, onSelect } = setup({ accepts: "select", options: [...CITIES, "Jayapura"], isSelected: (c) => c === "Bali" }, "Bali");
+    input().focus();
+    expect([key("Enter").defaultPrevented, active()]).toEqual([true, "Bali"]);
+    key("ArrowDown");
+    expect(active()).toBe("Jakarta");
+    key("End");
+    expect(active()).toBe("Jayapura");
+    key("Home");
+    expect(active()).toBe("Bandung");
+    for (const letter of "jay") key(letter);
+    expect(active()).toBe("Jayapura");
+    key("Escape");
+    input().click();
+    flushSync();
+    expect(active()).toBeNull();
+    key("ArrowDown");
+    key("Enter");
+    expect([value.value, onSelect.mock.calls]).toEqual(["Jakarta", [["Jakarta"]]]);
+  });
+
+  it("asks for options when it opens and with every letter, but not when something is chosen", () => {
+    const onQueryChange = vi.fn();
+    setup({ onQueryChange, filter: "none" });
+    input().focus();
+    key("ArrowDown");
+    type("ba");
+    all("[role=option]")[0].click();
+    flushSync();
+    expect(onQueryChange.mock.calls).toEqual([[""], ["ba"]]);
+  });
+
   it("several choices keep the list open, and Backspace removes the last one", () => {
     const onRemoveLast = vi.fn();
     const { value, onSelect } = setup({ multiple: true, isSelected: (c) => c === "Bali", onRemoveLast });

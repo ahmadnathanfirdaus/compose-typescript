@@ -1,4 +1,5 @@
 import { flushSync, key, type Content } from "../../runtime/composer.ts";
+import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/composition-local.ts";
 import { rememberElementRef } from "../../runtime/remember.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import { visuallyHidden } from "../../foundation/announcement.ts";
@@ -55,6 +56,8 @@ export interface BasicStepperProps<T extends Step = Step> extends WithModifier {
   headerModifier?: (step: T, state: StepState) => ModifierChain;
   /** Next to the header in the same list item, such as a line, or the form of the open step. */
   after?: (step: T, state: StepState) => void;
+  /** Leaves the header out, so `content` fills the whole list item and puts a BasicStepHeader() where it wants one. */
+  hasOwnHeaders?: boolean;
 }
 
 const stateOf = (p: BasicStepperProps, index: number): StepState => {
@@ -66,6 +69,36 @@ const stateOf = (p: BasicStepperProps, index: number): StepState => {
     index, count: steps.length, isCurrent, status: status ?? (index < current ? "done" : isCurrent ? "current" : "upcoming"),
     isClickable: Boolean(p.onStepClick) && enabled && isOpenable && !isCurrent,
   };
+};
+
+interface StepScope {
+  state: StepState;
+  /** What screen readers say after the name. */
+  words: string;
+  open: () => void;
+}
+const LocalStep = compositionLocalOf<StepScope>(() => {
+  throw new Error("BasicStepHeader has to be inside a BasicStepper.");
+});
+
+export interface BasicStepHeaderProps extends WithModifier {
+  /** false for one that only shows the step, also where it could be opened. */
+  clickable?: boolean;
+}
+/** The name of a step: a button where the step can be opened, and text otherwise. For a BasicStepper with `hasOwnHeaders`. */
+export const BasicStepHeader = (p: BasicStepHeaderProps, content: Content): void => {
+  const { state, words, open } = LocalStep.current;
+  const isButton = state.isClickable && p.clickable !== false;
+  const draw: Content = () => {
+    content();
+    if (words) Element("span", { modifier: visuallyHidden, text: `, ${words}` });
+  };
+  const m = Modifier.attrs({ "aria-current": state.isCurrent ? "step" : undefined }).then(p.modifier);
+  // The words stay the same when a step turns into a button, but the element has to be another one.
+  key(isButton, () => {
+    if (isButton) BasicButton({ modifier: m, onClick: open }, draw);
+    else Element("div", { modifier: m }, draw);
+  });
 };
 
 /** The steps of something longer, as an ordered list. A step that can be opened is a button, and the others are text. */
@@ -86,19 +119,12 @@ export const BasicStepper = <T extends Step>(p: BasicStepperProps<T>, content: (
       steps.forEach((step, index) => key(step.id ?? step.label, () => {
         const state = stateOf(p as unknown as BasicStepperProps, index);
         const words = [state.status === "done" && labels.done, state.status === "error" && labels.error, step.optional && labels.optional].filter(Boolean).join(", ");
-        const draw: Content = () => {
-          content(step, state);
-          if (words) Element("span", { modifier: visuallyHidden, text: `, ${words}` });
-        };
-        const m = Modifier.attrs({ "aria-current": state.isCurrent ? "step" : undefined }).then(p.headerModifier?.(step, state));
-        Element("li", { modifier: p.stepModifier?.(step, state) }, () => {
-          // The words stay the same when a step turns into a button, but the element has to be another one.
-          key(state.isClickable, () => {
-            if (state.isClickable) BasicButton({ modifier: m, onClick: () => open(index, step) }, draw);
-            else Element("div", { modifier: m }, draw);
-          });
+        const inside = () => content(step, state);
+        Element("li", { modifier: p.stepModifier?.(step, state) }, () => CompositionLocalProvider([LocalStep.provides({ state, words, open: () => open(index, step) })], () => {
+          if (p.hasOwnHeaders) inside();
+          else BasicStepHeader({ modifier: p.headerModifier?.(step, state) }, inside);
           p.after?.(step, state);
-        });
+        }));
       }));
     });
   });

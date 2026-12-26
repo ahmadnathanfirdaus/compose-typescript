@@ -30,6 +30,12 @@ export class ComboboxState {
     next?.scrollIntoView({ block: "nearest" });
   }
 
+  /** A letter found it, also far down in a long list. */
+  highlight(id: string): void {
+    this.active.value = id;
+    this.options.find((option) => option.id === id)?.scrollIntoView({ block: "nearest" });
+  }
+
   /** Same as a click on the highlighted option. false when there is none, or when it is gone. */
   choose(): boolean {
     const option = this.options.find((o) => o.id === this.active.value);

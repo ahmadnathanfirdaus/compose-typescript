@@ -131,6 +131,14 @@ describe("navigation in the browser", () => {
     expect(document.querySelector("button")!.textContent).toBe("Try again");
   });
 
+  it("keeps the choice of light or dark in the dev server too, whose pages come without the script", () => {
+    localStorage.setItem("compose-typescript-color-mode", "dark");
+    createApp(options);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
+  });
+
   it("uses embedded data without asking again", async () => {
     document.body.innerHTML += '<script id="compose-typescript-data" type="application/json">{"url":"/","status":200,"layout":{"footer":"embedded"}}</script>';
     createApp(options);

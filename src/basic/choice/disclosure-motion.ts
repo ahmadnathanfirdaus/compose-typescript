@@ -17,9 +17,13 @@ export interface DisclosureOptions {
  * in its group.
  */
 let isPressed = false;
+let pressEnds: ReturnType<typeof setTimeout> | undefined;
+/** Safari opens it a moment after a click with the mouse, when a timeout of 0 has passed already. */
+const PRESS_LASTS = 50;
 const notePress = (): void => {
   isPressed = true;
-  setTimeout(() => { isPressed = false; });
+  clearTimeout(pressEnds);
+  pressEnds = setTimeout(() => { isPressed = false; }, PRESS_LASTS);
 };
 
 const onPage = new Set<DisclosureMotion>();

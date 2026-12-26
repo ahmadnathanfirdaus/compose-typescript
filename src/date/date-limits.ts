@@ -18,6 +18,7 @@ export const dateProblem = (date: LocalDate, { min, max, isSelectable }: DateLim
 export interface TimeLimits {
   /** The first time that can be chosen. It has to be earlier than `max`: a span over midnight is not supported. */
   min?: LocalTime;
+  /** The last one. */
   max?: LocalTime;
   /** Only minutes that are a multiple of this, such as 15. */
   minuteStep?: number;

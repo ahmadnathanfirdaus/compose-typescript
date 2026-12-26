@@ -13,8 +13,9 @@ const focusFirst = (form: HTMLFormElement, names: readonly string[] = [], summar
   const invalid = [...form.querySelectorAll<HTMLElement>("[aria-invalid=true],[name]")].find((x) => isWrong(x) && !x.matches(":disabled") && x.checkVisibility?.() !== false);
   if (!invalid) return false;
   const active = document.activeElement;
-  // While the server was checking, the person may have gone on elsewhere.
-  if (active && active !== document.body && !form.contains(active)) return true;
+  // While the server was checking, the person may have gone on elsewhere. Something around the form is not elsewhere: Safari gives a
+  // button that was clicked no focus, and gives it to the <main> of a page with a skip link.
+  if (active && !active.contains(form) && !form.contains(active)) return true;
   const control = invalid.matches(CONTROL) ? invalid : invalid.querySelector<HTMLElement>(CONTROL);
   // Sent with Enter from this very field: nothing moves, so nothing would be read.
   const isThere = control !== null && control === active;

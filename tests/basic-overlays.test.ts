@@ -198,6 +198,16 @@ describe("BasicPopup and BasicMenu at a point", () => {
     expect(place(popup.style.top)).toBe("calc(40px + 80px)");
   });
 
+  it("says on which side it is and where its anchor is, for an arrow", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => new DOMRect(20, 100, 60, 40));
+    for (const size of ["clientWidth", "clientHeight"] as const) vi.spyOn(document.documentElement, size, "get").mockReturnValue(800);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+    show(() => Box(() => BasicPopup({ expanded: true, onDismissRequest: () => {}, label: "Here", side: "bottom", align: "center" }, () => Element("button", { text: "x" }))));
+    const popup = $("[role=dialog]");
+    // In the middle it would start at -50px, which is outside of the screen, so it starts 8px from its edge.
+    expect([popup.dataset.kSide, popup.style.getPropertyValue("--k-anchor-at")]).toEqual(["bottom", "42px"]);
+  });
+
   it("a press next to it closes it, also inside the element around it, and the focus goes back to where it was", () => {
     const at = mutableStateOf<{ x: number; y: number } | null>(null);
     show(() => {

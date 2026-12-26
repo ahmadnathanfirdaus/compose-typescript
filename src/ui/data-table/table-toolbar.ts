@@ -1,5 +1,4 @@
-import { key, remember, rememberId, mutableStateOf, Alignment, Arrangement, Modifier, Element, ExpandableContent, Column, Row, Box, Icon } from "../../framework.ts";
-import { saveBlob } from "../../network/index.ts";
+import { key, remember, rememberId, mutableStateOf, Alignment, Arrangement, Modifier, Element, ExpandableContent, Column, Row, Box, Icon, type DataTableScope, type TableDensity } from "../../framework.ts";
 import { plate, PRESSED } from "../look/relief.ts";
 import { Sizes, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
@@ -10,11 +9,8 @@ import { motionOf } from "../overlay/theme-speed.ts";
 import { Popup } from "../overlay/popup.ts";
 import { Text } from "../text/text.ts";
 import { ColumnFilterField } from "./column-filter-field.ts";
-import { toCsv } from "./csv.ts";
-import type { TableDensity } from "./data-table-state.ts";
-import { isHidden, queryOf, visibleColumns, type TableContext } from "./table-context.ts";
-import { PageCheckbox } from "./table-head.ts";
-import { canSort } from "./table-query.ts";
+import { PageCheckbox } from "./page-checkbox.ts";
+import type { DataTableProps } from "./types.ts";
 
 const LENS = ["M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14", "M16 16l4.5 4.5"];
 const ICONS = { filters: "M4 6h16M7 12h10M10 18h4", view: "M4 5h16v14H4zM10 5v14M15 5v14", export: "M12 4v11M7 11l5 5 5-5M5 20h14" };
@@ -23,15 +19,14 @@ const ICONS = { filters: "M4 6h16M7 12h10M10 18h4", view: "M4 5h16v14H4zM10 5v14
 const whileOpen = (isOpen: boolean) => (isOpen ? Modifier.css(PRESSED) : Modifier);
 
 /** Search, filters, columns, and the file, above the table. Nothing is there when the table has none of these. */
-export const TableToolbar = <T>(c: TableContext<T>): void => {
-  const { p, state, labels } = c;
-  const filtered = p.columns.filter((column) => column.filter);
-  const hasExport = p.exportFileName !== undefined || p.onExport !== undefined;
+export const TableToolbar = <T>(p: DataTableProps<T>, table: DataTableScope<T>): void => {
+  const { state, labels, columns, exportRows } = table;
+  const filtered = columns.filter((column) => column.filter);
   const isOpen = remember(() => mutableStateOf(false));
   const panelId = rememberId("filters");
   const count = state.activeFilterCount;
 
-  if (p.searchable || filtered.length || p.hasViewMenu || hasExport || p.toolbar) {
+  if (p.searchable || filtered.length || p.hasViewMenu || exportRows || p.toolbar) {
     Row({ modifier: Modifier.fillMaxWidth().overrideWith(p.parts?.toolbar), wrap: true, verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(8) }, () => {
       if (p.searchable) {
         Element("search", { modifier: Modifier.css({ flex: "1 1 220px", "min-width": "0", "max-width": "100%" }) }, () => TextField({
@@ -46,16 +41,8 @@ export const TableToolbar = <T>(c: TableContext<T>): void => {
           modifier: whileOpen(isOpen.value).attrs({ "aria-expanded": String(isOpen.value), "aria-controls": isOpen.value ? panelId : undefined }),
         }, () => Text(count ? `${labels.filters} (${count})` : labels.filters));
       }
-      if (p.hasViewMenu) ViewMenu(c);
-      if (hasExport) {
-        Button({
-          variant: "outlined", leadingIcon: () => Icon(ICONS.export, { size: 18 }),
-          onClick: () => {
-            if (p.onExport) return p.onExport(queryOf(c));
-            saveBlob(new Blob([toCsv(c.matching, visibleColumns(c), c.locale)], { type: "text/csv;charset=utf-8" }), `${p.exportFileName}.csv`);
-          },
-        }, () => Text(labels.export));
-      }
+      if (p.hasViewMenu) ViewMenu(table);
+      if (exportRows) Button({ variant: "outlined", leadingIcon: () => Icon(ICONS.export, { size: 18 }), onClick: exportRows }, () => Text(labels.export));
     });
   }
   ExpandableContent(isOpen.value, () => {
@@ -74,14 +61,10 @@ export const TableToolbar = <T>(c: TableContext<T>): void => {
       Button({ variant: "text", onClick: () => state.clearFilters(), modifier: Modifier.css({ "margin-inline-start": "-16px" }) }, () => Text(labels.clearFilters));
     });
   }, { animationSpec: motionOf(p, "medium") });
-  if (p.cardsBelow !== false && (p.selectable || p.columns.some(canSort))) {
-    Element("div", { attrs: { "data-k-dt-card-only": "" } }, () => CardControls(c));
-  }
 };
 
-const ViewMenu = <T>({ p, state, labels }: TableContext<T>): void => {
+const ViewMenu = <T>({ columnChoices, state, labels }: DataTableScope<T>): void => {
   const isOpen = remember(() => mutableStateOf(false));
-  const shown = p.columns.filter((column) => !isHidden(state, column));
   Box(() => {
     Button({
       variant: "outlined", onClick: () => { isOpen.value = !isOpen.value; }, leadingIcon: () => Icon(ICONS.view, { size: 18 }),
@@ -91,11 +74,9 @@ const ViewMenu = <T>({ p, state, labels }: TableContext<T>): void => {
       Column({ modifier: Modifier.widthIn({ min: 220 }), verticalArrangement: Arrangement.spacedBy(12) }, () => {
         Element("fieldset", { modifier: Modifier.css({ display: "grid" }) }, () => {
           Text(labels.columns, { as: "legend", style: Typography.label });
-          for (const column of p.columns) {
-            if (column.hideable === false) continue;
-            const isShown = shown.includes(column);
+          for (const { column, isShown, enabled, onShownChange } of columnChoices) {
             key(column.id, () => Checkbox({
-              label: column.header, checked: isShown, enabled: !isShown || shown.length > 1, onCheckedChange: (on) => state.setHidden(column.id, !on),
+              label: column.header, checked: isShown, enabled, onCheckedChange: onShownChange,
               modifier: Modifier.heightIn({ min: Sizes.control }),
             }));
           }
@@ -111,21 +92,17 @@ const ViewMenu = <T>({ p, state, labels }: TableContext<T>): void => {
   });
 };
 
-/** Cards have no headers to press, so sorting and "select all" move here. CSS decides when they show. */
-const CardControls = <T>(c: TableContext<T>): void => {
-  const { p, labels, sort } = c;
-  const choices = p.columns.filter(canSort).flatMap((column) => [column.descendingFirst ?? false, !(column.descendingFirst ?? false)].map((descending) => ({
-    value: `${descending ? "-" : ""}${column.id}`, label: (descending ? labels.descending : labels.ascending)(column.header), column: column.id, descending,
-  })));
+/** Cards have no headers to press, so sorting and "select all" move here. */
+export const CardControls = <T>(p: DataTableProps<T>, { labels, sort, setSort, sortChoices: choices, pageCheckbox }: DataTableScope<T>): void => {
   const [first] = sort;
   Row({ modifier: Modifier.fillMaxWidth(), wrap: true, verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(12) }, () => {
-    if (p.selectable) PageCheckbox(c, false);
+    if (p.selectable) PageCheckbox(pageCheckbox, false);
     if (!choices.length) return;
     Select({
       label: labels.sortBy, options: choices, placeholder: first ? undefined : "–", value: first ? `${first.descending ? "-" : ""}${first.column}` : "", modifier: Modifier.css({ flex: "1 1 220px", width: "auto" }),
       onValueChange: (value) => {
         const choice = choices.find((x) => x.value === value);
-        c.onSort(choice ? [{ column: choice.column, descending: choice.descending }] : []);
+        setSort(choice ? [{ column: choice.column, descending: choice.descending }] : []);
       },
     });
   });

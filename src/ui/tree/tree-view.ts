@@ -51,6 +51,8 @@ const useTreeCss = widgetCss("tree", [
   `[data-k-tree-arrow]{transition:rotate ${Motion.fast} ease-out}`,
   `[data-k-tree-target]{outline:2px dashed ${Colors.primaryText}!important;outline-offset:2px;border-radius:${Shapes.small}}`,
   "@media (forced-colors:active){[role=treeitem][data-k-tree-over]{outline:2px dashed Highlight!important}}",
+  // The border that indents a row is see-through, and contrast themes would give it a color.
+  "@media (forced-colors:active){[data-k-tree-indent]{border-color:Canvas!important}}",
 ]);
 
 const SIDE = 24;
@@ -87,7 +89,7 @@ export const TreeView = <T = unknown>(props: TreeViewProps<T>): void => {
     if (s.isCut) m = m.alpha(0.55);
     m = m.overrideWith(own).overrideWith(parts.row);
     // A border and not padding, so the padding of a row can be anything.
-    return s.level > 1 ? m.css({ "border-inline-start": `${(s.level - 1) * indent}px solid transparent`, "background-clip": "border-box" }) : m;
+    return s.level > 1 ? m.css({ "border-inline-start": `${(s.level - 1) * indent}px solid transparent`, "background-clip": "border-box" }).attr("data-k-tree-indent", "") : m;
   };
 
   BasicTreeView<T>({

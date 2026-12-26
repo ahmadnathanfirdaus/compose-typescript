@@ -1,4 +1,4 @@
-import { prefersReducedMotion, px, touchTarget, widgetCss, Modifier, Element, type Content, type ModifierChain, type Size } from "../../framework.ts";
+import { px, touchTarget, widgetCss, Modifier, Element, type Content, type ModifierChain, type Size } from "../../framework.ts";
 import { BadgedBox } from "../content/badge.ts";
 import { lookModifier, type Look } from "../look/customize.ts";
 import { tray } from "../look/relief.ts";
@@ -68,13 +68,4 @@ export const tabContent = (tab: TabContent, active: boolean, { iconPosition = "s
     if (!hideLabels) label();
     if (!onIcon) badge?.();
   });
-};
-
-/** Scrolls only the row, sideways. scrollIntoView() would also move the page to the tabs. */
-export const revealTab = (row: HTMLElement | null, animated: boolean): void => {
-  const tab = row?.querySelector("[aria-selected=true],[data-k-current]");
-  if (!row || !tab || row.scrollWidth <= row.clientWidth) return;
-  const [outer, inner] = [row.getBoundingClientRect(), tab.getBoundingClientRect()];
-  const left = inner.left + inner.width / 2 - (outer.left + outer.width / 2);
-  row.scrollBy({ left, behavior: animated && !prefersReducedMotion() ? "smooth" : "instant" });
 };

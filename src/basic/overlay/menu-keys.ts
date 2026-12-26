@@ -1,3 +1,6 @@
+/** On the item that gets the focus when its menu opens. Not `autofocus`, which would also take the focus while a page loads. */
+export const FIRST = "data-k-first";
+
 /** The items of this menu, without those of the submenus inside it. */
 export const menuItems = (menu: HTMLElement): HTMLElement[] =>
   [...menu.querySelectorAll<HTMLElement>("[role^=menuitem]:not([disabled])")].filter((item) => item.closest("[role=menu]") === menu);

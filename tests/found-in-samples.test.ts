@@ -1,11 +1,12 @@
 /** Mistakes that only showed in real apps. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  Element, flushSync, lazyComposable, mutableStateOf, rememberIsScreenFrom, rememberMediaQuery, renderComposable, renderToString, type Composition, type Content,
+  Element, flushSync, lazyComposable, mutableStateOf, rememberIsScreenFrom, rememberMediaQuery, renderComposable, renderToString, DataTableState,
+  type Composition, type Content,
 } from "../src/framework.ts";
 import { Scroller } from "../src/lazy/scroller.ts";
 import { holdFocus } from "../src/basic/overlay/hold-focus.ts";
-import { Checkbox, DataTable, DataTableState, LinkButton, MultiSelect, RadioGroup, Text } from "../src/ui/index.ts";
+import { Checkbox, DataTable, LinkButton, MultiSelect, RadioGroup, Text } from "../src/ui/index.ts";
 import { renderWithRouter } from "../src/testing/index.ts";
 
 let app: Composition | undefined;

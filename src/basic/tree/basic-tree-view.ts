@@ -44,6 +44,7 @@ export interface TreeNodeState {
 
 /** What a tree can do, whatever it looks like. */
 export interface TreeBehavior<T> {
+  /** What is at the top. Each node has an `id`, a `label`, and `children` if it is a branch. */
   nodes: readonly TreeNode<T>[];
   /** What is in the tree, for screen readers. */
   label: string;
@@ -51,6 +52,7 @@ export interface TreeBehavior<T> {
   state?: TreeState<T>;
   /** Ids of what is chosen. */
   selected?: readonly string[];
+  /** Runs with the ids that are chosen after a press. */
   onSelectedChange?: (ids: string[]) => void;
   /** "multiple" takes Shift, Ctrl, and Command into account, with the mouse and from the keyboard. */
   selectionMode?: "single" | "multiple";
@@ -59,6 +61,7 @@ export interface TreeBehavior<T> {
    * into the single files.
    */
   checked?: readonly string[];
+  /** Runs with the ids that have a check mark after a press. */
   onCheckedChange?: (ids: string[]) => void;
   /** Enter and a double click, and a single click when nothing can be chosen. */
   onOpen?: (node: TreeNode<T>) => void;
@@ -68,6 +71,7 @@ export interface TreeBehavior<T> {
   onRename?: (node: TreeNode<T>, name: string) => void;
   /** Lets people move nodes into other branches, by dragging and with Ctrl+X and Ctrl+V. `target` is null for the top. */
   onMove?: (nodes: readonly TreeNode<T>[], target: TreeNode<T> | null) => void;
+  /** false where nodes cannot land. A branch can never land in itself. */
   canMove?: (nodes: readonly TreeNode<T>[], target: TreeNode<T> | null) => boolean;
   /** Pressing a branch opens and closes it. On by default, unless several can be chosen or there are checkboxes. */
   expandOnClick?: boolean;

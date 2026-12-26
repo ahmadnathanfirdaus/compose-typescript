@@ -9,6 +9,7 @@ import { matchRoute, notFoundMatch } from "../router/routes.ts";
 import { stripBase } from "../router/urls.ts";
 import { flushSync } from "../runtime/composer.ts";
 import { tell } from "../runtime/failures.ts";
+import { showSavedColorMode } from "../style/color-mode.ts";
 import { buildPageCss, installPageStyles, type PageStyle } from "../style/page-css.ts";
 import type { AppParts } from "./create-app.ts";
 import { applyHead, buildHead } from "./head.ts";
@@ -20,6 +21,7 @@ import { mount } from "./render.ts";
 const pageCss: (style: PageStyle) => () => string = import.meta.env.COMPOSE_TS_PAGES_HAVE_CSS ? () => () => "" : (style) => () => buildPageCss(style);
 
 export const startInBrowser = async (container: Element, app: AppParts): Promise<void> => {
+  if (import.meta.env.DEV) showSavedColorMode();
   const { i18n, layout, error: ErrorView, style } = app;
   const { routes } = app.config;
   const onPageShown = (page: ActivePage) => applyHead(buildHead(page, app), page.locale);

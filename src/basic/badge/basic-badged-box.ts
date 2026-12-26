@@ -20,7 +20,7 @@ export const BasicBadgedBox = (p: BasicBadgedBoxProps, content: Content): void =
   const place: Record<string, string> = grows === "outward"
     ? { display: "flex", [`inset-block-${vertical === "top" ? "end" : "start"}`]: `calc(100% - ${overlap})`, [`inset-inline-${horizontal === "end" ? "start" : "end"}`]: `calc(100% - ${overlap})` }
     // A point without a size, and the badge in its middle. It works in both reading directions, which a translation does not.
-    : { display: "grid", "place-content": "center", width: "0", height: "0", [`inset-block-${vertical === "top" ? "start" : "end"}`]: overlap, [`inset-inline-${horizontal}`]: overlap };
+    : { display: "grid", "grid-template-columns": "max-content", "place-content": "center", width: "0", height: "0", [`inset-block-${vertical === "top" ? "start" : "end"}`]: overlap, [`inset-inline-${horizontal}`]: overlap };
   Element("span", { modifier: Modifier.position("relative").css({ display: "inline-grid", "flex-shrink": "0" }).then(p.modifier) }, () => {
     content();
     Element("span", { modifier: Modifier.position("absolute").css({ ...place, "pointer-events": "none" }) }, p.badge);

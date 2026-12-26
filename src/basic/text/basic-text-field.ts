@@ -27,7 +27,9 @@ export interface BasicFieldProps extends WithModifier, TextInputBehavior {
   /** The text looks like its surroundings by default, not like LocalTextStyle: pass LocalTextStyle.current for that. */
   textStyle?: TextStyle;
   color?: string;
+  /** Called when people come into the field. */
   onFocus?: () => void;
+  /** Called when they leave it. */
   onBlur?: () => void;
   /** For the text itself. With a decorationBox, `modifier` belongs to the box around it. */
   inputModifier?: ModifierChain;
@@ -74,7 +76,9 @@ export const BasicTextInput = (p: BasicFieldProps, { tag, attrs, onKeyDown, inpu
 };
 
 export interface BasicTextFieldProps extends BasicFieldProps {
+  /** The type of the `<input>`. Phones show a keyboard that fits. Default: "text" */
   type?: "text" | "email" | "password" | "search" | "tel" | "url" | "number" | "date" | "time";
+  /** What browsers and password managers may fill in, e.g. "email" or "new-password". */
   autocomplete?: string;
   /** Which on-screen keyboard phones show, e.g. "numeric" for prices. */
   inputMode?: "text" | "numeric" | "decimal" | "tel" | "search" | "email" | "url";
