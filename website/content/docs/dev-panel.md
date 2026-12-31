@@ -55,7 +55,11 @@ When a loop leaves the browser no time at all, the page freezes and the button c
 | Recording | What did this click start, one after the other, and how long did it take? |
 | Log | What did `Log` write, and what failed? |
 | Network | What did the server do, who asked for what, and how does the page look when it goes wrong? |
-| Page | Which route is this, with which data, and which values does the theme have? |
+| Page | Which route is this, with which data, which routes are there, and which values does the theme have? |
+
+## Routes
+
+The Page tab lists every route of the app, with the file that answers it and how it is rendered: at build time, for every request, or in the browser. Click a route to go there. A route with names in brackets, such as `/blog/[slug]`, has a field for each; press Enter or Go, and the page opens at the address that was made from what you typed. The filter finds a route in a large app, and the file opens in your editor.
 
 ## What is this?
 

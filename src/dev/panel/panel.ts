@@ -200,7 +200,7 @@ export const createPanel = ({ lines, network, origin = () => NOBODY, onOpenChang
     onChoose: showInTree,
   });
   const log = createLogView(lines, places);
-  const page = createPageView();
+  const page = createPageView(places);
   const requests = network && createNetworkView(network, places, refresh);
   /** In this order. A new tab is one more line here. */
   const views: readonly PanelTab[] = [

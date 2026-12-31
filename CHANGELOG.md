@@ -4,6 +4,10 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ## Next
 
+### Added
+
+- The Page tab of the developer panel lists every route of the app, with its file and how it is rendered. Click one to go there. A route with names in brackets, such as `/blog/[slug]`, has a field for each, and the file opens in the editor.
+
 ### Fixed
 
 - A button that is switched off while it has the focus goes on saying so with `aria-disabled` when its `loading` ends, or when a modifier no longer says it. It looked usable to a screen reader, but ignored presses. When it is switched on together with `loading`, it no longer loses what `loading` says.

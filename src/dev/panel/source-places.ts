@@ -14,8 +14,14 @@ export interface SourceFile {
   name: string;
   origin: "app" | "framework" | "package";
 }
+/** A page file, from the name that the app's glob gave it, such as "./pages/blog/[slug].ts". */
+export interface PageFile {
+  file: string;
+  name: string;
+}
 interface Answers {
   files?: Record<string, SourceFile>;
+  pages?: (PageFile | null)[];
   calls: (CallPlace | null)[];
   definitions: (Place | null)[];
   stacks: (StackPlace | null)[];
@@ -25,6 +31,8 @@ interface Answers {
 const ASK = `${import.meta.env.BASE_URL}__compose-typescript/inspect`;
 export interface Questions {
   files?: boolean;
+  /** Page files, as the app's glob names them, such as "./pages/blog/[slug].ts". */
+  pages?: string[];
   calls?: string[];
   definitions?: { file: string; name: string }[];
   stacks?: string[];
@@ -42,7 +50,7 @@ export const askServer = async (question: Questions): Promise<Answers | null> =>
   }
 };
 
-type Kind = "calls" | "definitions" | "stacks" | "locals" | "chains";
+type Kind = "calls" | "definitions" | "stacks" | "locals" | "chains" | "pages";
 /** Questions of one moment go out together, and the answers are kept. */
 const createQuestions = <Q, A>(kind: Kind, idOf: (question: Q) => string, onAnswer: () => void) => {
   const answers = new Map<string, A | null>();
@@ -72,6 +80,8 @@ const createQuestions = <Q, A>(kind: Kind, idOf: (question: Q) => string, onAnsw
 export interface SourcePlaces {
   /** By the first part of the keys. */
   file(key: string | null | undefined): SourceFile | undefined;
+  /** Where a page file is, from the name that the app's glob gave it. Undefined while the answer is on its way. */
+  page(file: string): PageFile | null | undefined;
   call(key: string): CallPlace | null | undefined;
   definition(definition: { file: string; name: string }): Place | null | undefined;
   stack(stack: string): Place | null | undefined;
@@ -101,6 +111,7 @@ export const createSourcePlaces = (onAnswer: () => void): SourcePlaces => {
   const locals = createQuestions<string, string>("locals", (stack) => stack, onAnswer);
 
   const chains = createQuestions<string, Place[]>("chains", (stack) => stack, onAnswer);
+  const pages = createQuestions<string, (PageFile | null)[]>("pages", (file) => file, onAnswer);
 
   return {
     file(key) {
@@ -113,6 +124,7 @@ export const createSourcePlaces = (onAnswer: () => void): SourcePlaces => {
       }
       return known;
     },
+    page: (file) => pages.find(file)?.[0],
     call: calls.find,
     definition: definitions.find,
     stack: stacks.find,
@@ -120,7 +132,7 @@ export const createSourcePlaces = (onAnswer: () => void): SourcePlaces => {
     chain: chains.find,
     loadFiles,
     forget() {
-      for (const questions of [calls, definitions, stacks, chains]) questions.forget();
+      for (const questions of [calls, definitions, stacks, chains, pages]) questions.forget();
       unknown.clear();
     },
   };

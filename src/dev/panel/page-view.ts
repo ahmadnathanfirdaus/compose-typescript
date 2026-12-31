@@ -9,6 +9,8 @@ import { switchRows } from "../stage/switch-rows.ts";
 import { rootsOf } from "./composables.ts";
 import { el, isTyping, refill } from "./elements.ts";
 import { pageSwitches } from "./page-switches.ts";
+import { createRoutesView } from "./routes-view.ts";
+import type { SourcePlaces } from "./source-places.ts";
 import { valueLines, type ValueLine } from "./value-view.ts";
 
 const NAMES: Breakpoint[] = ["sm", "md", "lg", "xl"];
@@ -43,8 +45,8 @@ const readable = (value: string): string => value.replace(/^light-dark\((.*)\)$/
 });
 const fact = (label: string, value: string): HTMLElement[] => [el("dt", {}, label), el("dd", { class: "selectable" }, value)];
 
-/** Where the page is, what it was given, and what its theme is. */
-export const createPageView = () => {
+/** Where the page is, what it was given, where the app goes, and what its theme is. */
+export const createPageView = (places: SourcePlaces) => {
   const open = new Set<string>(["params", "data", "layout"]);
   let filter = "";
   const facts = el("div");
@@ -93,9 +95,11 @@ export const createPageView = () => {
       el("section", {}, el("h3", {}, "Screen"), el("dl", {}, ...fact("Class", screenClass()), ...fact("Size", `${innerWidth} × ${innerHeight} px`), ...fact("Pixel ratio", String(Math.round(devicePixelRatio * 100) / 100)))),
     );
     updateTokens();
+    routes.update();
   };
 
-  const element = el("div", { class: "view" }, el("div", { class: "scroll page" }, facts,
+  const routes = createRoutesView({ router: findRouter, places });
+  const element = el("div", { class: "view" }, el("div", { class: "scroll page" }, facts, routes.element,
     el("section", {}, el("h3", {}, "Theme"), el("div", { class: "bar inline" }, search, count), tokens)));
   return { element, update };
 };

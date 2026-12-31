@@ -27,6 +27,7 @@ export default AboutPage;
 `;
 interface Answer {
   files: Record<string, { name: string; origin: string }>;
+  pages: ({ file: string; name: string } | null)[];
   calls: ({ place: { name: string }; variable: string | null } | null)[];
   definitions: ({ name: string } | null)[];
   stacks: ({ name: string; text: string } | null)[];
@@ -125,6 +126,12 @@ describe("the dev server and the developer panel", { timeout: 60_000 }, () => {
     expect(stacks.map((place) => place?.name ?? null)).toEqual(["src/pages/about.ts:10:32", null]);
     expect(stacks[0]!.text).toBe("const count = remember(() => mutableStateOf<number>(LocalShape.current.size));");
     expect(locals).toEqual(["LocalShape", null]);
+  });
+
+  it("finds the file of a page that was never opened, from the name the glob of the app gave it", async () => {
+    const { pages } = await ask({ pages: ["./pages/about.ts", "./pages/news/[slug].ts", "./pages/nothing.ts", "pages/about.ts", "../src/main.ts", "../../outside.ts"] });
+    expect(pages.map((page) => page?.name ?? null)).toEqual(["src/pages/about.ts", "src/pages/news/[slug].ts", null, null, "src/main.ts", null]);
+    expect(pages[0]!.file).toMatch(/\/src\/pages\/about\.ts$/);
   });
 
   it("only answers its own page", async () => {

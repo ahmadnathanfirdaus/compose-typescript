@@ -7,7 +7,7 @@ import { HistoryEntries } from "../saveable/history-entries.ts";
 import { activePage, downloadPageAndTexts, loadPage, needsPayload, readyPage, redirectTarget, type ActivePage, type RouterConfig } from "./load-page.ts";
 import { DownloadError, downloadPage, loadsPerRequest, reloadForNewCode } from "./page-code.ts";
 import type { PagePayload } from "./page.ts";
-import { matchRoute, type MatchedRoute, type RouteMatch } from "./routes.ts";
+import { matchRoute, type MatchedRoute, type Route, type RouteMatch } from "./routes.ts";
 import { isScriptAddress, stripBase, withBase } from "./urls.ts";
 
 /** The id that "#caf%C3%A9" names. A visitor can put anything there, also what cannot be decoded. */
@@ -153,6 +153,10 @@ export class AppRouter implements Router {
   /** true when some pages are downloaded on first use, so it helps to start early. */
   get hasLazyPages(): boolean {
     return this.config.routes.some((route) => route.loader);
+  }
+  /** Every page of the app. For the developer panel, which shows them and goes to them. */
+  get routes(): readonly Route[] {
+    return this.config.routes;
   }
 
   href(path: string, locale = this.match.locale): string {

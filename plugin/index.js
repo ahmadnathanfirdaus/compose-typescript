@@ -84,7 +84,7 @@ const composeTs = ({ entry = "/src/main.ts", server: givenServerEntry = "/src/se
     picturesPackage(),
     checkSources({ isChecked: (file) => isSource(file) && !isFramework(file) && !file.includes("/node_modules/") }),
     errorOverlay.plugin,
-    devPanel && createDevPanel(),
+    devPanel && createDevPanel({ entry }),
     {
       // Before anything else reads the file, so that source maps do not have the server part in them either.
       name: "compose-typescript:server-source",

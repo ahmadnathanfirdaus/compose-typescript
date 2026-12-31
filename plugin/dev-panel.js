@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { relative } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { browserPlace } from "./browser-place.js";
 import { createDevNetwork } from "./dev-network.js";
@@ -42,9 +42,21 @@ const variableBefore = (code, offset) => {
 };
 
 /** Finds composables, state, and lines of the log in the source, for the developer panel. Only in the dev server. */
-export const createDevPanel = () => {
+export const createDevPanel = ({ entry = "/src/main.ts" } = {}) => {
   let server;
   let network;
+
+  /**
+   * Where a page file is. The app names it as its glob does, such as "./pages/blog/[slug].ts", and the glob is relative to the file
+   * that the app was made in. The code of a page that was never opened is not in the browser, so it is found here.
+   */
+  const pagePlace = (name) => {
+    if (typeof name !== "string" || !/^\.{1,2}\//.test(name) || /[\\\0]/.test(name)) return null;
+    const file = resolve(dirname(join(server.config.root, entry)), name);
+    const inside = relative(server.config.root, file);
+    if (!inside || inside.startsWith("..") || !existsSync(file)) return null;
+    return { file: file.replaceAll("\\", "/"), name: inside.replaceAll("\\", "/") };
+  };
 
   /** As people know a file: from the folder of the app on, or with the name of its package. */
   const nameOf = (file) => {
@@ -136,11 +148,12 @@ export const createDevPanel = () => {
   const answer = async (req, res) => {
     const report = await readReport(req, res);
     if (!report) return;
-    const { files = false, calls = [], definitions = [], stacks = [], locals = [], chains = [], network } = report;
+    const { files = false, pages = [], calls = [], definitions = [], stacks = [], locals = [], chains = [], network } = report;
     const modules = modulesByKey();
     const body = {
       ...(network && { network: await networkAddresses(String(network)) }),
       ...(files && { files: Object.fromEntries([...modules].map(([key, { file }]) => [key, { file, name: nameOf(file), origin: originOf(file) }])) }),
+      ...(pages.length > 0 && { pages: pages.map(pagePlace) }),
       calls: calls.map((key) => callPlace(modules, key)),
       definitions: definitions.map((definition) => definitionPlace(modules, definition)),
       stacks: await Promise.all(stacks.map(stackPlace)),
