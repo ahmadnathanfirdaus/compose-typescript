@@ -5,7 +5,7 @@ export const SECTIONS: NavigationSection[] = [
     title: "Start",
     pages: [
       ...pages("docs", { "getting-started": "Getting started" }), { path: "/playground", label: "Playground" },
-      ...pages("docs", { "ai-assistants": "AI assistants", compose: "Coming from Compose", react: "Coming from React", "moving-from-0-1": "Moving from 0.1", "moving-from-0-3": "From 0.3 to 1.0", versions: "Versions", browsers: "Browsers and limits" }),
+      ...pages("docs", { "ai-assistants": "AI assistants", compose: "Coming from Compose", react: "Coming from React", svelte: "Coming from Svelte", "moving-from-0-1": "Moving from 0.1", "moving-from-0-3": "From 0.3 to 1.0", versions: "Versions", browsers: "Browsers and limits" }),
     ],
   },
   { title: "Concepts", pages: pages("docs", { composables: "Composables", state: "State and effects", styling: "Modifiers", themes: "Themes" }) },
