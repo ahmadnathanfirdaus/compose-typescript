@@ -7,6 +7,7 @@ import { monthAround, rememberDatePickerState, weekAround, LocalDateLabels, type
 import {
   DatePicker, DatePickerDialog, DateRangePicker, MultipleDatePicker, type DatePickerProps,
 } from "../src/ui/date/index.ts";
+import { DateRangeCalendar } from "../src/material/date/index.ts";
 import { LABELS } from "./date-labels.ts";
 import { LocalLocale } from "../src/i18n/locale.ts";
 import { lookOf, moveByKey, moveInRows, weeksOf } from "../src/date/calendar/calendar-math.ts";
@@ -318,6 +319,28 @@ describe("DateRangePicker", () => {
     expect([focusedDate(), title()]).toEqual(["2027-01-01", "December 2026 – January 2027"]);
     press("PageDown");
     expect([focusedDate(), title()]).toEqual(["2027-02-01", "January – February 2027"]);
+  });
+
+  it("names one month where there is room for one, and its arrow leads on to the last month", () => {
+    show(() => DateRangeCalendar({ contentDescription: "Stay", value: range.value, onValueChange: (r) => (range.value = r), min: "2027-01-01", max: "2027-02-20" }));
+    // Both headers are in the HTML: the second one is the one that CSS shows below 768px.
+    const narrow = [...box.querySelectorAll<HTMLElement>("[aria-expanded]")][1];
+    expect(narrow.textContent).toBe("January 2027");
+    const [next] = [...box.querySelectorAll<HTMLElement>("button")].filter((b) => b.getAttribute("aria-label") === "Next month").slice(1);
+    expect(next.getAttribute("aria-disabled")).toBeNull();
+    click(next);
+    expect([...box.querySelectorAll<HTMLElement>("[aria-expanded]")][1].textContent).toBe("February 2027");
+    // The last month that max allows, and no further.
+    expect([...box.querySelectorAll<HTMLElement>("button")].filter((b) => b.getAttribute("aria-label") === "Next month")[1].getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("is exported with both headers, so a phone and a wide screen are right without JavaScript", () => {
+    const { html, css } = renderToString(inApp(() => DateRangeCalendar({
+      contentDescription: "Stay", value: { start: null, end: null }, min: "2027-01-01", max: "2027-02-20", today: "2027-01-10",
+    })));
+    expect(html).toContain("January 2027");
+    expect(html).toContain("January – February 2027");
+    expect(css).toMatch(/min-width:48rem/);
   });
 
   it("has presets that follow today and the limits", () => {

@@ -7,6 +7,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 ### Fixed
 
 - A button that is switched off while it has the focus goes on saying so with `aria-disabled` when its `loading` ends, or when a modifier no longer says it. It looked usable to a screen reader, but ignored presses. When it is switched on together with `loading`, it no longer loses what `loading` says.
+- A range calendar with two months says the name of the one month that is seen below 768px, and its arrow leads on to the last month that `max` allows. Before, the heading named both months and the arrow stopped one month early, so the last month could not be reached on a phone.
 
 ## 1.0.0
 

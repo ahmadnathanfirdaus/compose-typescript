@@ -19,7 +19,8 @@ export interface CalendarSnapshot {
   firstDay: Weekday;
   enabled: boolean;
   onPick: (date: LocalDate) => void;
-  titleOf: (month: LocalDate) => string;
+  /** The name above the days, for one month that is seen or for two. */
+  titleOf: (month: LocalDate, months: 1 | 2) => string;
 }
 
 export class CalendarController {
@@ -49,7 +50,7 @@ export class CalendarController {
     if (next === month) return;
     this.cameFrom.value = !month || this.view.value !== "days" ? null : next > month ? "next" : "previous";
     display.displayedMonth = next;
-    this.announcement.value = says ? titleOf(next) : "";
+    this.announcement.value = says ? titleOf(next, this.shownMonths === 2 ? 2 : 1) : "";
   }
 
   /** From the buttons above the calendar. */

@@ -4,6 +4,7 @@ import { FormValue } from "../../basic/text/form-value.ts";
 import { Announcement } from "../../foundation/announcement.ts";
 import { Element, type WithModifier } from "../../foundation/element.ts";
 import { Column, Row } from "../../foundation/layout/flex.ts";
+import { visibleIn } from "../../foundation/visible-in.ts";
 import { rememberLocale } from "../../i18n/locale.ts";
 import { key } from "../../runtime/composer.ts";
 import { remember, rememberUpdatedState } from "../../runtime/remember.ts";
@@ -108,7 +109,7 @@ export const BasicCalendar = (p: BasicCalendarProps): void => {
 
   const shown = display.displayedMonth ?? marks.selected[0] ?? today;
   const month = shown && startOfMonth(coerceDateIn(shown, startOfMonth(min), max));
-  const titleOf = (first: LocalDate) => (monthCount === 1 ? monthName(first, locale)
+  const titleOf = (first: LocalDate, months: 1 | 2) => (months === 1 ? monthName(first, locale)
     : formatDateRange({ start: first, end: plusMonths(first, 1) }, locale, { month: "long", year: "numeric" }));
 
   const latest = rememberUpdatedState<CalendarSnapshot>({ display, month, monthCount, min, max, firstDay, enabled, onPick: selection.onPick, titleOf });
@@ -130,15 +131,24 @@ export const BasicCalendar = (p: BasicCalendarProps): void => {
     modifier: Modifier.fillMaxWidth().then(p.dayHeight ? Modifier.style({ "--k-cal-day": `${p.dayHeight}px` }).attr("data-k-cal-tall", "") : undefined)
       .attrs({ role: "group", "aria-label": p.label, "data-k-cal": "", "data-k-came-from": controller.cameFrom.value ?? undefined }).ref(controller.root).overrideWith(p.modifier),
   }, () => {
-    const title = month ? titleOf(month) : "";
-    const canGo = enabled && month !== null;
-    const header: CalendarHeader = {
-      title, isChoosing,
-      titleButton: { contentDescription: title && `${title}, ${labels.chooseMonth}`, onClick: controller.toggleYears, enabled: canGo, modifier: Modifier.attr("aria-expanded", String(isChoosing)) },
-      previous: isChoosing ? null : arrow(labels.previousMonth, canGo && month > startOfMonth(min), () => controller.go(-1)),
-      next: isChoosing ? null : arrow(labels.nextMonth, canGo && plusMonths(month, monthCount - 1) < startOfMonth(max), () => controller.go(1)),
+    /** The same above the days for one month or for two: what is above them says which month or months there are, and how far the arrow leads. */
+    const drawHeader = (months: 1 | 2): void => {
+      const title = month ? titleOf(month, months) : "";
+      const canGo = enabled && month !== null;
+      (p.header ?? PlainHeader)({
+        title, isChoosing,
+        titleButton: { contentDescription: title && `${title}, ${labels.chooseMonth}`, onClick: controller.toggleYears, enabled: canGo, modifier: Modifier.attr("aria-expanded", String(isChoosing)) },
+        previous: isChoosing ? null : arrow(labels.previousMonth, canGo && month > startOfMonth(min), () => controller.go(-1)),
+        next: isChoosing ? null : arrow(labels.nextMonth, canGo && plusMonths(month, months - 1) < startOfMonth(max), () => controller.go(1)),
+      });
     };
-    (p.header ?? PlainHeader)(header);
+    if (monthCount === 1) drawHeader(1);
+    else {
+      // Both are in the HTML and CSS shows the one that fits, so the exported page is right before JavaScript runs: one month below
+      // 768px, where the second is hidden, and two from there.
+      Element("div", { modifier: Modifier.fillMaxWidth().then(visibleIn({ from: "md", display: "block" })) }, () => drawHeader(2));
+      Element("div", { modifier: Modifier.fillMaxWidth().then(visibleIn({ until: "md", display: "block" })) }, () => drawHeader(1));
+    }
     if (isChoosing) YearsAndMonths({ p, controller, month, today, min, max, locale, labels });
     else {
       Row({ modifier: Modifier.fillMaxWidth().then(p.monthsModifier) }, () => {
