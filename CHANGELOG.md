@@ -4,6 +4,10 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ## Next
 
+### Added
+
+- A playground example that asks before a note is deleted, with `AlertDialog`. It shows a list that keeps what is left, and a dialog that takes the focus and answers to Escape and Enter.
+
 ### Fixed
 
 - A button that is switched off while it has the focus goes on saying so with `aria-disabled` when its `loading` ends, or when a modifier no longer says it. It looked usable to a screen reader, but ignored presses. When it is switched on together with `loading`, it no longer loses what `loading` says.
